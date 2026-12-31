@@ -530,8 +530,13 @@ export function createMobileThemeVariables(
   appearance: MobileThemeAppearance,
   groupedCardColor = colors.surface,
   prominentAction: readonly [string, string] = [colors.text, colors.canvas],
+  meaning: { readonly link: string; readonly mark: string } = {
+    link: colors.messageAction,
+    mark: colors.focus,
+  },
 ) {
   const c = nativeColors(colors);
+  const link = themeColorToNativeColor(meaning.link);
   const groupedCard = themeColorToNativeColor(groupedCardColor);
   const textSurfaces = [
     c.canvas,
@@ -574,6 +579,7 @@ export function createMobileThemeVariables(
     "--color-foreground-tertiary": c.secondaryLabel,
     "--color-border": c.border,
     "--color-focus": c.focus,
+    "--color-focus-mark": themeColorToNativeColor(meaning.mark),
     "--color-border-subtle": withAlpha(c.border, 0.7),
     "--color-separator": withAlpha(c.border, 0.55),
     "--color-subtle": c.muted,
@@ -581,6 +587,7 @@ export function createMobileThemeVariables(
     "--color-inline-skill-background": c.accentSurface,
     "--color-inline-skill-border": withAlpha(c.accent, 0.42),
     "--color-inline-skill-foreground": c.accentSurfaceForeground,
+    "--color-accent-ink": link,
     "--color-primary": c.messageAction,
     "--color-prominent-action": themeColorToNativeColor(prominentAction[0]),
     "--color-prominent-action-foreground": themeColorToNativeColor(prominentAction[1]),
@@ -618,7 +625,7 @@ export function createMobileThemeVariables(
     "--color-status-bar": c.canvas,
     "--color-md-body": c.text,
     "--color-md-strong": c.text,
-    "--color-md-link": themeColorWithContrast(c.messageAction, c.canvas),
+    "--color-md-link": themeColorWithContrast(link, c.canvas),
     "--color-md-blockquote-border": c.border,
     "--color-md-blockquote-bg": c.muted,
     "--color-md-code-bg": c.codeBackground,
@@ -650,12 +657,34 @@ export function createMobileThemeVariables(
   };
 }
 
+/**
+ * The default look has no blue controls: buttons, switches and indicators are ink, as in the web's
+ * Up.computer theme. `accent` and `focus` stay blue for links, running work and selected text.
+ */
+function withInkControls(colors: ThemeColors): ThemeColors {
+  return {
+    ...colors,
+    messageAction: colors.text,
+    messageActionForeground: colors.canvas,
+    messageActionHover: colors.textMuted,
+    update: colors.text,
+    updateForeground: colors.text,
+    updateSurface: themeColorWithAlpha(colors.text, 0.1),
+    terminalCursor: colors.text,
+  };
+}
+
+const DEFAULT_MOBILE_THEME_COLORS: Readonly<Record<MobileThemeAppearance, ThemeColors>> = {
+  light: withInkControls(T3_CODE_LIGHT_THEME_COLORS),
+  dark: withInkControls(T3_CODE_DARK_THEME_COLORS),
+};
+
 export function getMobileThemeColors(
   themeId: SharedMobileThemeId,
   appearance: MobileThemeAppearance,
 ): ThemeColors {
   if (themeId === DEFAULT_MOBILE_THEME_ID) {
-    return appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
+    return DEFAULT_MOBILE_THEME_COLORS[appearance];
   }
   const theme = BUILT_IN_THEMES.find((candidate) => candidate.id === themeId) ?? T3_CHAT_THEME;
   return getThemeColorsForAppearance(theme, appearance) ?? theme.colors;
@@ -699,6 +728,7 @@ export function getMobileThemeVariables(
       : themeId !== DEFAULT_MOBILE_THEME_ID && themeId !== "t3-chat"
         ? [colors.messageAction, colors.messageActionForeground]
         : undefined,
+    themeId === DEFAULT_MOBILE_THEME_ID ? { link: colors.accent, mark: colors.text } : undefined,
   );
 
   return overrides ? ({ ...baseVariables, ...overrides } as MobileThemeVariables) : baseVariables;
@@ -708,8 +738,12 @@ export function getMobileThemePreviewColors(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
 ): ThemePreviewColors {
-  if (themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you")
-    return STANDARD_THEME_PREVIEW_COLORS[appearance];
+  if (themeId === "material-you") return STANDARD_THEME_PREVIEW_COLORS[appearance];
+  if (themeId === DEFAULT_MOBILE_THEME_ID)
+    return {
+      ...STANDARD_THEME_PREVIEW_COLORS[appearance],
+      messageAction: themeColorToNativeColor(DEFAULT_MOBILE_THEME_COLORS[appearance].messageAction),
+    };
   const theme = BUILT_IN_THEMES.find((candidate) => candidate.id === themeId) ?? T3_CHAT_THEME;
   const colors = getThemeColorsForAppearance(theme, appearance) ?? theme.colors;
   return {

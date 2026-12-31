@@ -73,7 +73,7 @@ export function ArtifactPillButton(props: {
         className={
           props.plain
             ? "text-[15px] font-t3-medium tabular-nums text-foreground"
-            : "text-[15px] font-t3-medium text-primary-text"
+            : "text-[15px] font-t3-semibold text-primary-text"
         }
       >
         {props.label}
