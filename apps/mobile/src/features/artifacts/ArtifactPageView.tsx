@@ -24,6 +24,7 @@ import {
   readHostMessage,
   sendToPageScript,
 } from "./artifactPageHost";
+import { artifactTapGate } from "./artifactTapGate";
 import { FIRST_PAGE_RUN, nextPageRun, watchPage } from "./viewerState";
 
 /** How much of the page the app covers, in points. */
@@ -104,6 +105,7 @@ function PageWebView(
     watch.heard(false);
     return watch.stop;
   }, [watch]);
+  const [taps] = useState(artifactTapGate);
   const readyAt = useRef<number | null>(null);
   const onStopped = () =>
     props.onStopped(readyAt.current === null ? 0 : Date.now() - readyAt.current);
@@ -126,7 +128,7 @@ function PageWebView(
     watch.heard(message.type === "ready");
     if (message.type === "batch") return sendBatch(message.batch);
     if (message.type === "send") {
-      void answerArtifactSend(message, props.onSend).then((answer) =>
+      void answerArtifactSend(taps.pass(message), props.onSend).then((answer) =>
         view.current?.injectJavaScript(sendToPageScript(answer)),
       );
       return;
@@ -144,6 +146,7 @@ function PageWebView(
   useEffect(() => send({ upArtifact: "annotate", on: annotating }), [annotating]);
   return (
     <WebPageEdge
+      {...taps.handlers}
       style={{ flex: 1, backgroundColor: appTheme.variables["--background"] }}
       // Beside a list the effect is a flat strip in the app's colors.
       hidesTopEffect={layout.usesSplitView}

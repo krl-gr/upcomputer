@@ -26,6 +26,7 @@ import {
   loadPageScript,
   readHostMessage,
 } from "./artifactPageHost";
+import { artifactTapGate } from "./artifactTapGate";
 import { artifactViewerState, PAGE_QUIET_MS, watchPage } from "./viewerState";
 
 const decodeContext = Schema.decodeUnknownSync(OrchestrationMessageContext);
@@ -54,28 +55,39 @@ describe("what an artifact's page may ask of the app", () => {
     });
   });
 
-  it("sends a message to the chat only from a tap, and answers the page either way", async () => {
+  it("sends one message for each tap on the page, and answers the page either way", async () => {
     const sent: string[] = [];
-    const answer = (
-      text: string,
-      active: boolean,
-      send = async (said: string) => void sent.push(said),
-    ) => {
+    const taps = artifactTapGate();
+    const tap = (movedBy = 0) => {
+      const at = (pageX: number) => ({ nativeEvent: { touches: [{}], pageX, pageY: 0 } }) as never;
+      taps.handlers.onTouchStart(at(0));
+      taps.handlers.onTouchMove(at(movedBy));
+      taps.handlers.onTouchEnd();
+    };
+    const answer = (text: string, send = async (said: string) => void sent.push(said)) => {
+      // iOS says "active" for a page the app itself just ran a script in, tapped or not.
       const message = readHostMessage(
-        posted({ upArtifact: "send", id: 7, text }, { active }),
+        posted({ upArtifact: "send", id: 7, text }, { active: true }),
         SECRET,
       );
       if (message?.type !== "send") throw new Error("Not a send");
-      return answerArtifactSend(message, send);
+      return answerArtifactSend(taps.pass(message), send);
     };
     const refused = { upArtifact: "sent", id: 7, error: expect.any(String) };
-    expect(await answer("Ship A", false)).toEqual(refused);
-    expect(await answer("x".repeat(ARTIFACT_MAX_MESSAGE_LENGTH + 1), true)).toEqual(refused);
-    expect(await answer("  ", true)).toEqual(refused);
+    expect(await answer("On load")).toEqual(refused);
+    tap(40);
+    expect(await answer("After a scroll")).toEqual(refused);
+    tap();
+    expect(await answer("x".repeat(ARTIFACT_MAX_MESSAGE_LENGTH + 1))).toEqual(refused);
+    tap();
+    expect(await answer("  ")).toEqual(refused);
     expect(sent).toEqual([]);
-    expect(await answer("Ship A", true)).toEqual({ upArtifact: "sent", id: 7, error: null });
+    tap();
+    expect(await answer("Ship A")).toEqual({ upArtifact: "sent", id: 7, error: null });
+    expect(await answer("Ship A again")).toEqual(refused);
     expect(sent).toEqual(["Ship A"]);
-    expect(await answer("Ship A", true, () => Promise.reject(new Error("No chat")))).toEqual({
+    tap();
+    expect(await answer("Ship A", () => Promise.reject(new Error("No chat")))).toEqual({
       upArtifact: "sent",
       id: 7,
       error: "No chat",

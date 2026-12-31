@@ -60,8 +60,10 @@ function readPick(message: Record<string, unknown>): ArtifactPick {
   };
 }
 
+export const ARTIFACT_SEND_NEEDS_PERSON = "A message is only sent when the person clicks or taps.";
+
 function sendRefusal(message: string, byPerson: boolean): string | null {
-  if (!byPerson) return "A message is only sent when the person clicks or taps.";
+  if (!byPerson) return ARTIFACT_SEND_NEEDS_PERSON;
   if (message.trim() === "") return "The message is empty.";
   if (message.length > ARTIFACT_MAX_MESSAGE_LENGTH)
     return `The message is longer than ${ARTIFACT_MAX_MESSAGE_LENGTH} characters.`;
