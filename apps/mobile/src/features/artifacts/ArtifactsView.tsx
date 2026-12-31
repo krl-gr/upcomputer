@@ -30,6 +30,8 @@ import { tasksEnvironments } from "../tasks/taskListState";
 import { TaskTagChip } from "../tasks/TaskTagChip";
 import { artifactStore, useArtifacts, useChatArtifacts } from "./artifactData";
 import { artifactKindIcon } from "./ArtifactAuthor";
+import { useArtifactGuestStatus, useGuestLabel } from "./artifactGuest";
+import { ArtifactGuestMark } from "./ArtifactGuestMark";
 import { artifactListMenu, artifactProjectKey } from "./artifactListMenu";
 import { updateArtifactPreferences, useArtifactPreferences } from "./artifactPreferences";
 import { ArtifactThumbnail } from "./ArtifactThumbnail";
@@ -224,11 +226,13 @@ function ArchivedMark() {
 
 function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
   const time = useItemTime(artifact);
+  const guest = useArtifactGuestStatus(artifact);
+  const guestLabel = useGuestLabel(guest);
   const { onTouchStart, lifted } = useItemDrag(artifact);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${artifact.title}, ${time}`}
+      accessibilityLabel={[artifact.title, time, guestLabel].filter(Boolean).join(", ")}
       onPress={() => onOpen(artifact)}
       onTouchStart={onTouchStart}
       className={cn("mx-5 mb-7", lifted ? "opacity-40" : "active:opacity-70")}
@@ -241,6 +245,7 @@ function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
         <View className="flex-row items-center gap-1.5">
           {artifact.archivedAt === null ? null : <ArchivedMark />}
           <Text className="text-[15px] text-foreground-muted">{time}</Text>
+          <ArtifactGuestMark status={guest} />
         </View>
       </View>
     </Pressable>
@@ -250,11 +255,15 @@ function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
 function ArtifactRow(props: ArtifactItemProps & { readonly project: string | undefined }) {
   const { artifact } = props;
   const time = useItemTime(artifact);
+  const guest = useArtifactGuestStatus(artifact);
+  const guestLabel = useGuestLabel(guest);
   const { onTouchStart, lifted } = useItemDrag(artifact);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[artifact.title, props.project, time].filter(Boolean).join(", ")}
+      accessibilityLabel={[artifact.title, props.project, time, guestLabel]
+        .filter(Boolean)
+        .join(", ")}
       onPress={() => props.onOpen(artifact)}
       onTouchStart={onTouchStart}
       className={cn(
@@ -280,13 +289,14 @@ function ArtifactRow(props: ArtifactItemProps & { readonly project: string | und
           {artifact.archivedAt === null ? null : <ArchivedMark />}
           <Text className="text-[15px] text-foreground-muted">{time}</Text>
         </View>
-        {props.project !== undefined || artifact.tags.length > 0 ? (
+        {props.project !== undefined || artifact.tags.length > 0 || guest ? (
           <View className="flex-row items-center gap-1.5 overflow-hidden">
             {props.project === undefined ? null : (
               <Text numberOfLines={1} className="min-w-0 shrink text-sm text-foreground-muted">
                 {props.project}
               </Text>
             )}
+            <ArtifactGuestMark status={guest} />
             {artifact.tags.slice(0, 3).map((tag) => (
               <TaskTagChip key={tag} tag={tag} />
             ))}
