@@ -31,6 +31,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 | MCP client (outside agent, subject `mcp-client`)                                                 | OAuth on `/mcp`                                                          | Only `/mcp`, within a read-only grant or a runtime-mode ceiling. Every other route rejects it.                                                                                                                           |
 | Linked environment (peer link)                                                                   | OAuth client `t3code-peer-link`                                          | Work it starts carries its `linkOrigin` and never exceeds the access it was paired with. A thread moved here arrives the same way; only a user of this environment can adopt it, which lifts that limit for that thread. |
 | Agent run by T3                                                                                  | Thread's runtime mode and thread credential                              | Within its runtime mode, managed policy, and the MCP access declared per tool.                                                                                                                                           |
+| Guest link for an artifact                                                                       | HMAC token for one link, with a key of its own                           | Read the latest version of one artifact and save input to that link's own layer. Never a session; starts no agent.                                                                                                       |
 | Guest link                                                                                       | HMAC token for one share                                                 | Read one thread and propose messages. Never a session; no RPC, WebSocket, or MCP path accepts it.                                                                                                                        |
 | Signed asset URL                                                                                 | Minted with `filesystem:read`                                            | One file, by device and inode identity, until it expires.                                                                                                                                                                |
 | Webhook sender                                                                                   | A task's webhook URL, plus its signing secret when the task requires one | Start that one task's run with content of its choosing. Nothing in the request is trusted beyond the signature check.                                                                                                    |
@@ -51,7 +52,9 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
    above its runtime-mode ceiling, `linkOrigin`, `T3-Mode-Limit`, or managed
    policy.
 4. **Guest escape.** A guest token reading another thread, acting beyond
-   proposing messages, or surviving a closed or replaced share.
+   proposing messages, or surviving a closed or replaced share. For an artifact:
+   reading another version or artifact, changing the owner's state, or starting
+   an agent.
 5. **Revocation that doesn't take effect.** A revoked session, device key,
    pairing link, or peer link that still works. Documented exceptions: signed
    asset URLs last until they expire, and a relay Worker isolate that already
@@ -146,6 +149,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - Per-RPC scopes: [`auth/RpcAuthorization.ts`](apps/server/src/auth/RpcAuthorization.ts). It also enforces the scopes [`clientRpcPermissions.ts`](packages/contracts/src/clientRpcPermissions.ts) declares for client UI.
 - MCP: [`auth/McpOAuth.ts`](apps/server/src/auth/McpOAuth.ts), [`mcp/McpToolAccess.ts`](apps/server/src/mcp/McpToolAccess.ts), [`mcp/threadAccess.ts`](apps/server/src/mcp/threadAccess.ts), [`mcp/linkOrigin.ts`](apps/server/src/mcp/linkOrigin.ts)
 - Guest links: [`guest/GuestShareService.ts`](apps/server/src/guest/GuestShareService.ts)
+- Guest links for artifacts: [`artifacts/ArtifactGuestLinks.ts`](packages/tasks-server/src/artifacts/ArtifactGuestLinks.ts)
 - Files and assets: [`workspace/WorkspaceFileSystem.ts`](apps/server/src/workspace/WorkspaceFileSystem.ts), [`assets/AssetAccess.ts`](apps/server/src/assets/AssetAccess.ts)
 - Managed policy: [`apps/server/src/policy`](apps/server/src/policy)
 - T3 Connect: [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`cloud/CloudMintKeys.ts`](apps/server/src/cloud/CloudMintKeys.ts), [`EnvironmentConnector.ts`](infra/relay/src/environments/EnvironmentConnector.ts)

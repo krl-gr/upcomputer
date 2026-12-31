@@ -20,6 +20,9 @@ list. In chats, tasks and messages, an artifact appears as a link with its title
 Ticks, choices and text you enter in an interactive page are saved, and they stay when the bot
 updates the page. The bot can read them too, so you can tick items and then ask what is left.
 
+To let someone without an account use the page in their browser, send them a
+[guest link](./guest-links.md#share-an-artifact).
+
 ## Versions
 
 Every update is a new version. Open the `•••` menu and choose **Versions** to see who changed what,
