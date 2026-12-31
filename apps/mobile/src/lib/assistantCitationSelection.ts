@@ -53,8 +53,12 @@ function renderedText(
   return node.type === "break" ? "\n" : "";
 }
 
-/** `hide` rewrites the text a selection cannot be in: code and tables drawn apart, and formulas. */
-function citationText(markdown: string, hide?: (text: string) => string): string {
+/** `hide` rewrites the text a selection cannot be in: code and tables drawn apart, and drawn math. */
+function citationText(
+  markdown: string,
+  hide?: (text: string) => string,
+  mathDrawn?: boolean,
+): string {
   const formulas = markdownMathRanges(markdown);
   let marker = "\ue000t3math";
   while (markdown.includes(marker)) marker += "_";
@@ -62,7 +66,15 @@ function citationText(markdown: string, hide?: (text: string) => string): string
   let cursor = 0;
   let prose = "";
   for (const [index, formula] of formulas.entries()) {
-    prose += markdown.slice(cursor, formula.start) + tokens[index];
+    // A math fence stays a fence around its token: like other code, it can be selected in a list.
+    prose +=
+      markdown.slice(cursor, formula.start) +
+      (isFence(formula)
+        ? formula.source.replace(
+            /\n(?:[^]*\n)?([ \t>]*)(?=(?:`+|~+)\s*$)/,
+            `\n$1${tokens[index]}\n$1`,
+          )
+        : tokens[index]);
     cursor = formula.end;
   }
   prose += markdown.slice(cursor);
@@ -73,11 +85,13 @@ function citationText(markdown: string, hide?: (text: string) => string): string
         const formula = formulas[Number(index)]!;
         const tex = formula.tex.trim();
         const text = formula.display ? `\\[\n${tex}\n\\]` : `\\(${tex}\\)`;
-        return hide ? hide(text) : text;
+        return hide && mathDrawn && !isFence(formula) ? hide(text) : text;
       }),
     hide,
   );
 }
+
+const isFence = (formula: { source: string }) => /^[ \t]*[`~]/.test(formula.source);
 
 function citationSegments(
   markdown: string,
@@ -85,10 +99,11 @@ function citationSegments(
   definitions = markdownReferenceDefinitions(markdown),
   m: M,
   hide?: (text: string) => string,
+  mathDrawn?: boolean,
 ): Array<{ path: string; text: string }> {
   return splitMarkdownDetails(markdown, m).flatMap((block, index) => {
     if (block.kind === "details")
-      return citationSegments(block.body, `${path}${index}/`, definitions, m, hide);
+      return citationSegments(block.body, `${path}${index}/`, definitions, m, hide, mathDrawn);
     return splitCodexArtifactTemplateMarkdown(block.markdown).flatMap((segment, segmentIndex) =>
       segment.kind === "markdown"
         ? [
@@ -99,6 +114,7 @@ function citationSegments(
                   withReferenceDefinitions(segment.markdown, definitions),
                 ),
                 hide,
+                mathDrawn,
               ),
             },
           ]
@@ -119,6 +135,8 @@ export interface ShownTextSelection {
   readonly shown: RenderedTextChangeEvent;
   readonly start: number;
   readonly end: number;
+  /** Whether the view draws formulas; if not, it shows their source, which can be selected. */
+  readonly mathDrawn: boolean;
 }
 
 const normalize = (value: string) => value.replace(/\s+/g, " ");
@@ -205,9 +223,14 @@ export function collectMobileAssistantTextSelectors(
   const matches = occurrences(fullText, quote);
   let localMatches = occurrences(normalize(segment.text), quote);
   if (selection && localMatches.length > 1) {
-    const prose = citationSegments(markdown, undefined, undefined, m, hideText).filter(
-      (entry) => entry.text.trim().length > 0 && (path === null || entry.path === path),
-    );
+    const prose = citationSegments(
+      markdown,
+      undefined,
+      undefined,
+      m,
+      hideText,
+      selection.mathDrawn,
+    ).filter((entry) => entry.text.trim().length > 0 && (path === null || entry.path === path));
     const source = normalize(prose.map((entry) => entry.text).join("\n"));
     const parts = selectedParts(source, text, selection);
     const selected = occurrences(source, quote).filter((start) =>

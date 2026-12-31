@@ -386,7 +386,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   };
   const citeSelection = (event: { text: string; selection: { start: number; end: number } }) => {
     const shown = shownText.current;
-    onCiteText?.(event.text, shown && { shown, ...event.selection });
+    onCiteText?.(event.text, shown && { shown, ...event.selection, mathDrawn: mathEnabled });
   };
   const { fontScale } = useWindowDimensions();
   const baseMarkdownStyle = useMemo(() => {

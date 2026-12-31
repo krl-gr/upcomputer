@@ -93,7 +93,11 @@ function placesSelected(
   shownBlocks: ReadonlyArray<string | { kind: "code" | "table"; text: string }>,
   text: string,
   nth: number,
-  { path = "0:0", selected = text }: { path?: string | null; selected?: string } = {},
+  {
+    path = "0:0",
+    selected = text,
+    mathDrawn = true,
+  }: { path?: string | null; selected?: string; mathDrawn?: boolean } = {},
 ) {
   const blocks: RenderedTextChangeEvent["blocks"] = [];
   let shown = "";
@@ -111,6 +115,7 @@ function placesSelected(
     shown: { text: shown, blocks },
     start: at - block.start,
     end: at - block.start + text.length,
+    mathDrawn,
   }).map((place) => place.index);
 }
 
@@ -134,9 +139,23 @@ it("maps the selection past text the view shows differently", () => {
   expect(placesSelected(math, shownMath, "x", 1)).toEqual([4]);
   const display = "Take this:\n\n$$\nx = 1\n$$\n\nx = 1 is the default.";
   expect(placesSelected(display, ["Take this:", "x = 1 is the default."], "x", 0)).toEqual([1]);
-  // With math rendering off the view shows the source, whose text can be selected.
-  expect(placesSelected(math, [math], "x", 1)).toEqual([1]);
-  expect(placesSelected(math, [math], "x", 0)).toEqual([0, 1, 2, 3, 4]);
+  // With math rendering off (the default) the view shows the source, whose text can be selected.
+  const off = { mathDrawn: false };
+  for (const nth of [0, 1, 2, 3, 4])
+    expect(placesSelected(math, [math], "x", nth, off)).toEqual([nth]);
+  const shownDisplay = ["Take this:\n$$\nx = 1\n$$\nx = 1 is the default."];
+  for (const nth of [0, 1])
+    expect(placesSelected(display, shownDisplay, "x = 1", nth, off)).toEqual([nth]);
+  // A math fence is code: drawn apart with either setting, and part of the prose in a list.
+  const fence = "So:\n\n```math\nx = 1\n```\n\nx = 1 is known.";
+  const listFence = "- So:\n\n  ```math\n  x = 1\n  ```\n\n- x = 1 is known.";
+  for (const mathDrawn of [true, false]) {
+    expect(placesSelected(fence, ["So:", "x = 1 is known."], "x", 0, { mathDrawn })).toEqual([1]);
+    for (const nth of [0, 1])
+      expect(
+        placesSelected(listFence, ["So:\nx = 1\nx = 1 is known."], "x", nth, { mathDrawn }),
+      ).toEqual([nth]);
+  }
   // Code drawn by the app is missing from the shown text.
   const code = "Set port first.\n\n```toml\nport = 1\n```\n\nThen check port again.";
   const shownCode = ["Set port first.", "Then check port again."];
@@ -198,6 +217,7 @@ it("keeps every possible place when the reported position does not tell them apa
       shown: { text: "other", blocks: [{ start: 0, end: 5, kind: "text" }] },
       start: 0,
       end: 5,
+      mathDrawn: true,
     }),
   ).toHaveLength(3);
 });
