@@ -1,7 +1,7 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
-import { artifactMarkdownLink } from "@t3tools/tasks-contracts/v1";
+import { artifactLinkFrom, artifactMarkdownLink } from "@t3tools/tasks-contracts/v1";
 
 import type { UpIconName } from "../../../components/up-icons/UpIcon";
 
@@ -16,6 +16,7 @@ export interface DraggedTask {
 
 /** An artifact being dragged there, from the Artifacts list or its tab. */
 export interface DraggedArtifact {
+  readonly environmentId: string;
   readonly artifactId: string;
   readonly title: string;
   readonly icon: UpIconName;
@@ -28,11 +29,15 @@ export const draggedItemId = (item: DraggedItem) =>
 
 /**
  * What a dropped item puts in the message: a task's quote, or the link agents read an artifact by.
- * The link names no version, so the agent gets the latest one.
+ * The link names no version, so the agent gets the latest one, and names the computer only when it
+ * is not the chat's own.
  */
-export function draggedItemSource(item: DraggedItem): string | null {
-  if (!("taskId" in item))
-    return artifactMarkdownLink({ id: item.artifactId, version: null }, item.title);
+export function draggedItemSource(item: DraggedItem, chatEnvironmentId: string): string | null {
+  if (!("taskId" in item)) {
+    const { artifactId: id, environmentId } = item;
+    const link = artifactLinkFrom(chatEnvironmentId, { id, version: null, environmentId });
+    return artifactMarkdownLink(link, item.title);
+  }
   const citation = taskTitleCitation(item);
   return citation && serializeAssistantCitation(citation);
 }

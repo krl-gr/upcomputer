@@ -149,11 +149,10 @@ export function ArtifactsView(props: {
             }}
             renderItem={({ item }) =>
               view === "grid" ? (
-                <ArtifactCard artifact={item} chat={chat} onOpen={open} />
+                <ArtifactCard artifact={item} onOpen={open} />
               ) : (
                 <ArtifactRow
                   artifact={item}
-                  chat={chat}
                   project={
                     projectKey === null
                       ? projectOf.get(
@@ -191,22 +190,17 @@ export function ArtifactsView(props: {
 
 interface ArtifactItemProps {
   readonly artifact: ScopedArtifact;
-  readonly chat: ArtifactChat;
   readonly onOpen: (artifact: ScopedArtifact) => void;
 }
 
-/**
- * In a bot chat's panel, holding an item and moving on drags its artifact to the composer. Not one
- * from another computer: the link in the message names none, so the chat's bot could not read it.
- */
-function useItemDrag(artifact: ScopedArtifact, chat: ArtifactChat) {
+/** In a bot chat's panel, holding an item and moving on drags its artifact to the composer. */
+function useItemDrag(artifact: ScopedArtifact) {
   const grab = use(TaskRowGrabContext);
   const lifted = useIsItemLifted(artifact.id);
-  const { id, title, kind } = artifact;
-  const onTouchStart =
-    grab && artifact.environmentId === chat.environmentId
-      ? () => grab({ artifactId: id, title, icon: artifactKindIcon(kind) })
-      : undefined;
+  const { environmentId, id, title, kind } = artifact;
+  const onTouchStart = grab
+    ? () => grab({ environmentId, artifactId: id, title, icon: artifactKindIcon(kind) })
+    : undefined;
   return { onTouchStart, lifted };
 }
 
@@ -228,9 +222,9 @@ function ArchivedMark() {
   );
 }
 
-function ArtifactCard({ artifact, chat, onOpen }: ArtifactItemProps) {
+function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
   const time = useItemTime(artifact);
-  const { onTouchStart, lifted } = useItemDrag(artifact, chat);
+  const { onTouchStart, lifted } = useItemDrag(artifact);
   return (
     <Pressable
       accessibilityRole="button"
@@ -256,7 +250,7 @@ function ArtifactCard({ artifact, chat, onOpen }: ArtifactItemProps) {
 function ArtifactRow(props: ArtifactItemProps & { readonly project: string | undefined }) {
   const { artifact } = props;
   const time = useItemTime(artifact);
-  const { onTouchStart, lifted } = useItemDrag(artifact, props.chat);
+  const { onTouchStart, lifted } = useItemDrag(artifact);
   return (
     <Pressable
       accessibilityRole="button"

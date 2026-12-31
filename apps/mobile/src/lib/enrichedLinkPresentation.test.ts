@@ -52,12 +52,12 @@ describe("Enriched link presentation", () => {
   });
 
   it("gives a link to an artifact or one of its versions the artifact chip", () => {
-    for (const href of ["artifact://a1", "artifact://a1@v2"])
+    for (const href of ["artifact://a1", "artifact://a1@v2", "artifact://other-computer/a1"])
       expect(enrichedArtifactLinkPresentation(href)?.icon).toEqual({
         kind: "chip",
         name: "shapes",
       });
-    for (const href of ["artifact://", "artifact://a1/other", "https://example.com/artifact"])
+    for (const href of ["artifact://", "artifact://a1/b/c", "https://example.com/artifact"])
       expect(enrichedArtifactLinkPresentation(href)).toBeUndefined();
   });
 
