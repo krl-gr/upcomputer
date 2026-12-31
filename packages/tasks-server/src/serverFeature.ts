@@ -41,6 +41,7 @@ import { BotContextLive, BOTS_RPC_CONTRIBUTION } from "./bots/contributions.ts";
 import { BotMcpToolsLive } from "./bots/BotMcpTools.ts";
 import { ArtifactMcpToolsLive } from "./artifacts/ArtifactMcpTools.ts";
 import * as Artifacts from "./artifacts/ArtifactService.ts";
+import * as RemoteArtifacts from "./artifacts/RemoteArtifacts.ts";
 import * as ArtifactThumbnails from "./artifacts/ArtifactThumbnails.ts";
 import { ARTIFACTS_RPC_CONTRIBUTION } from "./artifacts/contributions.ts";
 
@@ -69,6 +70,7 @@ export const TaskServicesLive = TaskToolServiceLive.pipe(
       BotMentions.layer.pipe(Layer.provideMerge(Bots.layer)),
       InstructionUpdatesServiceLive,
       ArtifactThumbnails.layer.pipe(Layer.provideMerge(Artifacts.layer)),
+      RemoteArtifacts.layer.pipe(Layer.provide(peersLive)),
     ),
   ),
   Layer.provideMerge(taskAgentsLive),

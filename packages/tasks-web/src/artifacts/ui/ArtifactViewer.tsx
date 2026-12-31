@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { MousePointerClickIcon } from "lucide-react";
+import { awayArtifactNotice } from "@t3tools/client-runtime/linked-artifact-notice";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   artifactDataMarkdown,
   type ArtifactPick,
 } from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactMarkdownLink, parseArtifactHref } from "@t3tools/tasks-contracts/v1";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { toastManager } from "../../../../../apps/web/src/components/ui/toast.tsx";
 import { readLocalApi } from "../../../../../apps/web/src/localApi.ts";
+import { useEnvironment } from "../../../../../apps/web/src/state/environments.ts";
+import { useEnvironmentPresentation } from "../../../../../apps/web/src/state/presentation.ts";
 import { errorText } from "../../bots/botData.tsx";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
@@ -53,10 +56,14 @@ export function ArtifactViewer(props: {
 }) {
   const gt = useGT();
   const { artifactRef } = props;
+  const m = useMessages();
   const { artifact, missing, failed, retry } = useArtifact(artifactRef);
+  const { isReady, presentation } = useEnvironmentPresentation(artifactRef.environmentId);
   if (artifact) {
     return <Viewer key={artifactKey(artifact)} artifact={artifact} threadRef={props.threadRef} />;
   }
+  const away = isReady ? awayArtifactNotice(presentation) : null;
+  if (away) return <ListEmptyState title={m(away.title)} hint={m(away.description)} />;
   if (failed) {
     return <LoadFailed title={gt`This artifact didn't load`} onRetry={retry} />;
   }
@@ -84,6 +91,9 @@ function Viewer(props: {
   const { open: openArtifact } = useOpenArtifact();
   const openSourceChat = useOpenSourceChat(artifact, threadRef);
   const toggleArchived = useToggleArchived();
+  // An older server reads only plain links.
+  const linksNameComputers =
+    useEnvironment(environmentId)?.serverConfig?.environment.capabilities.linkedArtifacts === true;
   const [menuPage, setMenuPage] = useState<ArtifactMenuPage>(null);
   const [view, setView] = useState<ArtifactView>("preview");
   const [annotating, setAnnotating] = useState(false);
@@ -255,7 +265,14 @@ function Viewer(props: {
             }
             onCopyLink={() =>
               void navigator.clipboard?.writeText(
-                artifactMarkdownLink({ id, version: old ? shown : null }, artifact.title),
+                artifactMarkdownLink(
+                  {
+                    id,
+                    version: old ? shown : null,
+                    ...(linksNameComputers ? { environmentId } : {}),
+                  },
+                  artifact.title,
+                ),
               )
             }
             onOpenChat={openSourceChat}

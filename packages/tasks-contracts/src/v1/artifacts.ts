@@ -1,4 +1,5 @@
 import {
+  EnvironmentId,
   IsoDateTime,
   ProjectId,
   RunId,
@@ -309,41 +310,72 @@ export const ArtifactsRpcGroup = RpcGroup.make(
 export interface ArtifactLink {
   readonly id: ArtifactId;
   readonly version: number | null;
+  /** The computer that holds it. Without one it is on the computer of the chat or task around it. */
+  readonly environmentId?: EnvironmentId;
 }
 
-const LINK = /^artifact:\/\/([^\s/?#@]+)(?:@v([1-9]\d{0,8}))?$/i;
+/** What a link is written from; `environmentId` only when the link may be read on another computer. */
+interface ArtifactLinkParts {
+  readonly id: string;
+  readonly version: number | null;
+  readonly environmentId?: string | undefined;
+}
 
-const linkOf = (id: string | null, version: number): ArtifactLink | null =>
+// An id never holds a bare slash, so a server from before computers in links finds no artifact
+// here, rather than another one.
+const LINK = /^artifact:\/\/(?:([^\s/?#@]+)\/)?([^\s/?#@]+)(?:@v([1-9]\d{0,8}))?$/i;
+
+const linkOf = (
+  environmentId: string | undefined,
+  id: string | undefined,
+  version: number,
+): ArtifactLink | null =>
   id?.trim()
     ? {
         id: ArtifactId.make(id.trim()),
         version: Number.isInteger(version) && version > 0 ? version : null,
+        ...(environmentId?.trim()
+          ? { environmentId: EnvironmentId.make(environmentId.trim()) }
+          : {}),
       }
     : null;
 
-/** Reads `artifact://<id>`, `artifact://<id>@v2` and the app's own `/artifacts?artifact=<id>&v=2`. */
+/**
+ * Reads `artifact://<id>`, `artifact://<computer>/<id>`, either with `@v2`, and the app's own
+ * `/artifacts?artifact=<computer>:<id>&v=2`.
+ */
 export function parseArtifactHref(href: string): ArtifactLink | null {
-  const [, id, version] = LINK.exec(href) ?? [];
+  const [, environmentId, id, version] = LINK.exec(href) ?? [];
   if (id !== undefined) {
     try {
-      return linkOf(decodeURIComponent(id), Number(version));
+      return linkOf(
+        environmentId === undefined ? undefined : decodeURIComponent(environmentId),
+        decodeURIComponent(id),
+        Number(version),
+      );
     } catch {
       return null;
     }
   }
   if (!href.startsWith("/artifacts?")) return null;
   const params = new URLSearchParams(href.slice("/artifacts?".length).split("#", 1)[0]);
-  return linkOf(params.get("artifact"), Number(params.get("v")));
+  const key = params.get("artifact") ?? "";
+  const colon = key.lastIndexOf(":");
+  return linkOf(key.slice(0, Math.max(colon, 0)), key.slice(colon + 1), Number(params.get("v")));
 }
 
-export const artifactHref = (link: { readonly id: string; readonly version: number | null }) =>
-  `artifact://${encodeURIComponent(link.id)}${link.version === null ? "" : `@v${link.version}`}`;
+export const artifactHref = ({ id, version, environmentId }: ArtifactLinkParts) =>
+  `artifact://${environmentId === undefined ? "" : `${encodeURIComponent(environmentId)}/`}${encodeURIComponent(id)}${version === null ? "" : `@v${version}`}`;
+
+/** The parts of a link read on `reader`'s computer: they name the artifact's own only when it is another. */
+export const artifactLinkFrom = (
+  reader: string,
+  { environmentId, ...link }: ArtifactLinkParts & { readonly environmentId: string },
+): ArtifactLinkParts => (environmentId === reader ? link : { ...link, environmentId });
 
 /** The link an agent puts in a reply or a task: `[Weekly metrics](artifact://…)`. */
-export const artifactMarkdownLink = (
-  link: { readonly id: string; readonly version: number | null },
-  title: string,
-) => `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;
+export const artifactMarkdownLink = (link: ArtifactLinkParts, title: string) =>
+  `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;
 
 const MARKDOWN_LINK = /\[((?:\\.|[^\\[\]])+)\]\((artifact:\/\/[^\s)]+)\)/gi;
 

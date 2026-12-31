@@ -1,4 +1,5 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedArtifact } from "@t3tools/tasks-client/artifacts/artifactLists";
 import {
   artifactDataMarkdown,
@@ -19,8 +20,10 @@ import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../lib/backHandler";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+import { useEnvironmentServerConfig } from "../../state/entities";
 import { insertComposerDraftContext } from "../../state/use-composer-drafts";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { showLinkedArtifactNotice } from "../threads/linkedArtifactNotice";
 import { useArtifactActions } from "./artifactActions";
 import {
   artifactStore,
@@ -85,6 +88,9 @@ export function ArtifactViewer(props: {
   const actions = useArtifactActions(artifact);
   const openArtifactLink = useOpenArtifactLink(environmentId, chatKey);
   const returnToComposer = useReturnToComposer();
+  // An older server reads only plain links.
+  const linksNameComputers =
+    useEnvironmentServerConfig(environmentId)?.environment.capabilities.linkedArtifacts === true;
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
   const [annotating, setAnnotating] = useState(false);
@@ -165,8 +171,10 @@ export function ArtifactViewer(props: {
   };
   const attach = (comment: string) => {
     if (!picked || chatKey === null) return;
+    const chatEnvironmentId = parseScopedThreadKey(chatKey)?.environmentId ?? environmentId;
     const note = artifactNote({
       artifact,
+      chatEnvironmentId,
       version: picked.version,
       pick: picked.pick,
       comment,
@@ -179,6 +187,7 @@ export function ArtifactViewer(props: {
       );
       return;
     }
+    void showLinkedArtifactNotice(chatEnvironmentId, environmentId);
     reset();
     // A panel has the chat's composer under it; a page of its own gives way to the chat.
     if (panel === null) returnToComposer(chatKey);
@@ -353,7 +362,14 @@ export function ArtifactViewer(props: {
           }
           onCopyLink={() =>
             copyTextWithHaptic(
-              artifactMarkdownLink({ id, version: old ? shown : null }, artifact.title),
+              artifactMarkdownLink(
+                {
+                  id,
+                  version: old ? shown : null,
+                  ...(linksNameComputers ? { environmentId } : {}),
+                },
+                artifact.title,
+              ),
             )
           }
           onOpenChat={
