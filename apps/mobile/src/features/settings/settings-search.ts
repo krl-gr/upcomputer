@@ -150,6 +150,11 @@ const SETTINGS_SEARCH_TERMS = {
   SettingsProjectOverview: [
     msg({ context: "settings search keyword" })`project`,
     msg({ context: "settings search keyword" })`overview`,
+    msg({ context: "settings search keyword" })`project icon`,
+    msg({ context: "settings search keyword" })`icon`,
+    msg({ context: "settings search keyword" })`emoji`,
+    msg({ context: "settings search keyword" })`monogram`,
+    msg({ context: "settings search keyword" })`favicon`,
     msg({ context: "settings search keyword" })`checkouts`,
     msg({ context: "settings search keyword" })`delete project`,
     msg({ context: "settings search keyword" })`pin`,

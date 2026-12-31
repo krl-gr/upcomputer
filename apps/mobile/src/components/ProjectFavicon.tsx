@@ -1,4 +1,5 @@
 import { useGT } from "gt-react-native";
+import { LucideProjectIcon } from "./LucideProjectIcon";
 import { SymbolView } from "./ui/AppSymbol";
 import { AppText } from "./ui/AppText";
 import { Image } from "expo-image";
@@ -15,13 +16,12 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
-import { projectFaviconUrlAtom } from "../state/assets";
+import { projectFaviconUrlAtom, refreshProjectFaviconUrl } from "../state/assets";
 import {
   countGlyphs,
   projectAutoMonogram,
   projectIconColorClassNames,
   resolveProjectIconGlyph,
-  resolveProjectIconSymbol,
   type ProjectIconGlyph,
 } from "../lib/projectIcon";
 import { resolveProjectFaviconColorScheme } from "@t3tools/shared/projectFaviconColorScheme";
@@ -48,16 +48,17 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
   readonly fallbackProjects?: ReadonlyArray<ProjectFaviconSource>;
 }) {
   const size = props.size ?? 42;
-  const symbol = resolveProjectIconSymbol(props.projectIcon);
   const glyph = resolveProjectIconGlyph(props.projectIcon, props.projectTitle);
-  const faviconUrl = useAtomValue(
+  const faviconTarget =
     props.workspaceRoot == null || glyph !== null
-      ? EMPTY_FAVICON_URL
-      : projectFaviconUrlAtom({
+      ? null
+      : {
           environmentId: props.environmentId,
           cwd: props.workspaceRoot,
           faviconPath: props.faviconPath,
-        }),
+        };
+  const faviconUrl = useAtomValue(
+    faviconTarget === null ? EMPTY_FAVICON_URL : projectFaviconUrlAtom(faviconTarget),
   );
   const renderableFaviconUrl = isProjectFaviconFallbackUrl(faviconUrl) ? null : faviconUrl;
   // Key remote images by revision so token rotation reuses the cache while changed icons reload.
@@ -67,17 +68,6 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
         ? getProjectFaviconResourceKey(props.environmentId, props.workspaceRoot, props.faviconPath)
         : getProjectFaviconCacheKey(props.environmentId, props.workspaceRoot, renderableFaviconUrl)
       : null;
-
-  if (symbol !== null) {
-    return (
-      <SymbolView
-        name={symbol.name}
-        size={size}
-        tintColorClassName={projectIconColorClassNames(symbol.color).tint}
-        type="monochrome"
-      />
-    );
-  }
 
   if (glyph !== null) {
     return <ProjectIconGlyphView glyph={glyph} size={size} />;
@@ -102,6 +92,10 @@ export const ProjectFavicon = memo(function ProjectFavicon(props: {
       open={props.open}
       projectTitle={props.projectTitle}
       size={size}
+      // An icon too large to cache inline loads from a signed URL that expires.
+      onRemoteLoadError={() => {
+        if (faviconTarget !== null) refreshProjectFaviconUrl(faviconTarget);
+      }}
     />
   );
 });
@@ -157,6 +151,10 @@ export function ProjectIconGlyphView(props: {
   }
 
   const colors = projectIconColorClassNames(glyph.color);
+  if (glyph.kind === "lucide") {
+    return <LucideProjectIcon name={glyph.name} size={size} tintColorClassName={colors.tint} />;
+  }
+
   return (
     <View
       className={colors.background}
@@ -192,6 +190,7 @@ function ProjectFaviconImage(props: {
   readonly open?: boolean;
   readonly projectTitle: string;
   readonly size: number;
+  readonly onRemoteLoadError: () => void;
 }) {
   const gt = useGT();
   const faviconRequest = createProjectFaviconRequest(props.cacheKey, props.faviconUrl);
@@ -208,6 +207,8 @@ function ProjectFaviconImage(props: {
       ? "loaded"
       : "loading",
   );
+  // One refresh per failure: a fresh URL for a file that cannot load would fail again.
+  const [refreshedAfterError, setRefreshedAfterError] = useState(false);
 
   const { themeAppearance } = useAppearancePreferences();
   const requestFaviconUrl = faviconRequest?.faviconUrl;
@@ -263,10 +264,14 @@ function ProjectFaviconImage(props: {
           onLoad={() => {
             if (!markProjectFaviconLoaded(faviconRequest)) return;
             setStatus("loaded");
+            setRefreshedAfterError(false);
           }}
           onError={() => {
             if (!markProjectFaviconFailed(faviconRequest)) return;
             setStatus("error");
+            if (faviconRequest.faviconUrl.startsWith("data:") || refreshedAfterError) return;
+            setRefreshedAfterError(true);
+            props.onRemoteLoadError();
           }}
         />
       ) : null}

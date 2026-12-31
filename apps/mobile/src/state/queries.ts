@@ -547,6 +547,95 @@ export function useComposerPathSearch(target: ComposerPathSearchTarget) {
   };
 }
 
+const PROJECT_IMAGE_SEARCH_LIMIT = 200;
+
+export interface ProjectImageFileSearchTarget {
+  readonly environmentId: EnvironmentId | null;
+  readonly cwd: string | null;
+  readonly query: string;
+  readonly enabled: boolean;
+}
+
+export function useProjectImageFileSearch(target: ProjectImageFileSearchTarget) {
+  const resolve = useMessages();
+  const normalizedQuery = target.query
+    .trim()
+    .slice(0, 256)
+    .replace(/[\uD800-\uDBFF]$/, "");
+  const normalizedTarget = {
+    environmentId: target.enabled ? target.environmentId : null,
+    cwd: target.enabled ? target.cwd : null,
+    query: normalizedQuery,
+  };
+  const debouncedTarget = useDebouncedValue(normalizedTarget, COMPOSER_PATH_SEARCH_DEBOUNCE_MS);
+  const fileAccessSession = useEnvironmentQuery(
+    debouncedTarget.environmentId === null
+      ? null
+      : environmentSession.sessionStateAtom(debouncedTarget.environmentId),
+  );
+  const fileEnvironment = useEnvironmentConnection(debouncedTarget.environmentId);
+  const fileAccess = resolveFilesystemReadAccess(
+    {
+      isCatalogReady: fileEnvironment.isReady,
+      connection: fileEnvironment.connection,
+      session: fileAccessSession.data,
+      sessionError: fileAccessSession.error,
+    },
+    resolve,
+  );
+  const { canReadFiles } = fileAccess;
+  const searchTarget =
+    debouncedTarget.environmentId !== null && debouncedTarget.cwd !== null
+      ? {
+          environmentId: debouncedTarget.environmentId,
+          input: {
+            cwd: debouncedTarget.cwd,
+            query: debouncedTarget.query,
+            limit: PROJECT_IMAGE_SEARCH_LIMIT,
+            imageOnly: true,
+          },
+        }
+      : null;
+  const result = useEnvironmentQuery(
+    canReadFiles && searchTarget !== null ? projectEnvironment.searchEntries(searchTarget) : null,
+  );
+  const hasTarget = searchTarget !== null;
+  const isSameCheckout =
+    normalizedTarget.environmentId === debouncedTarget.environmentId &&
+    normalizedTarget.cwd === debouncedTarget.cwd;
+  const sourceKey =
+    searchTarget === null
+      ? null
+      : JSON.stringify([searchTarget.environmentId, searchTarget.input.cwd]);
+  const [settled, setSettled] = useState<{
+    readonly sourceKey: string;
+    readonly data: NonNullable<typeof result.data>;
+  } | null>(null);
+  if (result.data !== null && sourceKey !== null && settled?.data !== result.data) {
+    setSettled({ sourceKey, data: result.data });
+  }
+  const shownData =
+    result.data === null && result.isPending && !result.error && settled?.sourceKey === sourceKey
+      ? settled.data
+      : result.data;
+
+  return {
+    entries: isSameCheckout ? (shownData?.entries ?? []) : [],
+    error:
+      !hasTarget || fileAccess.isPending
+        ? null
+        : canReadFiles
+          ? result.error
+          : (fileAccess.error ?? resolve(msg("This connection cannot search host files."))),
+    isPending:
+      target.enabled &&
+      (!isSameCheckout ||
+        normalizedTarget.query !== debouncedTarget.query ||
+        (hasTarget && (fileAccess.isPending || result.isPending))),
+    refresh: result.refresh,
+  };
+}
+
 export function useCheckpointDiff(target: CheckpointDiffTarget) {
   const targets = buildCheckpointDiffTargets(target);
   const fullThread = useEnvironmentQuery(

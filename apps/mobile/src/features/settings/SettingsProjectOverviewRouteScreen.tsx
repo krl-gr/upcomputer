@@ -4,9 +4,12 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { AppText as Text, AppTextInput } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
+import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import * as Dialog from "../../components/ui/Dialog";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { ProjectIconOverride } from "@t3tools/contracts/project";
 import { planProjectRemoval } from "@t3tools/client-runtime/state/projects";
 import {
   isAtomCommandInterrupted,
@@ -14,6 +17,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import {
   deriveProjectGroupLabel,
+  groupIconFallbacks,
   type ProjectGroup,
 } from "@t3tools/client-runtime/state/project-grouping";
 import {
@@ -25,6 +29,12 @@ import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+  defaultProjectIcon,
+  describeProjectIcon,
+  hasDefaultProjectIcon,
+} from "../../lib/projectIconOptions";
+import { refreshProjectFaviconUrl } from "../../state/assets";
 import { projectEnvironment } from "../../state/projects";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentShell } from "../../state/shell";
@@ -45,6 +55,8 @@ import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import { ListActionRow as SettingsActionRow } from "../../components/ui/ListActionRow";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
+import { ProjectFaviconPickerSheet } from "./ProjectFaviconPickerSheet";
+import { ProjectIconPickerSheet } from "./ProjectIconPickerSheet";
 import { ProjectRepositoriesSection } from "./ProjectRepositoriesSection";
 import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
 import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
@@ -52,6 +64,95 @@ import { leaveSettingsPage } from "./settings-navigation";
 import { settingsShowsColumns } from "../layout/workspace/workspace-selection-store";
 import { DEFAULT_SETTINGS_PAGE } from "../layout/workspace/workspace-tab-navigation";
 import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
+
+interface ProjectIconUpdate {
+  readonly projectIcon: ProjectIconOverride | null;
+  readonly faviconPath: string | null;
+}
+
+/** What an icon sheet starts from, kept as it was when the sheet opened. */
+interface IconPickerStart {
+  readonly kind: "icon" | "file";
+  readonly projectName: string;
+  readonly currentIcon: ProjectIconOverride | null;
+  readonly selectedPath: string | null;
+  /** Image files are listed on one machine; the picked path is saved for every checkout. */
+  readonly fileProject: Pick<EnvironmentProject, "environmentId" | "workspaceRoot">;
+}
+
+/** The icon sheet on screen. `update` is what was picked, saved once the sheet has left. */
+interface IconPicker extends IconPickerStart {
+  readonly projectKey: string;
+  readonly open: boolean;
+  readonly update?: ProjectIconUpdate;
+}
+
+/** Writes one machine at a time, stopping at the first failure, as web does. */
+function useUpdateProjectMembers(environments: readonly SettingsTarget[]) {
+  const m = useMessages();
+  const gt = useGT();
+  const patchProject = useAtomCommand(projectEnvironment.update, {
+    label: "project update",
+    reportFailure: true,
+  });
+  const checkAccess = (targets: readonly EnvironmentProject[]) => {
+    const denied = targets.find(
+      (member) => !readEnvironmentScope(member.environmentId, AuthOrchestrationOperateScope),
+    );
+    if (!denied) return true;
+    const environment = environments.find((entry) => entry.environmentId === denied.environmentId);
+    Dialog.alert(
+      gt`Failed to update project`,
+      environment
+        ? gt`This connection cannot change projects in ${{ environment: environment.label }}.`
+        : gt`This connection cannot change projects in this environment.`,
+    );
+    return false;
+  };
+  return async (
+    members: readonly EnvironmentProject[],
+    inputFor: (
+      member: EnvironmentProject,
+    ) => Partial<ProjectIconUpdate> & { readonly pinned?: boolean; readonly archived?: boolean },
+  ) => {
+    if (!checkAccess(members)) return;
+    for (const member of members) {
+      // Access can be revoked between writes.
+      if (!checkAccess([member])) return;
+      const input = inputFor(member);
+      const result = await patchProject({
+        environmentId: member.environmentId,
+        input: { projectId: member.id, ...input },
+      });
+      if (result._tag === "Failure") {
+        if (!isAtomCommandInterrupted(result)) {
+          const error = squashAtomCommandFailure(result);
+          // Checkouts of one project often share a title, so only the machine tells them apart.
+          const environmentLabel =
+            members.length > 1
+              ? environments.find((entry) => entry.environmentId === member.environmentId)?.label
+              : undefined;
+          Dialog.alert(
+            environmentLabel
+              ? gt`Failed to update "${{ project: member.title }}" on ${{ environment: environmentLabel }}`
+              : gt`Failed to update "${{ project: member.title }}"`,
+            error instanceof Error
+              ? (errorDisplayMessage(error, m) ?? error.message)
+              : gt`An error occurred.`,
+          );
+        }
+        return;
+      }
+      if (input.faviconPath !== undefined && input.projectIcon === null) {
+        refreshProjectFaviconUrl({
+          environmentId: member.environmentId,
+          cwd: member.workspaceRoot,
+          faviconPath: input.faviconPath,
+        });
+      }
+    }
+  };
+}
 
 /** Settings › Projects. `project` sets the Settings filter when the page is opened for one. */
 export function SettingsProjectOverviewRouteScreen({
@@ -75,6 +176,7 @@ export function SettingsProjectOverviewRouteScreen({
   const {
     availableTargets,
     selectedTargets,
+    selectedIds,
     projectGroups,
     selectedProjectKey,
     selectProject,
@@ -111,6 +213,49 @@ export function SettingsProjectOverviewRouteScreen({
       .map((entry) => entry.project)
       .filter((project) => selectedEnvironmentIds.has(project.environmentId)) ?? [];
 
+  // The picker and its save live above the keyed content, which mounts anew when a machine
+  // reconnects.
+  const updateMembers = useUpdateProjectMembers(availableTargets);
+  const [iconPicker, setIconPicker] = useState<IconPicker | null>(null);
+  const [isSavingIcon, setIsSavingIcon] = useState(false);
+  // A picker that already has a pick is on its way out and still saves it for its own project.
+  if (iconPicker?.open && iconPicker.projectKey !== selectedProjectKey) setIconPicker(null);
+  // Includes offline checkouts, unlike `members`, so a save cannot leave one behind unnoticed.
+  const iconTargets = (projectKey: string) =>
+    projectGroups
+      .find((entry) => entry.key === projectKey)
+      ?.members.map((entry) => entry.project)
+      .filter((project) => selectedIds === null || selectedIds.has(project.environmentId)) ?? [];
+  const saveIcon = async (
+    projectKey: string,
+    inputFor: (member: EnvironmentProject) => ProjectIconUpdate,
+  ) => {
+    const targets = iconTargets(projectKey);
+    if (targets.length === 0) {
+      Dialog.alert(gt`Failed to update project icon`, gt`This project is no longer available.`);
+      return;
+    }
+    const connectedIds = new Set(availableTargets.map((entry) => entry.environmentId));
+    if (!targets.every((member) => connectedIds.has(member.environmentId))) {
+      Dialog.alert(
+        gt`Failed to update project icon`,
+        gt`Connect every machine with this project to change this.`,
+      );
+      return;
+    }
+    setIsSavingIcon(true);
+    await updateMembers(targets, inputFor);
+    setIsSavingIcon(false);
+  };
+  const pickIcon = (update: ProjectIconUpdate) =>
+    setIconPicker((picker) => picker && { ...picker, open: false, update });
+  // Saving waits for the sheet to leave: iOS drops an alert presented over a closing sheet.
+  const iconPickerClosed = () => {
+    setIconPicker(null);
+    const update = iconPicker?.update;
+    if (update) void saveIcon(iconPicker.projectKey, () => update);
+  };
+
   return (
     <SettingsScreen title={gt`Projects`} menus={[environmentMenu]}>
       <ScrollView
@@ -146,9 +291,37 @@ export function SettingsProjectOverviewRouteScreen({
             finishRemoval={finishRemoval}
             projectKey={selectedProjectKey}
             onProjectRemoved={finishProjectRemoval}
+            isSavingIcon={isSavingIcon}
+            canResetIcon={iconTargets(selectedProjectKey).some(
+              (member) => !hasDefaultProjectIcon(member),
+            )}
+            onOpenIconPicker={(start) =>
+              setIconPicker({ ...start, projectKey: selectedProjectKey, open: true })
+            }
+            onResetIcon={() => void saveIcon(selectedProjectKey, defaultProjectIcon)}
           />
         )}
       </ScrollView>
+      {iconPicker?.kind === "icon" ? (
+        <ProjectIconPickerSheet
+          key={iconPicker.projectKey}
+          current={iconPicker.currentIcon}
+          projectName={iconPicker.projectName}
+          open={iconPicker.open}
+          onSelect={(projectIcon) => pickIcon({ projectIcon, faviconPath: null })}
+          onClose={iconPickerClosed}
+        />
+      ) : iconPicker?.kind === "file" ? (
+        <ProjectFaviconPickerSheet
+          key={iconPicker.projectKey}
+          environmentId={iconPicker.fileProject.environmentId}
+          cwd={iconPicker.fileProject.workspaceRoot}
+          selectedPath={iconPicker.selectedPath}
+          open={iconPicker.open}
+          onSelect={(faviconPath) => pickIcon({ projectIcon: null, faviconPath })}
+          onClose={iconPickerClosed}
+        />
+      ) : null}
     </SettingsScreen>
   );
 }
@@ -166,11 +339,20 @@ function ProjectOverviewContent(props: {
   readonly finishRemoval: () => void;
   readonly projectKey: string | null;
   readonly onProjectRemoved: (projectKey: string | null) => void;
+  readonly isSavingIcon: boolean;
+  readonly canResetIcon: boolean;
+  readonly onOpenIconPicker: (start: IconPickerStart) => void;
+  readonly onResetIcon: () => void;
 }) {
   const m = useMessages();
   const gt = useGT();
   const { isRemoving, setIsRemoving, startRemoval, finishRemoval } = props;
-  const representative = props.members[0]!;
+  const representative =
+    props.members.find(
+      (member) =>
+        member.environmentId === props.group.representative.environmentId &&
+        member.id === props.group.representative.id,
+    ) ?? props.members[0]!;
   const displayName = deriveProjectGroupLabel({
     groupKey: props.group.key,
     representative,
@@ -180,7 +362,7 @@ function ProjectOverviewContent(props: {
   const [isSaving, setIsSaving] = useState(false);
   const allMembers = props.group.members.map((member) => member.project);
   const removableEnvironments = useEnvironmentsWithScope(allMembers, AuthOrchestrationOperateScope);
-  const canRemoveGroup = props.members.every((member) =>
+  const canEditGroup = props.members.every((member) =>
     removableEnvironments.has(member.environmentId),
   );
   const deleteProject = useAtomCommand(projectEnvironment.delete, { reportFailure: false });
@@ -188,10 +370,7 @@ function ProjectOverviewContent(props: {
     label: "project name update",
     reportFailure: true,
   });
-  const organizeProject = useAtomCommand(projectEnvironment.update, {
-    label: "project update",
-    reportFailure: true,
-  });
+  const updateMembers = useUpdateProjectMembers(props.connectedTargets);
   const [isOrganizing, setIsOrganizing] = useState(false);
   const memberTargets = allMembers.map((member) =>
     props.connectedTargets.find((entry) => entry.environmentId === member.environmentId),
@@ -209,33 +388,35 @@ function ProjectOverviewContent(props: {
         target === undefined ||
         target.serverConfig.environment.capabilities.projectOrganization === true,
     );
-  // One machine at a time, stopping at the first failure, as web does.
   const organize = async (input: { readonly pinned?: boolean; readonly archived?: boolean }) => {
     setIsOrganizing(true);
-    for (const member of allMembers) {
-      if (!readEnvironmentScope(member.environmentId, AuthOrchestrationOperateScope)) {
-        Dialog.alert(gt`Failed to update project`, gt`This connection can no longer change it.`);
-        break;
-      }
-      const result = await organizeProject({
-        environmentId: member.environmentId,
-        input: { projectId: member.id, ...input },
-      });
-      if (result._tag === "Failure") {
-        if (!isAtomCommandInterrupted(result)) {
-          const error = squashAtomCommandFailure(result);
-          Dialog.alert(
-            gt`Failed to update "${{ project: member.title }}"`,
-            error instanceof Error
-              ? (errorDisplayMessage(error, m) ?? error.message)
-              : gt`An error occurred.`,
-          );
-        }
-        break;
-      }
-    }
+    await updateMembers(allMembers, () => input);
     setIsOrganizing(false);
   };
+
+  const { isSavingIcon } = props;
+  const projectIcon = representative.projectIcon ?? null;
+  const faviconPath = representative.faviconPath ?? null;
+  const iconLocked = !canEditGroup || isSavingIcon;
+  const openIconPicker = (kind: IconPickerStart["kind"]) =>
+    props.onOpenIconPicker({
+      kind,
+      projectName: representative.title,
+      currentIcon: projectIcon,
+      selectedPath: projectIcon === null ? faviconPath : null,
+      fileProject: representative,
+    });
+  const groupFavicon = (size: number) => (
+    <ProjectFavicon
+      environmentId={representative.environmentId}
+      projectTitle={representative.title}
+      workspaceRoot={representative.workspaceRoot}
+      faviconPath={representative.faviconPath}
+      projectIcon={representative.projectIcon}
+      fallbackProjects={groupIconFallbacks(props.members, representative)}
+      size={size}
+    />
+  );
   const nextName = (draftName ?? displayName).trim();
   const canSave = !isSaving && nextName.length > 0 && nextName !== displayName;
 
@@ -355,14 +536,24 @@ function ProjectOverviewContent(props: {
   return (
     <>
       <View className="flex-row items-center gap-4 px-2">
-        <ProjectFavicon
-          environmentId={representative.environmentId}
-          projectTitle={representative.title}
-          workspaceRoot={representative.workspaceRoot}
-          faviconPath={representative.faviconPath}
-          projectIcon={representative.projectIcon}
-          size={48}
-        />
+        {canEditGroup ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={gt`Choose a project icon`}
+            accessibilityState={{ disabled: iconLocked, busy: isSavingIcon }}
+            disabled={iconLocked}
+            hitSlop={8}
+            onPress={() => openIconPicker("icon")}
+            className="active:opacity-70"
+          >
+            {groupFavicon(48)}
+            <View className="absolute -bottom-1.5 -end-1.5 size-6 items-center justify-center rounded-full border border-border bg-card">
+              <SymbolView name="pencil" size={12} tintColorClassName="accent-icon-muted" />
+            </View>
+          </Pressable>
+        ) : (
+          groupFavicon(48)
+        )}
         <View className="min-w-0 flex-1">
           <Text className="text-xl font-t3-semibold text-foreground" numberOfLines={2}>
             {displayName}
@@ -379,7 +570,17 @@ function ProjectOverviewContent(props: {
         </View>
       </View>
 
-      <SettingsSection title={gt`Project`}>
+      <SettingsSection
+        title={gt`Project`}
+        {...(canEditGroup
+          ? {}
+          : {
+              footer:
+                props.members.length > 1
+                  ? gt`Shared settings require permission to change every checkout in this group.`
+                  : gt`This connection cannot change this project.`,
+            })}
+      >
         <View className="gap-3 p-4">
           <Text className="text-sm font-t3-medium text-foreground-muted">
             <T>Name</T>
@@ -392,7 +593,7 @@ function ProjectOverviewContent(props: {
               onChangeText={setDraftName}
               onSubmitEditing={saveName}
               returnKeyType="done"
-              editable={!isSaving}
+              editable={!isSaving && canEditGroup}
             />
             {canSave ? (
               <Button
@@ -402,6 +603,53 @@ function ProjectOverviewContent(props: {
                 onPress={saveName}
               />
             ) : null}
+          </View>
+        </View>
+        <View className="gap-3 border-t border-border-subtle p-4">
+          <View className="min-h-10 flex-row items-center gap-3">
+            {groupFavicon(32)}
+            <View className="min-w-0 flex-1 gap-0.5">
+              <Text className="text-sm font-t3-medium text-foreground-muted">
+                <T>Project icon</T>
+              </Text>
+              <Text className="text-base text-foreground" numberOfLines={1} ellipsizeMode="middle">
+                {describeProjectIcon(projectIcon, faviconPath, m)}
+              </Text>
+            </View>
+            {isSavingIcon ? (
+              <AppActivityIndicator colorClassName="accent-foreground-muted" />
+            ) : props.canResetIcon ? (
+              <Button
+                size="compact"
+                tone="text"
+                label={gt({ context: "verb, restore the default settings" })`Reset`}
+                accessibilityLabel={gt`Reset project icon to default`}
+                disabled={iconLocked}
+                onPress={props.onResetIcon}
+              />
+            ) : null}
+          </View>
+          <View className="flex-row gap-2">
+            <View className="flex-1">
+              <Button
+                fullWidth
+                size="compact"
+                label={gt`Choose icon`}
+                accessibilityLabel={gt`Choose a project icon`}
+                disabled={iconLocked}
+                onPress={() => openIconPicker("icon")}
+              />
+            </View>
+            <View className="flex-1">
+              <Button
+                fullWidth
+                size="compact"
+                label={gt`Choose file`}
+                accessibilityLabel={gt`Choose a project icon file`}
+                disabled={iconLocked}
+                onPress={() => openIconPicker("file")}
+              />
+            </View>
           </View>
         </View>
       </SettingsSection>
@@ -511,7 +759,7 @@ function ProjectOverviewContent(props: {
                 : gt`Deletes the project entry and its threads. Files on disk are not touched.`
           }
           tone="danger"
-          disabled={!canRemoveGroup || isRemoving}
+          disabled={!canEditGroup || isRemoving}
           loading={isRemoving}
           onPress={() => removeMembers(props.members)}
         />

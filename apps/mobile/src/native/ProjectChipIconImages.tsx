@@ -11,10 +11,11 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { Component, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { Platform, View } from "react-native";
-import Svg, { parse, Rect, SvgAst, Text, type JsxAST } from "react-native-svg";
+import Svg, { G, parse, Rect, SvgAst, Text, type JsxAST } from "react-native-svg";
 import { inlineStyles } from "react-native-svg/css";
 import { useResolveClassNames } from "uniwind";
 
+import { LUCIDE_ICON_GRID, LucideProjectIconElements } from "../components/LucideProjectIcon";
 import { resolveSvgImageSize } from "../features/threads/markdownImageSize";
 import {
   countGlyphs,
@@ -185,12 +186,28 @@ function GlyphCapture(props: { readonly tile: PendingTile }) {
 }
 
 function GlyphTile(props: { readonly glyph: ProjectIconGlyph }) {
-  return props.glyph.kind === "emoji" ? (
-    <Text x={TILE_SIZE / 2} y={TILE_SIZE * 0.8} textAnchor="middle" fontSize={TILE_SIZE * 0.8}>
-      {props.glyph.emoji}
-    </Text>
-  ) : (
-    <MonogramTile text={props.glyph.text} color={props.glyph.color} />
+  const { glyph } = props;
+  switch (glyph.kind) {
+    case "emoji":
+      return (
+        <Text x={TILE_SIZE / 2} y={TILE_SIZE * 0.8} textAnchor="middle" fontSize={TILE_SIZE * 0.8}>
+          {glyph.emoji}
+        </Text>
+      );
+    case "lucide":
+      return <LucideTile name={glyph.name} color={glyph.color} />;
+    case "monogram":
+      return <MonogramTile text={glyph.text} color={glyph.color} />;
+  }
+}
+
+/** Fills the tile as `LucideProjectIcon` fills its box; the grid already has Lucide's margin. */
+function LucideTile(props: { readonly name: string; readonly color: ProjectIconColor }) {
+  const { color } = useResolveClassNames(projectIconColorClassNames(props.color).text);
+  return (
+    <G transform={`scale(${TILE_SIZE / LUCIDE_ICON_GRID})`}>
+      <LucideProjectIconElements name={props.name} color={String(color)} />
+    </G>
   );
 }
 

@@ -34,6 +34,7 @@ export interface SidebarProject {
   readonly key: string;
   readonly label: string;
   readonly project: EnvironmentProject | null;
+  readonly fallbackProjects?: ReadonlyArray<EnvironmentProject> | undefined;
 }
 
 function PickRow(props: {
@@ -207,7 +208,7 @@ export function SidebarProjectsGroup(props: {
             selected={props.selectedKey === null}
             onPress={() => props.onSelect(null)}
           />
-          {shown.map(({ key, label, project }) => {
+          {shown.map(({ key, label, project, fallbackProjects }) => {
             const row = (
               <PickRow
                 leading={
@@ -217,6 +218,7 @@ export function SidebarProjectsGroup(props: {
                     <TaskProjectBadge
                       environmentId={project.environmentId}
                       project={project}
+                      fallbackProjects={fallbackProjects}
                       size={22}
                     />
                   ) : null

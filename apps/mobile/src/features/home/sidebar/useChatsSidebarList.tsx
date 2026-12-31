@@ -325,10 +325,12 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       onEnvironmentChange={home.onEnvironmentChange}
       projects={pickableProjects.map((scope) => {
         const ref = scope.projectRefs[0];
+        const scopeKey = ref ? scopedProjectKey(ref.environmentId, ref.projectId) : null;
         return {
           key: scope.key,
           label: scope.title,
           project: ref ? projectOf(ref.environmentId, ref.projectId) : null,
+          fallbackProjects: scopeKey ? input.projectIconFallbacksByKey.get(scopeKey) : undefined,
         };
       })}
       selectedProjectKey={home.selectedProjectKey}

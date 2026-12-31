@@ -208,6 +208,8 @@
     "./state/thread-inbox": "./src/state/threadInbox.ts",
     "./state/workspace": "./src/state/workspace.ts",
     "./icon-search": "./src/iconSearch.ts",
+    "./lucide-icons": "./src/lucideIcons.ts",
+    "./project-icon-options": "./src/projectIconOptions.ts",
     "./thread-group-editor": "./src/threadGroupEditor.ts",
     "./state/thread-groups": "./src/state/threadGroups.ts",
     "./state/thread-list": "./src/state/threadList.ts",

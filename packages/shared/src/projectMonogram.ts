@@ -1,4 +1,4 @@
-import { countGraphemes } from "unicode-segmenter/grapheme";
+import { countGraphemes, graphemeSegments } from "unicode-segmenter/grapheme";
 
 // One ideograph or syllable block already reads as a compact mark; two look bulky.
 const SINGLE_GLYPH_SCRIPT = /^[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u;
@@ -89,4 +89,17 @@ export function projectMonogram(projectName: string): string {
 // Some letters uppercase to several (ß → SS); keep one per slot so neither initial is lost.
 function upperInitial(glyph: string) {
   return splitGlyphs(glyph.toUpperCase())[0] ?? glyph;
+}
+
+/** First emoji grapheme cluster from user input, Hermes-safe (no Intl.Segmenter). */
+export function firstProjectEmoji(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const segment = graphemeSegments(trimmed)[Symbol.iterator]().next().value?.segment;
+  const isFlag = /^\p{Regional_Indicator}{2}$/u.test(segment ?? "");
+  const isKeycap = /^[#*0-9]\uFE0F?\u20E3$/u.test(segment ?? "");
+  if (!segment || (!/\p{Extended_Pictographic}/u.test(segment) && !isFlag && !isKeycap)) {
+    return null;
+  }
+  return segment;
 }

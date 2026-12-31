@@ -29,6 +29,13 @@ describe("resolveProjectChipIcon", () => {
         null,
         favicon,
       ),
+    ).toEqual({ kind: "lucide", name: "rocket", color: "emerald" });
+    expect(
+      resolveProjectChipIcon(
+        project("lucide proj", { kind: "lucide", name: "unknown-future-icon", color: "emerald" }),
+        null,
+        favicon,
+      ),
     ).toEqual({ kind: "monogram", text: "LP", color: "emerald" });
   });
 });

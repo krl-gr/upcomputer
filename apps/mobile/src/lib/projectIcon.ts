@@ -1,10 +1,12 @@
+import { deriveProjectIconColor } from "@t3tools/client-runtime/project-icon-options";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { ProjectIconColor, type ProjectIconOverride } from "@t3tools/contracts/project";
 import { isProjectFaviconFallbackUrl } from "@t3tools/shared/projectFavicon";
 import { projectMonogram } from "@t3tools/shared/projectMonogram";
-import type { AppSymbolName } from "../components/ui/AppSymbol";
+import { resolveLucideProjectIconName } from "./lucideProjectIcons";
 
 export type ProjectIconGlyph =
+  | { readonly kind: "lucide"; readonly name: string; readonly color: ProjectIconColor }
   | { readonly kind: "emoji"; readonly emoji: string }
   | { readonly kind: "monogram"; readonly text: string; readonly color: ProjectIconColor };
 
@@ -13,22 +15,12 @@ export function countGlyphs(text: string): number {
   return Array.from(text.replace(/\p{M}/gu, "")).length;
 }
 
-function projectMonogramColor(projectName: string): ProjectIconColor {
-  // Same mapping as en-US, but Hermes on Android routes the locale-aware call through Java (~5 ms each).
-  const seed = projectName.normalize("NFKC").trim().toLowerCase() || "project";
-  let index = 0;
-  for (const glyph of seed) {
-    index = (index * 31 + (glyph.codePointAt(0) ?? 0)) % ProjectIconColor.literals.length;
-  }
-  return ProjectIconColor.literals[index] ?? "blue";
-}
-
 export function projectAutoMonogram(projectTitle: string): ProjectIconGlyph | null {
   if (!projectTitle.trim()) return null;
   return {
     kind: "monogram",
     text: projectMonogram(projectTitle),
-    color: projectMonogramColor(projectTitle),
+    color: deriveProjectIconColor(projectTitle),
   };
 }
 
@@ -41,23 +33,16 @@ export function resolveProjectIconGlyph(
       return { kind: "emoji", emoji: projectIcon.emoji };
     case "monogram":
       return { kind: "monogram", text: projectIcon.text, color: projectIcon.color };
-    case "lucide":
+    case "lucide": {
+      const resolvedName = resolveLucideProjectIconName(projectIcon.name);
+      if (resolvedName !== null) {
+        return { kind: "lucide", name: resolvedName, color: projectIcon.color };
+      }
       return { kind: "monogram", text: projectMonogram(projectTitle), color: projectIcon.color };
+    }
     case undefined:
       return null;
   }
-}
-
-const SYMBOL_BY_LUCIDE_NAME: Partial<Record<string, AppSymbolName>> = {
-  "message-square-dashed": "text.bubble",
-};
-
-export function resolveProjectIconSymbol(
-  projectIcon: ProjectIconOverride | null | undefined,
-): { readonly name: AppSymbolName; readonly color: ProjectIconColor } | null {
-  if (projectIcon?.kind !== "lucide") return null;
-  const name = SYMBOL_BY_LUCIDE_NAME[projectIcon.name];
-  return name ? { name, color: projectIcon.color } : null;
 }
 
 export type ProjectChipIcon = { readonly kind: "favicon"; readonly uri: string } | ProjectIconGlyph;

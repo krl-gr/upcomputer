@@ -9,6 +9,7 @@ import { UpIcon } from "../../components/up-icons/UpIcon";
 export function TaskProjectBadge(props: {
   readonly environmentId: EnvironmentId;
   readonly project: EnvironmentProject | null;
+  readonly fallbackProjects?: ReadonlyArray<EnvironmentProject> | undefined;
   readonly size: number;
 }) {
   if (props.project === null || props.project.isScratch)
@@ -29,6 +30,7 @@ export function TaskProjectBadge(props: {
       environmentId={props.environmentId}
       faviconPath={props.project.faviconPath}
       projectIcon={props.project.projectIcon}
+      fallbackProjects={props.fallbackProjects}
       size={props.size}
       projectTitle={props.project.title}
       workspaceRoot={props.project.workspaceRoot}

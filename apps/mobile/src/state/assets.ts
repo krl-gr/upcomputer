@@ -13,7 +13,12 @@ import {
   retainShownAssetUrl,
   type ShownAssetUrl,
 } from "@t3tools/client-runtime/state/assets";
-import { executeAtomQuery, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { ProjectFaviconTarget } from "@t3tools/client-runtime/project-favicon-cache";
+import {
+  executeAtomQuery,
+  runAtomCommand,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
 import { msg, useMessages } from "gt-react-native";
 import { useState } from "react";
 import type { AssetResource } from "@t3tools/contracts/assets";
@@ -44,6 +49,12 @@ export const projectFaviconUrlAtom = createProjectFaviconUrlAtomFamily({
   imageCache: projectFaviconDatabaseCache,
   projectClones: environmentProjectCloneListAtom,
 });
+
+export function refreshProjectFaviconUrl(target: ProjectFaviconTarget) {
+  void runAtomCommand(appAtomRegistry, projectFaviconUrlAtom.refresh, target, {
+    reportFailure: false,
+  });
+}
 
 const revisionedAssetUrl = makeRevisionedAssetUrlFamily(assetEnvironment.createUrl);
 
