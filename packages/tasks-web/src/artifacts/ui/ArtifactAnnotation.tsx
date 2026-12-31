@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ArtifactPick } from "@t3tools/tasks-client/artifacts/pageMessages";
-import { artifactHref } from "@t3tools/tasks-contracts/v1";
+import { artifactHref, artifactLinkFrom } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
+import { showLinkedArtifactNotice } from "../../../../../apps/web/src/components/chat/linkedArtifactNotice.ts";
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { useComposerDraftStore } from "../../../../../apps/web/src/composerDraftStore.ts";
 import type { ScopedArtifact } from "../artifactData.ts";
@@ -30,7 +31,14 @@ export function ArtifactAnnotation(props: {
       : Math.max(8, Math.min(pick.rect.y, bounds.height) - EDITOR_HEIGHT - 10);
   const attach = () => {
     const now = new Date().toISOString();
-    const url = artifactHref({ id: props.artifact.id, version: props.version });
+    const { id, environmentId } = props.artifact;
+    const url = artifactHref(
+      artifactLinkFrom(props.threadRef.environmentId, {
+        id,
+        version: props.version,
+        environmentId,
+      }),
+    );
     useComposerDraftStore.getState().addPreviewAnnotation(props.threadRef, {
       id: `artifact-${Date.now()}`,
       pageUrl: url,
@@ -60,6 +68,7 @@ export function ArtifactAnnotation(props: {
       screenshot: null,
       createdAt: now,
     });
+    void showLinkedArtifactNotice(props.threadRef.environmentId, [environmentId]);
     props.onClose();
   };
   return (

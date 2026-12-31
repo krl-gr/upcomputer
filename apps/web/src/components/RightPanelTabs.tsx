@@ -132,6 +132,7 @@ import { resolvePullRequestReferenceHost } from "./pullRequest/pullRequestDetail
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { isProductFeatureShown, withoutHiddenProductSurfaces } from "~/product/productFlags";
 import {
+  type ProductTabMenu,
   productRightPanelSurface,
   useProductTabTitleMessages,
   useShownProductRightPanelSurfaces,
@@ -194,6 +195,8 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Offers the product features' surfaces too; left out where the panel is not beside a thread. */
   onAddFeatureSurface?: (featureSurfaceId: string) => void;
+  /** The entries a feature's tab adds to its context menu. */
+  featureTabMenu?: ProductTabMenu;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
@@ -309,7 +312,8 @@ type TabContextMenuAction =
   | "close-selected"
   | "close-others"
   | "close-to-right"
-  | "close-all";
+  | "close-all"
+  | `feature:${string}`;
 
 const TAB_SCROLL_EDGE_TOLERANCE = 1;
 const TAB_DRAG_MODIFIERS = [restrictToHorizontalAxis, restrictToFirstScrollableAncestor];
@@ -845,7 +849,7 @@ function SurfaceIcon({
             <span
               className={cn(
                 "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-                subagentsStatus === "running" ? "bg-muted-foreground" : "bg-info",
+                subagentsStatus === "running" ? "bg-muted-foreground" : "bg-foreground",
               )}
               aria-hidden
             />
@@ -917,7 +921,7 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
         <span
           className={cn(
             "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-            state === "running" ? "bg-muted-foreground" : "bg-info",
+            state === "running" ? "bg-muted-foreground" : "bg-foreground",
           )}
           aria-hidden
         />
@@ -1244,7 +1248,7 @@ function RightPanelTab(
         <input
           aria-label={gt`Device tab name`}
           dir={textDirection(title) ?? "auto"}
-          className="w-24 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-ring"
+          className="w-24 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-primary"
           defaultValue={title}
           ref={(element) => {
             element?.focus();
@@ -1621,7 +1625,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ),
       });
     }
+    const featureActions =
+      surface.kind === "feature"
+        ? ((await props.featureTabMenu?.(surface.featureSurfaceId)) ?? [])
+        : [];
     items.push(
+      ...featureActions.map(({ id, label }) => ({ id, label })),
       selectedIds.includes(surface.id)
         ? { id: "close-selected", label: gt`Close selected tabs` }
         : { id: "close", label: gt`Close` },
@@ -1696,6 +1705,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         break;
       case null:
         break;
+      default:
+        featureActions.find(({ id }) => id === action)?.run();
     }
   };
   const handleTabAuxClick = (event: ReactMouseEvent, surface: RightPanelSurface) => {

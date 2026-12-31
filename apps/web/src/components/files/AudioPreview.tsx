@@ -195,7 +195,7 @@ function AudioChip(props: AudioPreviewProps) {
           bubble
             ? "w-60 bg-message-action py-2 pr-4 pl-2 text-message-action-foreground"
             : remove
-              ? "mx-1 w-60 bg-info/10 py-1 pr-1.5 pl-1 text-info-foreground"
+              ? "mx-1 w-60 bg-foreground/8 py-1 pr-1.5 pl-1 text-foreground"
               : "w-full min-w-48 max-w-72",
         )}
       >
@@ -281,7 +281,7 @@ function AudioChip(props: AudioPreviewProps) {
           <button
             type="button"
             aria-label={gt`Discard recording`}
-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-info/15"
+            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-foreground/10"
             onClick={remove}
           >
             <XIcon className="size-4" />

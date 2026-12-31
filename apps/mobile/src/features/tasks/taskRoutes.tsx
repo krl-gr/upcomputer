@@ -1,6 +1,7 @@
 import { createNativeStackScreen } from "@react-navigation/native-stack";
 
 import { ArtifactRouteScreen } from "../artifacts/ArtifactRouteScreen";
+import { ArtifactShareScreen } from "../artifacts/ArtifactShareScreen";
 import { ArtifactVersionsScreen } from "../artifacts/ArtifactVersionsScreen";
 import { BotMemoryScreen } from "../bots/BotMemoryScreen";
 import { BotModelScreen } from "../bots/BotModelScreen";
@@ -35,6 +36,10 @@ export const TASK_SCREENS = {
   ArtifactVersions: createNativeStackScreen({
     screen: ArtifactVersionsScreen,
     options: sheetRoute({ detent: 0.75, androidFit: true }),
+  }),
+  ArtifactShare: createNativeStackScreen({
+    screen: ArtifactShareScreen,
+    options: sheetRoute({ detent: 0.5, androidFit: true }),
   }),
   TaskCreate: createNativeStackScreen({
     screen: TaskCreateScreen,

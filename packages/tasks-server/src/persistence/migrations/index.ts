@@ -18,6 +18,7 @@ import { RemoteRunContactMigration } from "./049_RemoteRunContact.ts";
 import { BotOrderMigration } from "./050_BotOrder.ts";
 import { BotModelPendingMigration } from "./052_BotModelPending.ts";
 import { ProjectAllChatsMigration } from "./051_ProjectAllChats.ts";
+import { ArtifactGuestLinksMigration } from "./053_ArtifactGuestLinks.ts";
 import { TasksNewestFirstMigration } from "./031_TasksNewestFirst.ts";
 import { BotsMigration } from "./033_Bots.ts";
 import { UpdateDefaultFeedOrderPromptsMigration } from "./030_UpdateDefaultFeedOrderPrompts.ts";
@@ -166,5 +167,6 @@ export const TASK_MIGRATION_CONTRIBUTION = {
     { version: 50, name: "BotOrder", run: BotOrderMigration },
     { version: 51, name: "ProjectAllChats", run: ProjectAllChatsMigration },
     { version: 52, name: "BotModelPending", run: BotModelPendingMigration },
+    { version: 53, name: "ArtifactGuestLinks", run: ArtifactGuestLinksMigration },
   ],
 } as const;

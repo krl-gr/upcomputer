@@ -1,8 +1,9 @@
 import { type ReactElement, type ReactNode, useRef, useState } from "react";
-import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon } from "lucide-react";
+import { ArchiveIcon, ArchiveRestoreIcon, PencilIcon, UserPlusIcon, UserXIcon } from "lucide-react";
 import { ARTIFACT_MAX_TITLE_LENGTH } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
+import { useCanShareArtifacts } from "../../../../../apps/web/src/artifactGuestLinks/useCanShareArtifacts.ts";
 import { MenuItem, MenuPopup } from "../../../../../apps/web/src/components/ui/menu.tsx";
 import { toastManager } from "../../../../../apps/web/src/components/ui/toast.tsx";
 import {
@@ -12,6 +13,7 @@ import {
 import { errorText } from "../../bots/botData.tsx";
 import { useTasksWebAccess } from "../../environmentApi.ts";
 import { artifactStore, type ScopedArtifact } from "../artifactData.ts";
+import { openShareDialog, useArtifactGuestStatus, useStopSharing } from "../guest/guestShare.ts";
 import { useToggleArchived } from "./useToggleArchived.ts";
 
 /** Mounted only while renaming, so each rename starts from the title of that moment. */
@@ -82,6 +84,9 @@ export function ArtifactContextMenu(props: {
   const [renaming, setRenaming] = useState(false);
   const canEdit = useTasksWebAccess(artifact.environmentId).canMutateTasks;
   const toggleArchived = useToggleArchived();
+  const canShare = useCanShareArtifacts(artifact.environmentId);
+  const shared = useArtifactGuestStatus(artifact)?.open === true;
+  const stopSharing = useStopSharing();
   return (
     <SidebarRowContextMenu disabled={renaming || !canEdit}>
       <SidebarRowContextMenuTrigger
@@ -95,6 +100,18 @@ export function ArtifactContextMenu(props: {
           <PencilIcon />
           {gt`Rename`}
         </MenuItem>
+        {canShare && artifact.archivedAt === null ? (
+          <MenuItem onClick={() => openShareDialog(artifact)}>
+            <UserPlusIcon />
+            {gt`Share with guest`}
+          </MenuItem>
+        ) : null}
+        {shared ? (
+          <MenuItem onClick={() => stopSharing(artifact)}>
+            <UserXIcon />
+            {gt`Stop sharing`}
+          </MenuItem>
+        ) : null}
         <MenuItem onClick={() => toggleArchived(artifact)}>
           {artifact.archivedAt === null ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
           {artifact.archivedAt === null ? gt`Archive` : gt`Unarchive`}

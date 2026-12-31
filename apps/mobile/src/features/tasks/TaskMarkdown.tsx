@@ -16,6 +16,7 @@ import {
   SelectableMarkdownText,
   type MarkdownImageRenderer,
 } from "../../native/SelectableMarkdownText";
+import type { SelectableMarkdownTextProps } from "../../native/SelectableMarkdownText.types";
 import { useMarkdownImageSource } from "../../native/useMarkdownImageSource";
 import { useOpenArtifactLink } from "../artifacts/openArtifact";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
@@ -36,7 +37,7 @@ export function TaskMarkdown(props: {
   /** The task's project folder; null while the project is unknown on this device. */
   readonly cwd: string | null;
   /** Adds Cite to the menu of selected text. */
-  readonly onCiteText?: ((text: string) => void) | undefined;
+  readonly onCiteText?: SelectableMarkdownTextProps["onCiteText"] | undefined;
 }) {
   const gt = useGT();
   const navigation = useNavigation();

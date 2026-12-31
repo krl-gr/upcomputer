@@ -11,6 +11,7 @@ import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
 import { withMessageReferences } from "./NotificationMailbox.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import { isProviderCommand } from "./runOutput.ts";
+import { withMessageNote } from "./TurnContext.ts";
 
 export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSteerPrompt")(
   function* (input: {
@@ -54,15 +55,21 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
             .toSorted((a, b) => a.ordinal - b.ordinal)
         : [];
     const promptMessages = [...carriedSteers, providerMessage];
-    const promptText = promptMessages
-      .map((part, index) => {
-        const text = withMessageSenderNote(
+    const promptTexts = yield* Effect.forEach(promptMessages, (part) =>
+      withMessageNote(
+        { ...part, threadId: providerMessage.threadId, role: "user" },
+        withMessageSenderNote(
           part,
           projectComposerContextForProvider({
             text: part.text,
             records: part.context?.records ?? [],
           }),
-        );
+        ),
+      ),
+    );
+    const promptText = promptMessages
+      .map((part, index) => {
+        const text = promptTexts[index]!;
         return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
           ? `User message:\n${text}`
           : text;

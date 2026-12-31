@@ -54,7 +54,7 @@ export function useBotComposerItems(
           id: `bot:${bot.agent.id}`,
           type: "bot" as const,
           bot,
-          mention: botMentionText(bot, bots, threadId),
+          mention: botMentionText(bot, bots),
           label: bot.agent.name,
           description:
             (botsSharingName(bot, bots, threadId).length > 0 && projectTitle(bot.projectId)) || "",

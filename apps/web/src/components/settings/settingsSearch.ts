@@ -743,6 +743,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta share guest invite link teammate watch up connect tunnel")],
   },
   {
+    id: "artifact-guest-links",
+    title: msg("Guest links for artifacts"),
+    to: "/settings/labs",
+    scope: "environment-defaults",
+    searchTerms: [msg("beta share artifact page guest invite link up connect tunnel")],
+  },
+  {
     id: "workflows-beta",
     title: msg("Workflows"),
     to: "/settings/labs",

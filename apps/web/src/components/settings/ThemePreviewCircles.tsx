@@ -9,6 +9,7 @@ import { cn } from "../../lib/utils";
 import {
   getThemeColorsForMode,
   getThemeModes,
+  UPCOMPUTER_THEME,
   type ThemeAppearance,
   type ThemeDefinition,
 } from "../../themePalette";
@@ -91,7 +92,8 @@ export function getThemeCardDefinition(theme: ThemeDefinition): ThemeCardDefinit
           canvas: colors.canvas,
           surface: colors.surface,
           accentSurface: colors.accentSurface,
-          accent: colors.accent,
+          // Its accent only marks links and selected text; its controls are ink.
+          accent: theme.id === UPCOMPUTER_THEME.id ? colors.accentSurface : colors.accent,
           messageSurface: colors.messageSurface,
           messageAction: colors.messageAction,
         },
@@ -179,7 +181,7 @@ export function ThemePreviewCircles({
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-full"
-                  style={{ boxShadow: "inset 0 0 0 2px var(--ring)" }}
+                  style={{ boxShadow: "inset 0 0 0 2px var(--primary)" }}
                 />
                 <span
                   aria-hidden

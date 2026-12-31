@@ -75,7 +75,7 @@ export function ReadAloudBar() {
           <ComposerBanner.Actions className="flex-nowrap">
             {away ? (
               <Badge
-                variant="info"
+                variant="outline"
                 size="control"
                 render={<button type="button" onClick={returnToReadAloud} />}
               >

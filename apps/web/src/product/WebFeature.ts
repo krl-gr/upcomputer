@@ -91,8 +91,8 @@ export interface ExperimentalWebComposerRecipient {
   /** Unique within the feature. */
   readonly id: string;
   /**
-   * A message goes to the recipient when it opens with `@` and this name, or holds the recipient
-   * picked from the `@` menu.
+   * A message goes to the recipient when it opens with `@` and this name, typed or picked from
+   * the `@` menu. Named later, the recipient is only what the message is about.
    */
   readonly name: string;
   /** What tells apart recipients that share a name, such as a project; shown as is. */
@@ -176,6 +176,14 @@ export interface ExperimentalWebRightPanelTabFamilyContribution {
   /** Called back when a title changes, so an open tab shows the new one. */
   readonly subscribeTitles: (listener: () => void) => () => void;
   readonly icon: ComponentType<{ readonly className?: string }>;
+  /**
+   * Entries of the tab's context menu above Close. The menu waits for them, so answer soon.
+   * `chat` is the thread the panel is beside.
+   */
+  readonly menuActions?: (
+    instanceId: string,
+    chat: ExperimentalWebThreadAccessoryProps,
+  ) => Promise<ReadonlyArray<ExperimentalWebThreadAction>>;
   readonly load: () => Promise<{
     readonly default: ComponentType<
       ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }

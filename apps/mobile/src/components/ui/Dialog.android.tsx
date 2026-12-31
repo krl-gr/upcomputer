@@ -278,7 +278,7 @@ function DialogPresentation(props: DialogPresentationProps) {
                 colors={{
                   focusedTextColor: colors["--color-foreground"],
                   unfocusedTextColor: colors["--color-foreground"],
-                  focusedIndicatorColor: colors["--color-focus"],
+                  focusedIndicatorColor: colors["--color-focus-mark"],
                   unfocusedIndicatorColor: colors["--color-border"],
                   cursorColor: colors["--color-focus"],
                 }}

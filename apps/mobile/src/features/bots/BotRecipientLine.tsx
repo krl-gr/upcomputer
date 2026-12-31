@@ -21,7 +21,7 @@ export function BotRecipientLine(props: {
     bots,
     threadId: props.threadId,
   });
-  if (message === null || message.kind === "several" || message.kind === "ambiguous") return null;
+  if (message === null || message.kind === "ambiguous") return null;
   const { bot } = message;
   return (
     <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2 px-4 pb-0.5 pt-3">

@@ -269,7 +269,7 @@ are recorded by the dispatch handler, which can tell a retry apart.
 the methods and commands, and takes variants only from closed contract enums,
 so paths, ids, and text never reach analytics. Guests of a shared thread have no
 WebSocket connection, so the guest share service records their joins and messages
-itself, with no `surface`.
+itself, with no `surface`. `ArtifactGuestLinks` does the same for a shared artifact.
 
 Agent tool events report driver kinds, never instance ids: users name
 instances, so an instance id can identify an account or employer.

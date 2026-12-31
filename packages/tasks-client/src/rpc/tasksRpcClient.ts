@@ -43,6 +43,10 @@ export interface TasksWebRpcClient {
     readonly restoreVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.restoreVersion>;
     readonly updateState: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.updateState>;
     readonly setArchived: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.setArchived>;
+    readonly createGuestLink: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.createGuestLink>;
+    readonly endGuestLink: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.endGuestLink>;
+    readonly guestInput: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.guestInput>;
+    readonly resolveGuestInput: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.resolveGuestInput>;
     readonly thumbnail: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.thumbnail>;
     readonly asset: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.asset>;
     readonly subscribe: SubscribeArtifactChanges;
@@ -247,6 +251,29 @@ export function createTasksWebRpcClient(
           "artifacts.setArchived",
           "canMutateTasks",
           ARTIFACTS_RPC_METHODS.setArchived,
+          input,
+        ),
+      createGuestLink: (input) =>
+        request(
+          "artifacts.createGuestLink",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.createGuestLink,
+          input,
+        ),
+      endGuestLink: (input) =>
+        request(
+          "artifacts.endGuestLink",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.endGuestLink,
+          input,
+        ),
+      guestInput: (input) =>
+        request("artifacts.guestInput", "canReadTasks", ARTIFACTS_RPC_METHODS.guestInput, input),
+      resolveGuestInput: (input) =>
+        request(
+          "artifacts.resolveGuestInput",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.resolveGuestInput,
           input,
         ),
       thumbnail: (input) =>

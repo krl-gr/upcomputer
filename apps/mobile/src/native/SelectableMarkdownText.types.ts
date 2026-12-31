@@ -96,7 +96,11 @@ export interface SelectableMarkdownTextProps {
   readonly onBotPress?: (bot: SelectableMarkdownBot) => void;
   readonly preserveSoftBreaks?: boolean;
   readonly onLinkPress?: (href: string) => void;
-  readonly onCiteText?: (text: string) => void;
+  /** `selection` is missing until the view has reported the text it shows. */
+  readonly onCiteText?: (
+    text: string,
+    selection?: import("../lib/assistantCitationSelection").ShownTextSelection,
+  ) => void;
   readonly onCopyThought?: () => void;
   /** Adds Read from here to the selection menu; `start` is where it starts in its block. */
   readonly onReadFromSelection?: (selection: {

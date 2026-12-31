@@ -1,9 +1,9 @@
-import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import { inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { HostImageUrlContext } from "../../../../../apps/web/src/components/chat/hostImageUrl.ts";
+import type { ArtifactFramePage } from "./ArtifactFrame.tsx";
 
 /** Stands for the version's own files in its Markdown; nothing is read from this path. */
 const FILES_ROOT = "/artifact-files/";
@@ -13,8 +13,8 @@ const FILES_ROOT = "/artifact-files/";
  * a bundled image is a path there, and its bytes come from here. Other host paths show no image.
  */
 export function ArtifactMarkdown(props: {
-  readonly environmentId: EnvironmentId;
-  readonly page: ArtifactPage;
+  readonly environmentId: EnvironmentId | undefined;
+  readonly page: ArtifactFramePage;
   /** Shows only the start, as in a picture of the document. */
   readonly limit?: number;
   readonly className: string;

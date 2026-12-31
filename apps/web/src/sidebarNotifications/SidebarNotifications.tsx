@@ -500,7 +500,7 @@ function NotificationsPanel({
       occurredAt: null,
       node: (
         <NotificationCard
-          tone="info"
+          tone="neutral"
           icon={<RefreshCwIcon />}
           {...describeUpdateRun(run, gt)}
           onDismiss={updateRunFailed(run) ? dismissSettledUpdateRunMachines : undefined}
@@ -554,7 +554,7 @@ function NotificationsPanel({
         occurredAt: null,
         node: (
           <NotificationCard
-            tone={app.kind === "failed" ? "error" : manual ? "neutral" : "info"}
+            tone={app.kind === "failed" ? "error" : "neutral"}
             icon={APP_UPDATE_ICON[app.kind]}
             title={app.title}
             detail={app.detail}

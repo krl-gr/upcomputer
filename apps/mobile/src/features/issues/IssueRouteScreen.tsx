@@ -458,7 +458,7 @@ function IssueEventRow({
             {sentence.slice(0, at)}
             <Text
               accessibilityRole="link"
-              className="text-xs font-t3-medium text-primary-text"
+              className="text-xs font-t3-medium text-md-link"
               onPress={() => openSource(source)}
             >
               {event.detail}

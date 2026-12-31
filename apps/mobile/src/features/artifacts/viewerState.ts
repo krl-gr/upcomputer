@@ -1,5 +1,15 @@
+import type { ArtifactGuestStatus } from "@t3tools/tasks-client/artifacts/guestLinks";
+
 /** A temporary state of the viewer, which a pill beside the menu button names and leaves. */
-export type ArtifactViewerState = "annotating" | "data" | "old" | "updating" | null;
+export type ArtifactViewerState =
+  | "annotating"
+  | "data"
+  | "guest-review"
+  | "old"
+  | "updating"
+  | "guest-changed"
+  | "guest-open"
+  | null;
 
 /** The one state to name: what the person started comes before what the versions are doing. */
 export function artifactViewerState(input: {
@@ -11,12 +21,17 @@ export function artifactViewerState(input: {
   /** The version on screen, which stays until the one asked for has loaded. */
   readonly onScreen: number | undefined;
   readonly failed: boolean;
+  /** The owner looks at what a guest did. */
+  readonly reviewing: boolean;
+  readonly guest: ArtifactGuestStatus["kind"] | undefined;
 }): ArtifactViewerState {
   if (input.annotating) return "annotating";
   if (input.showsData) return "data";
+  if (input.reviewing) return "guest-review";
   if (input.shown !== input.current) return "old";
   const waits = input.onScreen !== undefined && input.onScreen !== input.shown;
-  return waits && !input.failed ? "updating" : null;
+  if (waits && !input.failed) return "updating";
+  return input.guest ? `guest-${input.guest}` : null;
 }
 
 /** A page up for this long works: what stops it later is the phone taking its memory back. */

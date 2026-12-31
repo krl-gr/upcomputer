@@ -15,6 +15,8 @@ import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy"
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
+import { isSlashCommandMessage } from "./ContextHandoffDelivery.ts";
+
 export interface TurnContextInput {
   readonly threadId: ThreadId;
   readonly projectId: ProjectId;
@@ -58,6 +60,35 @@ export const registerTurnContextResolver = (value: Resolver) =>
         if (resolver === value) resolver = undefined;
       }),
   );
+
+type MessageNote = (
+  message: Pick<TurnContextInput, "threadId" | "text" | "createdBy">,
+) => Effect.Effect<string>;
+let messageNote: MessageNote | undefined;
+
+/**
+ * Explains what one message names, such as bots. Unlike the turn context it goes with every
+ * message, so one sent into a running turn carries it too.
+ */
+export const registerMessageNote = (value: MessageNote) =>
+  Effect.acquireRelease(
+    Effect.sync(() => {
+      messageNote = value;
+    }),
+    () =>
+      Effect.sync(() => {
+        if (messageNote === value) messageNote = undefined;
+      }),
+  );
+
+/** The text the agent gets for the message, with its note; a command is sent as it is. */
+export const withMessageNote = (
+  message: Parameters<MessageNote>[0] & { readonly role: string },
+  text: string,
+): Effect.Effect<string> =>
+  messageNote === undefined || isSlashCommandMessage(message)
+    ? Effect.succeed(text)
+    : messageNote(message).pipe(Effect.map((note) => (note === "" ? text : `${text}\n\n${note}`)));
 
 /**
  * A resolver fails with this when sending the message again cannot help, so the turn stops at

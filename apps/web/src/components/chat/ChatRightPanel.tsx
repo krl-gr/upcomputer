@@ -1,6 +1,7 @@
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { previewRuntimeTabId } from "../../browser/previewRuntimeTabId";
 import { usePreviewPanelInlineSize } from "../../hooks/usePreviewPanelInlineSize";
+import { useProductTabMenu } from "../../product/ProductSlots";
 import { useThreadPreviewState } from "../../previewStateStore";
 import { RightPanelSheet } from "../RightPanelSheet";
 import { RightPanelTabs, type RightPanelTabsProps } from "../RightPanelTabs";
@@ -14,6 +15,7 @@ type ChatRightPanelProps = Omit<
   | "desktopByTabId"
   | "previewRuntimeTabId"
   | "widthStorageKey"
+  | "featureTabMenu"
 > & {
   readonly threadRef: ScopedThreadRef;
   readonly sheet: boolean;
@@ -46,12 +48,14 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     widthStorageKey,
   });
   const previewState = useThreadPreviewState(threadRef);
+  const featureTabMenu = useProductTabMenu(threadRef);
   const resolvePreviewRuntimeTabId = (tabId: string) =>
     previewRuntimeTabId(threadRef, previewState.serverEpoch, tabId);
   if (!sheet) {
     return (
       <RightPanelTabs
         {...tabs}
+        featureTabMenu={featureTabMenu}
         mode="inline"
         maximized={maximized}
         inlineSize={inlineSize}
@@ -69,6 +73,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     >
       <RightPanelTabs
         {...tabs}
+        featureTabMenu={featureTabMenu}
         mode="sheet"
         inlineSize={inlineSize}
         layoutControls={layoutControls}

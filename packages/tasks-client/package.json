@@ -51,6 +51,10 @@
       "types": "./src/taskStatusGroups.ts",
       "import": "./src/taskStatusGroups.ts"
     },
+    "./taskSources": {
+      "types": "./src/taskSources.ts",
+      "import": "./src/taskSources.ts"
+    },
     "./taskStatusOptions": {
       "types": "./src/taskStatusOptions.ts",
       "import": "./src/taskStatusOptions.ts"
@@ -86,6 +90,14 @@
     "./artifacts/artifactStore": {
       "types": "./src/artifacts/artifactStore.ts",
       "import": "./src/artifacts/artifactStore.ts"
+    },
+    "./artifacts/guestLinks": {
+      "types": "./src/artifacts/guestLinks.ts",
+      "import": "./src/artifacts/guestLinks.ts"
+    },
+    "./artifacts/guestSaves": {
+      "types": "./src/artifacts/guestSaves.ts",
+      "import": "./src/artifacts/guestSaves.ts"
     },
     "./artifacts/pageMessages": {
       "types": "./src/artifacts/pageMessages.ts",

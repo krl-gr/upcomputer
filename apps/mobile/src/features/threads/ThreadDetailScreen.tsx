@@ -63,11 +63,11 @@ import {
 } from "../../lib/reserved-regions";
 import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
-import type {
+import {
   EnvironmentId,
-  MessageId,
-  RuntimeRequestId,
-  RunId,
+  type MessageId,
+  type RuntimeRequestId,
+  type RunId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
@@ -166,6 +166,7 @@ import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import { useFocusComposerWhenShown, usePublishChatQuotes } from "./chatQuotes";
 import { draggedItemSource, type DraggedItem } from "../bots/chat/draggedItem";
+import { showLinkedArtifactNotice } from "./linkedArtifactNotice";
 import { insertDraftReference, useInsertDraftQuote } from "./useInsertDraftQuote";
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import {
@@ -1730,10 +1731,12 @@ function ThreadDetailBody(
     if (insertCitation(citation)) composerEditorRef.current?.focus();
   });
   const addDraggedItem = useStableCallback((item: DraggedItem) => {
-    const source = draggedItemSource(item);
+    const source = draggedItemSource(item, props.environmentId);
     if (!canCiteAssistantText || props.composerDraftKey === null || source === null) return;
     if (insertDraftReference(props.composerDraftKey, source)) {
       composerEditorRef.current?.focus();
+      if ("artifactId" in item)
+        void showLinkedArtifactNotice(props.environmentId, EnvironmentId.make(item.environmentId));
       return;
     }
     Dialog.alert(
