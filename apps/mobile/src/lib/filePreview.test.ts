@@ -118,6 +118,8 @@ vi.mock("react-native", () => ({
     ),
 }));
 vi.mock("../components/PierreEntryIcon", () => ({ PierreEntryIcon: () => null }));
+// The feed asks which bots a message names; these messages name none.
+vi.mock("../features/bots/botChips", () => ({ useBotChips: () => [] }));
 vi.mock("../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
 }));
