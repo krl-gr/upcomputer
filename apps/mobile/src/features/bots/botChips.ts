@@ -48,6 +48,10 @@ export function useBotChips(
   }));
 }
 
+/** The text with each bot by its name, where a row has no room for chips. */
+export const botMentionsToPlainText = (text: string, bots: ReadonlyArray<SelectableMarkdownBot>) =>
+  bots.reduce((plain, bot) => plain.replaceAll(bot.source, () => `@${bot.label}`), text);
+
 /** The soft capsule behind a bot's name, from the color of the text around it. */
 export const botChipFill = (textColor: string) => themeColorWithAlpha(textColor, 0.09);
 
