@@ -139,6 +139,25 @@ html[data-theme-id="upcomputer"] :is(.dialog-glass, .dropdown-glass) {
 html[data-theme-id="upcomputer"] .dialog-glass {
   color: var(--contrast-foreground);
 }
+/* In light, a card one step darker than the dialog hides its own thin line, and a grey step on a
+ * white track reads as the ones not chosen. So cards to choose from are white with the dialog's
+ * line, the chosen one has an ink frame, and the current step is white on grey. */
+html[data-theme-id="upcomputer"]:not(.dark) .dialog-glass {
+  [data-slot="choice-card"] {
+    --card: var(--dialog-surface);
+
+    &:not([data-checked], [aria-pressed="true"], :focus-visible) {
+      --tw-ring-color: var(--dialog-line);
+    }
+    &[aria-pressed="true"] {
+      border-color: var(--dialog-text);
+    }
+  }
+  [data-slot="wizard-steps"] {
+    --background: var(--dialog-step);
+    --card: var(--dialog-surface);
+  }
+}
 /* The dimmed page behind a dialog. */
 html[data-theme-id="upcomputer"] .dialog-backdrop {
   --background: var(--dialog-surface);
