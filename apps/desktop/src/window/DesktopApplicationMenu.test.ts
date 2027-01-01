@@ -486,12 +486,22 @@ describe("DesktopApplicationMenu", () => {
   );
   it.effect("points a build off its saved track to a download, not to a missing Review", () =>
     Effect.gen(function* () {
-      const dialog = yield* checkForUpdatesFromMacMenu({
+      const shown = yield* Queue.unbounded<Electron.MessageBoxOptions>();
+      const state = updateState({
         status: "error",
         channel: "nightly",
         message: "unused English fallback",
         trackMismatch: { buildChannel: "latest" },
       });
+      const click = yield* checkForUpdatesMenuItem({
+        showMessageBox: (options) => Queue.offer(shown, options).pipe(Effect.as(1)),
+        updates: {
+          getState: Effect.succeed(state),
+          check: () => Effect.succeed({ checked: true, state }),
+        },
+      });
+      click();
+      const dialog = yield* Queue.take(shown);
       assert.equal(dialog.message, "Nightly needs a manual install.");
       assert.include(dialog.detail ?? "", "download the latest Nightly build from GitHub Releases");
       assert.notInclude(dialog.detail ?? "", "Review");

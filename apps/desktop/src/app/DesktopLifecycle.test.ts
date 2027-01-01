@@ -403,7 +403,7 @@ describe("DesktopLifecycle", () => {
         isDevelopment: false,
         appImagePath: Option.none(),
       } as DesktopEnvironment.DesktopEnvironment["Service"]);
-      const layer = DesktopLifecycle.layer.pipe(
+      const layer = DesktopLifecycle.layer(() => {}).pipe(
         Layer.provideMerge(layerElectronApp(appListeners, quit)),
         Layer.provideMerge(layerElectronTheme),
         Layer.provideMerge(layerElectronWindow()),
