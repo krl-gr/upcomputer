@@ -26,6 +26,7 @@ import {
   ThreadMarkdownImageUnavailable,
   ThreadMarkdownImageView,
 } from "../threads/ThreadMarkdownImage";
+import { useOpenTaskLink } from "./openTask";
 
 /**
  * A task's description or output, rendered like a markdown file in its project. A task has no
@@ -84,6 +85,7 @@ export function TaskMarkdown(props: {
     );
   };
   const openArtifactLink = useOpenArtifactLink(props.environmentId, null);
+  const openTaskLink = useOpenTaskLink();
   const openFile = (href: string) => {
     const preview = resolveMarkdownMediaPreview(href, context);
     if (preview && preview.kind !== "file" && preview.kind !== "video") {
@@ -109,7 +111,7 @@ export function TaskMarkdown(props: {
         onCiteText={props.onCiteText}
         fileEmbedLabel={(href) => markdownFileEmbedLabel(href, context, false)}
         onLinkPress={(href) => {
-          if (!openArtifactLink(href) && !openFile(href))
+          if (!openArtifactLink(href) && !openTaskLink(href) && !openFile(href))
             void tryOpenExternalUrl(href, "markdown-link");
         }}
         renderImage={renderImage}

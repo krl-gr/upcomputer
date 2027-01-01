@@ -24,6 +24,7 @@ import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import { insertComposerDraftContext } from "../../state/use-composer-drafts";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { useOpenTaskLink } from "../tasks/openTask";
 import { useTasksAccess } from "../tasks/tasksRpc";
 import { showLinkedArtifactNotice } from "../threads/linkedArtifactNotice";
 import { useArtifactActions } from "./artifactActions";
@@ -104,6 +105,7 @@ export function ArtifactViewer(props: {
   // The guest's input goes with the latest version alone.
   const guestInput = old || page?.version.version !== shown ? null : review.input;
   const openArtifactLink = useOpenArtifactLink(environmentId, chatKey);
+  const openTaskLink = useOpenTaskLink();
   const returnToComposer = useReturnToComposer();
   // An older server reads only plain links.
   const linksNameComputers =
@@ -157,7 +159,8 @@ export function ArtifactViewer(props: {
     return true;
   });
   const followLink = (href: string) => {
-    if (openArtifactLink(href) || !/^(https?:\/\/|mailto:)/i.test(href)) return;
+    if (openArtifactLink(href) || openTaskLink(href) || !/^(https?:\/\/|mailto:)/i.test(href))
+      return;
     // The page has no way out of its own, so the person sees the whole address before it is used.
     Dialog.alert(gt`This page links to another site`, href, [
       { text: gt`Cancel`, style: "cancel" },

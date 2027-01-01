@@ -1,4 +1,5 @@
 import { StackActions, useNavigation, useRoute, type Route } from "@react-navigation/native";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { use } from "react";
 import { KeyboardController } from "react-native-keyboard-controller";
 
@@ -26,7 +27,7 @@ export function useOpenTask() {
   return (task: {
     readonly environmentId: string;
     readonly taskId: string;
-    readonly title: string;
+    readonly title?: string;
   }) => {
     // React Native's own dismiss does not reach the composer's native field.
     void KeyboardController.dismiss();
@@ -42,5 +43,16 @@ export function useOpenTask() {
       return;
     }
     navigation.dispatch(StackActions.push("Task", { ...task, ...(chat === null ? {} : { chat }) }));
+  };
+}
+
+/** Follows a link when it names a task; false leaves it to the caller. */
+export function useOpenTaskLink() {
+  const open = useOpenTask();
+  return (href: string): boolean => {
+    const link = parseTaskLinkHref(href);
+    if (link === null) return false;
+    open(link);
+    return true;
   };
 }

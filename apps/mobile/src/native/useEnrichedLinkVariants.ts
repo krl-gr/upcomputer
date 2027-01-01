@@ -28,6 +28,7 @@ import {
   enrichedLinkVariantPattern,
   enrichedModelReference,
   enrichedSkillReference,
+  enrichedTaskLinkPresentation,
   enrichedThreadLinkPresentation,
 } from "../lib/enrichedLinkPresentation";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
@@ -95,6 +96,8 @@ function presentation(
     };
   const artifact = chipCustomization(enrichedArtifactLinkPresentation(url));
   if (artifact) return artifact;
+  const task = chipCustomization(enrichedTaskLinkPresentation(url));
+  if (task) return task;
   const context = enrichedContextLinkCustomization(url);
   if (context) return context;
   const skill = enrichedSkillReference(url, props.skills);

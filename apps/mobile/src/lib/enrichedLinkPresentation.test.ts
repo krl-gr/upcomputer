@@ -4,6 +4,7 @@ import type { ComposerContextId } from "@t3tools/contracts/composerContext";
 import {
   ENRICHED_INLINE_FILE_LINK_REGEX,
   enrichedArtifactLinkPresentation,
+  enrichedTaskLinkPresentation,
   threadChipTargets,
 } from "./enrichedLinkPresentation";
 
@@ -60,6 +61,15 @@ describe("Enriched link presentation", () => {
       });
     for (const href of ["artifact://", "artifact://a1/b/c", "https://example.com/artifact"])
       expect(enrichedArtifactLinkPresentation(href)).toBeUndefined();
+  });
+
+  it("gives a link to a whole task the task chip, and leaves quotes to theirs", () => {
+    expect(enrichedTaskLinkPresentation("t3-citation://v1/env/task/task-1")?.icon).toEqual({
+      kind: "chip",
+      name: "list-todo",
+    });
+    for (const href of ["t3-citation://v1/env/thread/message", "https://example.com/task/1"])
+      expect(enrichedTaskLinkPresentation(href)).toBeUndefined();
   });
 
   it("finds each linked thread once and resolves thread records to their own environment", () => {
