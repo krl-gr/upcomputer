@@ -2344,6 +2344,9 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           turn: ActiveOpenCodeTurn,
           part: ToolPart,
         ) {
+          // UpComputer: a tool that fails or is cut off reports no title, so keep the one it ran with.
+          const open = turn.openTools.get(part.id);
+          const title = toolTitle(part) ?? (open === undefined ? null : toolTitle(open));
           if (part.state.status === "pending" || part.state.status === "running")
             turn.openTools.set(part.id, part);
           else turn.openTools.delete(part.id);
@@ -2371,7 +2374,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             parentItemId: null,
             ordinal: itemOrdinal(turn, part.id),
             status: status.item,
-            title: toolTitle(part),
+            title,
             startedAt,
             completedAt,
             updatedAt: now,
