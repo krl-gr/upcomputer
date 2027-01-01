@@ -590,14 +590,15 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "agent_run_get",
     description:
-      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went.",
+      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went. In your reply, name its task by `taskLink`, verbatim, not its id.",
     inputSchema: object({ id }, ["id"]),
   },
   {
     type: "function",
     mutation: "read",
     name: "agent_run_search",
-    description: "Search task-agent runs.",
+    description:
+      "Search task-agent runs. In your reply, name a run's task by its `taskLink`, verbatim, not its id.",
     inputSchema: object({ taskId: id, agentId: id, status: id, limit: { type: "number" } }),
   },
   {
