@@ -16,6 +16,8 @@
         ".github/scripts/thread-transfer-report.cjs",
         ".github/scripts/pr-limits.cjs",
         ".github/scripts/test-delta.cjs",
+        // Upstream CI checks with it where its fork archives were built; our CI does not run it.
+        ".github/scripts/fork-archives.cjs",
       ],
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
