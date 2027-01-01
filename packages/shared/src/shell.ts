@@ -306,6 +306,8 @@ export const isMacDeveloperToolStub = Effect.fn("shell.isMacDeveloperToolStub")(
 ) {
   const platform = yield* HostProcess.Platform;
   if (platform !== "darwin") return false;
+  // `resolveSpawnCommand` already found only the stub.
+  if (command === MACOS_MISSING_GIT) return true;
   const env = options.env ?? (yield* HostProcess.Environment);
   const resolveExecutable = yield* SpawnExecutableResolution;
   const resolved = command.includes("/")

@@ -96,6 +96,9 @@ const runWith =
       ),
     );
 
+/** The real git behind Apple's `/usr/bin/git` stub. */
+const XCODE_GIT = "/Library/Developer/CommandLineTools/usr/bin/git";
+
 describe("runProcess", () => {
   it.effect("resolves and escapes Windows command shims before spawning", () => {
     const spawner = makeSpawner((command) =>
@@ -162,12 +165,11 @@ describe("runProcess", () => {
           Effect.provideService(HostProcess.Environment, { PATH: "/usr/bin:/bin" }),
           Effect.provideService(SpawnExecutableResolution, () => "/usr/bin/git"),
           Effect.provideService(MacDeveloperDirectoryProbe, () => developerTools),
-          // These cases are about the stub; the git behind it is upstream's lookup.
-          Effect.provideService(XcodeGitLocation, () => undefined),
+          Effect.provideService(XcodeGitLocation, () => XCODE_GIT),
           Effect.result,
         );
 
-        expect(spawns).toEqual(spawned ? ["git"] : []);
+        expect(spawns).toEqual(spawned ? [XCODE_GIT] : []);
         if (spawned) return;
         // Reads as git not being installed, so its callers turn the feature off quietly.
         expect(result._tag).toBe("Failure");
@@ -184,25 +186,25 @@ describe("runProcess", () => {
       name: "a PATH override that finds Homebrew git",
       host: { PATH: "/usr/bin:/bin" },
       env: { PATH: "/opt/homebrew/bin:/usr/bin:/bin" },
-      spawned: true,
+      spawned: "git",
     },
     {
       name: "a PATH override that finds Apple's stub",
       host: { PATH: "/opt/homebrew/bin:/usr/bin:/bin" },
       env: { PATH: "/usr/bin:/bin" },
-      spawned: false,
+      spawned: undefined,
     },
     {
       name: "a DEVELOPER_DIR override",
       host: { PATH: "/usr/bin:/bin" },
       env: { DEVELOPER_DIR: "/Applications/Xcode-beta.app/Contents/Developer" },
-      spawned: true,
+      spawned: XCODE_GIT,
     },
     {
       name: "a DEVELOPER_DIR override that clears it",
       host: { PATH: "/usr/bin:/bin", DEVELOPER_DIR: "/Applications/Xcode.app/Contents/Developer" },
       env: { DEVELOPER_DIR: "" },
-      spawned: false,
+      spawned: undefined,
     },
   ])(
     "checks Apple's git stub against the command's own environment: $name",
@@ -233,12 +235,12 @@ describe("runProcess", () => {
             MacDeveloperDirectoryProbe,
             (childEnv) => (childEnv.DEVELOPER_DIR ?? "").trim() !== "",
           ),
-          Effect.provideService(XcodeGitLocation, () => undefined),
+          Effect.provideService(XcodeGitLocation, () => XCODE_GIT),
           Effect.result,
         );
 
-        expect(spawns).toEqual(spawned ? ["git"] : []);
-        expect(result._tag).toBe(spawned ? "Success" : "Failure");
+        expect(spawns).toEqual(spawned === undefined ? [] : [spawned]);
+        expect(result._tag).toBe(spawned === undefined ? "Failure" : "Success");
       }),
   );
 
