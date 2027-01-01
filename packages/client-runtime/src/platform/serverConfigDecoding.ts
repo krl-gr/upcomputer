@@ -49,12 +49,14 @@ const decodeConfig = Schema.decodeUnknownEffect(StoredConfig);
 // Like `ServerProviders`, drops a provider this app cannot read.
 const decodeProvider = Schema.decodeUnknownOption(ServerProvider);
 
-const { setup, supportedRuntimeModes, usageLimits, versionAdvisory } = ServerProvider.fields;
+const { setup, statusReason, supportedRuntimeModes, usageLimits, versionAdvisory } =
+  ServerProvider.fields;
 const decodeUsageLimits = Schema.decodeUnknownOption(usageLimits);
 const decodeVersionAdvisory = Schema.decodeUnknownOption(versionAdvisory);
 /** Small fields that only their own codec can read. Unlike the fast reader, it can drop a part. */
 const codecFields = {
   setup: memoizeRead(Schema.decodeUnknownOption(setup)),
+  statusReason: memoizeRead(Schema.decodeUnknownOption(statusReason)),
   supportedRuntimeModes: memoizeRead(Schema.decodeUnknownOption(supportedRuntimeModes)),
   usageLimits: (value: unknown) => Option.getOrUndefined(decodeUsageLimits(value)),
   versionAdvisory: (value: unknown) => Option.getOrUndefined(decodeVersionAdvisory(value)),

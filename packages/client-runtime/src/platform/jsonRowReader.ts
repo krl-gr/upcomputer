@@ -7,6 +7,7 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import { OrchestrationV2DynamicToolInput } from "@t3tools/contracts/orchestrationV2";
 import { ProviderDriverKind, isProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { ServerProvider } from "@t3tools/contracts/server";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -76,6 +77,8 @@ const readers = new Map<SchemaAST.AST, Read | undefined>(
   leaves.map(([schema, read]) => [schema.ast, read]),
 );
 for (const [optional, leaf] of optionalLeaves) readers.set(optional, readers.get(leaf));
+// UpComputer: a missing status reason stays missing, and only its codec reads one that is there.
+const optionalCodecs = new Set<SchemaAST.AST>([ServerProvider.fields.statusReason.ast]);
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -91,7 +94,7 @@ function structReader(
       // A key with an encoding can have a decoding default, which only the codec fills in.
       optional:
         type.context?.isOptional === true &&
-        (type.encoding === undefined || optionalLeaves.has(type)),
+        (type.encoding === undefined || optionalLeaves.has(type) || optionalCodecs.has(type)),
       read: fieldReaders?.[String(name)] ?? readerFor(type),
     }));
   // Built on first use, so startup does not pay for item types no cached thread holds.
