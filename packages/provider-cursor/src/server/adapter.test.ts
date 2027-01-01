@@ -3037,7 +3037,7 @@ describe("CursorAdapter", () => {
             return runner.open({ ...openInput, options: { ...openInput.options, local } });
           },
         });
-        yield* thread.startTurn("What is 17 + 25?");
+        const turn = yield* thread.startTurn("What is 17 + 25?");
 
         const context = yield* Deferred.await(backend.requestContext);
         assert.isTrue(context.includes("Project fixture."));
@@ -3051,6 +3051,7 @@ describe("CursorAdapter", () => {
           protoGet(context, 28)?.includes("beforeSubmitPrompt") === true,
           runtimeMode === "full-access",
         );
+        yield* turn.interrupt();
       }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
   );
 
@@ -3087,7 +3088,7 @@ describe("CursorAdapter", () => {
               })),
             ),
       });
-      yield* thread.startTurn("What is 17 + 25?");
+      const turn = yield* thread.startTurn("What is 17 + 25?");
 
       const context = yield* Deferred.await(backend.requestContext);
       assert.isTrue(context.includes("## Up.computer orchestration"));
@@ -3100,6 +3101,7 @@ describe("CursorAdapter", () => {
       );
       assert.include(sent[0], "What is 17 + 25?");
       assert.notInclude(sent[0], "## Up.computer orchestration");
+      yield* turn.interrupt();
     }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
   );
 
@@ -3151,7 +3153,7 @@ describe("CursorAdapter", () => {
               })),
             ),
       });
-      yield* thread.startTurn("$review $deploy Ship it.");
+      const turn = yield* thread.startTurn("$review $deploy Ship it.");
 
       const context = (yield* Deferred.await(backend.requestContext)).toString();
       // The SDK sends a skill twice: as a rule and as an agent skill.
@@ -3161,6 +3163,7 @@ describe("CursorAdapter", () => {
       assert.notInclude(context, "Body of Acme Guide.");
       assert.include(sent[0], "/review $deploy Ship it.");
       assert.notInclude(sent[0], "Body of deploy.");
+      yield* turn.interrupt();
     }).pipe(Effect.scoped, Effect.provide(CURSOR_TEST_LAYER)),
   );
 
@@ -4619,6 +4622,8 @@ const runCursorTaskTurn = Effect.fn("CursorTest.runTaskTurn")(function* (
 });
 
 // Loopback stand-in for Cursor's backend: asks the SDK runtime for its RequestContext over RunSSE.
+// Tests share its server, so stop every run before a test ends: the SDK retries a run whose
+// connection dropped, and the next test's backend would answer it.
 const fakeCursorBackend = Effect.gen(function* () {
   const requestContext = yield* Deferred.make<Buffer>();
   const requestContextExec = protoField(
