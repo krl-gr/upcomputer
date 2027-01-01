@@ -21,6 +21,8 @@ vi.mock("../../state/query", () => ({
           ? { phase: "idle", installedVersion: "1.0.0", version: "1.0.0", source: "managed" }
           : null,
     error: state.queryError,
+    isPending: false,
+    refresh: () => undefined,
   }),
 }));
 vi.mock("../../state/server", async (importOriginal) => {
@@ -104,17 +106,14 @@ afterEach(() => {
   Reflect.deleteProperty(window, "desktopBridge");
 });
 
-function render(onModeChange: (mode: "managed" | "existing") => void = () => undefined) {
+function render() {
   act(() => {
     root.render(
       <CodexSetupSection
-        presentation="onboarding"
         environmentId={EnvironmentId.make("env")}
         instanceId={ProviderInstanceId.make("codex")}
         provider={provider}
-        mode="managed"
         enabled
-        onModeChange={onModeChange}
       />,
     );
   });
@@ -122,7 +121,7 @@ function render(onModeChange: (mode: "managed" | "existing") => void = () => und
 
 async function openSignInPage() {
   const open = [...container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Open sign-in page",
+    (button) => button.textContent?.includes("Open sign-in page"),
   );
   await act(async () => open?.click());
 }
@@ -133,7 +132,7 @@ it("treats a cancelled sign-in as cancelled, not as a failure", async () => {
   state.auth = { phase: "cancelled", flowId: "flow-1", message: "Sign-in cancelled." };
   render();
   await act(async () => state.rejectCallback?.(new Error("cancelled")));
-  expect(container.textContent).toContain("Sign-in cancelled.");
+  expect(container.textContent).toContain("Continue with ChatGPT");
   expect(container.querySelector('[role="alert"]')).toBeNull();
 });
 
@@ -147,62 +146,11 @@ it("shows the redirect URL field along with a real sign-in failure", async () =>
   expect(container.querySelector('[aria-label="ChatGPT sign-in redirect URL"]')).not.toBeNull();
 });
 
-it("shows no status error while switching to the existing CLI", async () => {
-  state.auth = { phase: "idle" };
-  const onModeChange = vi.fn();
-  render(onModeChange);
-  const useCli = [...container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Use existing CLI",
-  );
-  await act(async () => useCli?.click());
-  expect(onModeChange).toHaveBeenCalledWith("existing");
-
-  // The server already treats the instance as a CLI one and stops answering.
-  state.queryError = new Error("This provider does not support sign-in in Up.computer.");
-  render(onModeChange);
-  expect(container.querySelector('[role="alert"]')).toBeNull();
-});
-
 it("still reports an unreadable setup status", () => {
   state.auth = { phase: "idle" };
   state.queryError = new Error("disconnected");
   render();
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(
-    "Could not read setup status. Reconnect and try again.",
+    "Could not read Codex setup status. Reconnect and try again.",
   );
-});
-
-it("restores existing CLI mode when cancelling Continue with ChatGPT on the Welcome card", async () => {
-  let mode: "managed" | "existing" = "existing";
-  const onModeChange = vi.fn((next: "managed" | "existing") => {
-    mode = next;
-  });
-  const renderCard = () =>
-    act(() => {
-      root.render(
-        <CodexSetupSection
-          presentation="onboarding"
-          environmentId={EnvironmentId.make("env")}
-          instanceId={ProviderInstanceId.make("codex")}
-          provider={provider}
-          mode={mode}
-          enabled
-          onModeChange={onModeChange}
-        />,
-      );
-    });
-
-  renderCard();
-  const continueButton = [...container.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("Continue with ChatGPT"),
-  );
-  await act(async () => continueButton?.click());
-  expect(onModeChange).toHaveBeenCalledWith("managed");
-
-  renderCard();
-  const cancelButton = [...container.querySelectorAll("button")].find(
-    (button) => button.textContent === "Cancel",
-  );
-  await act(async () => cancelButton?.click());
-  expect(onModeChange).toHaveBeenLastCalledWith("existing", { restore: true });
 });

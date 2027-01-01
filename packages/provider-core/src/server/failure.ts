@@ -11,6 +11,7 @@ import type {
 import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
 import {
   GoogleAccountVerificationUrl,
+  ORCHESTRATION_V2_BACKGROUND_WORK_RUNNING_CODE,
   type OrchestrationV2ProviderFailure,
   type OrchestrationV2ProviderFailureClass,
   type OrchestrationV2ProviderRetry,
@@ -89,6 +90,8 @@ interface DescribedCause {
   readonly code: string | undefined;
   readonly retryable: boolean | undefined;
   readonly detail: string | undefined;
+  readonly class?: OrchestrationV2ProviderFailureClass;
+  readonly resetAt?: string | undefined;
   /** Set when the message comes from a domain error Up.computer raised itself. */
   readonly known?: true;
 }
@@ -145,12 +148,13 @@ const PERMISSION_DENIED_OUTPUT = /\bEPERM\b|Operation not permitted/u;
 
 /**
  * What to do after a provider CLI exits on its own. Only recognises the
- * output; the output itself stays out of the message.
+ * output; the output itself stays out of the message. `reason` is what the CLI
+ * said through its protocol, if anything.
  */
-export function providerProcessExitGuidance(output: unknown): string {
+export function providerProcessExitGuidance(output: unknown, reason?: string): string {
   return typeof output === "string" && PERMISSION_DENIED_OUTPUT.test(output)
-    ? "It was denied access to a file or folder (EPERM). On macOS, allow Up.computer under System Settings > Privacy & Security > Files and Folders, or move the project out of Desktop, Documents, or Downloads, then retry the turn."
-    : "Check the server logs for the provider's output, then retry the turn.";
+    ? "It was denied access to a file or folder (EPERM). On macOS, allow T3 Code under System Settings > Privacy & Security > Files and Folders, or move the project out of Desktop, Documents, or Downloads, then retry the turn."
+    : (reason ?? "Check the server logs for the provider's output, then retry the turn.");
 }
 
 // codex_protocol::protocol::validate_thread_goal_objective
@@ -168,6 +172,11 @@ const CODEX_ACCESS_REQUIREMENT_REJECTION =
 // Codex 0.177+ checks access against managed `allowed_permission_profiles` instead.
 const CODEX_PERMISSION_PROFILE_REJECTION =
   /managed requirements do not allow `(:?[A-Za-z][\w-]{0,63})`/u;
+
+// ACP has no error code for an agent that refuses client MCP servers, only its wording:
+// "mcpServers declarations are not supported", "does not support per-session MCP servers".
+const ACP_MCP_SERVERS_REFUSAL =
+  /\bmcp ?servers(?: \w+){0,3} (?:is|are) not supported\b|\bnot support(?: [\w-]+){0,3} mcp ?servers\b/iu;
 
 /**
  * Typed fields our own code writes for the user. Free-form `message` and defect
@@ -265,13 +274,31 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         case "ContextHandoffBackgroundWorkError":
           return {
             message: new ContextHandoffBackgroundWorkError().message,
-            code: undefined,
+            code: ORCHESTRATION_V2_BACKGROUND_WORK_RUNNING_CODE,
             retryable: true,
             detail: undefined,
             known: true,
           };
-        case "AcpModelSelectionError":
         case "ClaudeBackgroundWorkBlocksQueryReplacementError":
+        case "CursorBackgroundWorkBlocksRestartError":
+          return {
+            message: stringField(cause, "message") ?? "",
+            code: ORCHESTRATION_V2_BACKGROUND_WORK_RUNNING_CODE,
+            retryable: undefined,
+            detail: undefined,
+            known: true,
+          };
+        case "ClaudeCodeLaunchQuotaError":
+          return {
+            message: stringField(cause, "message") ?? "",
+            code: undefined,
+            class: "usage_limit",
+            resetAt: stringField(cause, "resetAt"),
+            retryable: undefined,
+            detail: undefined,
+            known: true,
+          };
+        case "AcpModelSelectionError":
         case "ClaudeAppendSystemPromptFileError":
         case "ClaudeAppendSystemPromptMissingValueError":
         case "ClaudeSettingsLaunchArgError":
@@ -281,6 +308,7 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         case "ClaudeConversationNotFoundError":
         case "CursorModelUnavailableError":
         case "CursorSandboxUnavailableError":
+        case "CopilotSdkError":
         case "CodexGoalObjectiveTooLongError":
         case "CodexAppServerUnresponsiveError":
         case "CodexAppServerRetiredError":
@@ -394,7 +422,7 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
             };
           }
           if (
-            record.code === -32603 &&
+            (record.code === -32602 || record.code === -32603) &&
             (record.method === "session/new" ||
               record.method === "session/load" ||
               record.method === "session/resume" ||
@@ -403,9 +431,22 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
             // The server name and diagnostic can contain private configuration.
             // Recognize the failure without echoing either into the thread.
             const details = stringField(record.data, "details");
-            if (details && /^MCP .+ initialize failed:/u.test(details)) {
+            if (record.code === -32603 && details && /^MCP .+ initialize failed:/u.test(details)) {
               return {
                 message: `${provider} couldn't start one of its MCP servers. Check ${midSentence(provider)}'s MCP server settings, then send the message again.`,
+                code: wrapper === "open_session" ? ProviderFailureCode.sessionOpen : undefined,
+                retryable: undefined,
+                detail: undefined,
+                known: true,
+              };
+            }
+            if (
+              [stringField(cause, "errorMessage"), details].some(
+                (text) => text !== undefined && ACP_MCP_SERVERS_REFUSAL.test(text),
+              )
+            ) {
+              return {
+                message: `${provider} does not accept the MCP servers Up.computer sends, so it can't start here. The agent has to add support for them.`,
                 code: wrapper === "open_session" ? ProviderFailureCode.sessionOpen : undefined,
                 retryable: undefined,
                 detail: undefined,
@@ -559,7 +600,15 @@ export function knownProviderFailureMessage(
 
 function stringField(
   value: unknown,
-  key: "message" | "code" | "cwd" | "instanceId" | "stderr" | "details",
+  key:
+    | "message"
+    | "errorMessage"
+    | "code"
+    | "cwd"
+    | "instanceId"
+    | "stderr"
+    | "details"
+    | "resetAt",
 ): string | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   try {
@@ -657,17 +706,18 @@ export function makeProviderFailure(input: {
   const rawDetail = input.detail ?? described?.detail;
   const detail =
     rawDetail === undefined ? "" : boundedText(rawDetail, MAX_PROVIDER_FAILURE_MESSAGE_LENGTH);
+  // Callers name the stage that failed; a described class names why it did.
+  const failureClass = described?.class ?? input.class ?? "unknown";
+  const resetAt = input.resetAt ?? described?.resetAt;
   const verificationUrl = Option.getOrUndefined(decodeVerificationUrl(input.verificationUrl));
 
   return {
-    class: input.class ?? "unknown",
+    class: failureClass,
     message: message || boundedText(fallback, MAX_PROVIDER_FAILURE_MESSAGE_LENGTH),
     code,
     retryable: requestTooLarge ? false : (input.retryable ?? described?.retryable ?? null),
-    ...(input.class === "usage_limit" &&
-    input.resetAt != null &&
-    Number.isFinite(Date.parse(input.resetAt))
-      ? { resetAt: DateTime.formatIso(DateTime.makeUnsafe(input.resetAt)) }
+    ...(failureClass === "usage_limit" && resetAt != null && Number.isFinite(Date.parse(resetAt))
+      ? { resetAt: DateTime.formatIso(DateTime.makeUnsafe(resetAt)) }
       : {}),
     ...(detail.length > 0 && detail !== message ? { detail } : {}),
     ...(verificationUrl === undefined ? {} : { verificationUrl }),
@@ -881,9 +931,10 @@ export function makeProviderFailureTurnItem(input: {
 }
 
 /**
- * Longest a provider retry may run before the adapter fails the turn. Codex counts
- * the whole retry window; Claude counts silence since the latest attempt, since a
- * hung request can take minutes per attempt and its CLI bounds quick failures.
+ * Longest a provider retry may run before the adapter fails the turn. Codex and
+ * OpenCode 2 count the whole retry window; Claude counts silence since the latest
+ * attempt, since a hung request can take minutes per attempt and its CLI bounds
+ * quick failures.
  */
 export const PROVIDER_RETRY_BUDGET_MS = 10 * 60 * 1000;
 

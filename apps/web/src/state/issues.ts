@@ -2,6 +2,7 @@ import {
   createIssueEnvironmentAtoms,
   createMergedIssueCandidatesAtoms,
   createMergedIssueListAtoms,
+  linkedIssueSummaryTrackers,
   type IssueCandidatesTarget,
   type IssueListTarget,
   type MergedIssueList,
@@ -22,16 +23,15 @@ export type { IssueListTarget };
 
 export const issueEnvironment = createIssueEnvironmentAtoms(connectionAtomRuntime);
 
-function useLinkedIssueReadMode(environmentId: EnvironmentId, enabled: boolean) {
+function useLinkedIssueSummaryTrackers(environmentId: EnvironmentId, enabled: boolean) {
   // UpComputer: Issues stay off until their setting turns them on.
   const issuesShown = useIssuesShown();
-  const mode = useAtomValue(environmentPresentations.serverConfigsAtom, (configs) => {
-    if (!enabled) return null;
-    const capabilities = configs.get(environmentId)?.environment.capabilities;
-    if (capabilities?.issues !== true) return null;
-    return capabilities.gitLabIssueSummaries === true ? "summary" : "detail";
-  });
-  return issuesShown ? mode : null;
+  const capabilities = useAtomValue(environmentPresentations.serverConfigsAtom, (configs) =>
+    enabled ? configs.get(environmentId)?.environment.capabilities : undefined,
+  );
+  return issuesShown && capabilities?.issues === true
+    ? linkedIssueSummaryTrackers(capabilities)
+    : null;
 }
 
 export function useLinkedIssueDetail(
@@ -39,9 +39,9 @@ export function useLinkedIssueDetail(
   link: ThreadIssueLink | undefined,
   mountScope?: "sidebar" | "thread-details" | "linked-items" | "sidebar-tooltip",
 ) {
-  const mode = useLinkedIssueReadMode(environmentId, link !== undefined);
+  const trackers = useLinkedIssueSummaryTrackers(environmentId, link !== undefined);
   return useEnvironmentQueryData(
-    link && mode ? issueEnvironment.linked(environmentId, link, mode, mountScope) : null,
+    link && trackers ? issueEnvironment.linked(environmentId, link, trackers, mountScope) : null,
   );
 }
 
@@ -51,10 +51,10 @@ export function useSidebarLinkedIssueState(
   environmentId: EnvironmentId,
   links: ReadonlyArray<ThreadIssueLink> | undefined,
 ) {
-  const mode = useLinkedIssueReadMode(environmentId, Boolean(links?.length));
+  const trackers = useLinkedIssueSummaryTrackers(environmentId, Boolean(links?.length));
   const aggregate =
-    links?.length && mode
-      ? issueEnvironment.sidebarState(environmentId, links, mode)
+    links?.length && trackers
+      ? issueEnvironment.sidebarState(environmentId, links, trackers)
       : emptySidebarIssueState;
   return useAtomValue(aggregate);
 }

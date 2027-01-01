@@ -1,4 +1,10 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+  GiftIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -16,6 +22,7 @@ import {
 } from "../../navigationHistory";
 import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
+import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
 import { productSurface } from "../../product/productFlags";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
@@ -268,6 +275,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const locationPathname = useLocation({ select: (location) => location.pathname });
   const isOnUtilityPage = isSidebarUtilityPage(useShownPathname() ?? locationPathname);
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
+  const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesShown = useIssuesShown();
   const issuesSupported = useIssuesSupported() && issuesShown;
@@ -298,6 +306,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       setOpenMobile(false);
     }
     void navigate({ to: "/usage" });
+  };
+
+  const handleWrappedClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/wrapped" });
   };
 
   const handleBackClick = () => {
@@ -360,6 +373,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleUsageClick}
             />
           ) : null}
+          <SidebarUtilityItem
+            icon={
+              <>
+                <GiftIcon />
+                {isWrappedUnopened ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
+                  />
+                ) : null}
+              </>
+            }
+            label={gt`Wrapped 2026`}
+            onClick={handleWrappedClick}
+          />
         </>
       )}
       {/* UpComputer: the row holds only buttons; notices sit above it (SidebarFooterNotices). */}

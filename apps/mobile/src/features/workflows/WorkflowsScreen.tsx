@@ -122,7 +122,7 @@ function RunRow(props: {
           <Text
             className={cn(
               "text-xs",
-              props.onOpenSubject === null ? "text-foreground-secondary" : "text-primary",
+              props.onOpenSubject === null ? "text-foreground-secondary" : "text-primary-text",
             )}
             numberOfLines={1}
           >

@@ -10,6 +10,7 @@ import { artifactDiskCache } from "../features/artifacts/artifactDiskCache";
 import { savedBotLists } from "../features/bots/savedBotLists";
 import { forgetSidePanels } from "../features/side-panel/sidePanelStore";
 import { appAtomRegistry } from "../state/atom-registry";
+import { dropStartupShells } from "../state/startup-shells";
 import { clearThreadComposerErrorsForEnvironment } from "../state/thread-composer-error";
 import { clearThreadOutboxEnvironment } from "../state/thread-outbox-removal";
 import { clearComposerDraftsEnvironment } from "../state/use-composer-drafts";
@@ -43,6 +44,7 @@ export const layer = Layer.succeed(
         );
       return Effect.all(
         [
+          Effect.sync(() => dropStartupShells(environmentId)),
           settle("outbox", clearThreadOutboxEnvironment),
           settle("drafts", clearComposerDraftsEnvironment),
           settle("artifacts", artifactDiskCache.clearEnvironment),

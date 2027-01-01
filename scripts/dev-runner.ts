@@ -342,9 +342,12 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   };
 
   const path = yield* Path.Path;
-  // The server stores an explicit home's state in userdata, which for ~/.t3 is the live
-  // install. Left implicit, dev state goes to ~/.t3/dev.
-  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".t3");
+  // The server stores an explicit home's state in userdata, which for ~/.upcomputer (and T3
+  // Code's ~/.t3) is the live install. Left implicit, dev state goes to ~/.upcomputer/dev.
+  const userHome = yield* HostProcess.HomeDirectory;
+  const isLiveHome = [UPCOMPUTER_HOME_DIRECTORY_NAME, ".t3"].some(
+    (name) => path.resolve(resolvedBaseDir) === path.resolve(userHome, name),
+  );
   if (configuredBaseDir !== undefined && !isLiveHome) {
     output.T3CODE_HOME = resolvedBaseDir;
   } else {

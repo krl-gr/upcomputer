@@ -23,22 +23,20 @@ const {
   createClerkBridgeMock,
   requestSingleInstanceLockMock,
   setAsDefaultProtocolClientMock,
+  setDesktopNameMock,
   storageAdapter,
   storageMock,
 } = vi.hoisted(() => ({
   createClerkBridgeMock: vi.fn(),
   requestSingleInstanceLockMock: vi.fn((_additionalData?: Record<string, unknown>) => true),
   setAsDefaultProtocolClientMock: vi.fn((_scheme: string) => true),
+  setDesktopNameMock: vi.fn(),
   storageAdapter: {
     getItem: vi.fn(),
     setItem: vi.fn(),
     removeItem: vi.fn(),
   },
   storageMock: vi.fn(),
-}));
-
-vi.mock("electron", () => ({
-  app: { setAsDefaultProtocolClient: setAsDefaultProtocolClientMock },
 }));
 
 vi.mock("@clerk/electron", () => ({
@@ -48,6 +46,27 @@ vi.mock("@clerk/electron", () => ({
 vi.mock("@clerk/electron/storage", () => ({
   storage: storageMock,
 }));
+
+vi.mock("electron", () => ({
+  app: {
+    on: vi.fn(),
+    once: vi.fn(),
+    setAsDefaultProtocolClient: setAsDefaultProtocolClientMock,
+    setDesktopName: setDesktopNameMock,
+    getVersion: () => "0.0.37",
+    isPackaged: false,
+    getAppPath: () => "/tmp/.mount_T3/resources/app.asar",
+    commandLine: {
+      appendSwitch: vi.fn(),
+      getSwitchValue: vi.fn(() => ""),
+      hasSwitch: vi.fn(() => false),
+    },
+  },
+  protocol: {
+    registerSchemesAsPrivileged: vi.fn(),
+  },
+}));
+
 import * as Electron from "electron";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
@@ -56,10 +75,12 @@ import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as DesktopClerk from "./DesktopClerk.ts";
+import * as DesktopConfig from "./DesktopConfig.ts";
 import * as DesktopState from "./DesktopState.ts";
 import * as DesktopWebLinks from "./DesktopWebLinks.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopPreReadyFileSystem from "./DesktopPreReadyFileSystem.ts";
+import * as DesktopPreReadyPlatform from "./DesktopPreReadyPlatform.ts";
 
 const ignoreWebLinks = DesktopWebLinks.DesktopWebLinks.of({
   receive: () => Effect.void,
@@ -87,6 +108,7 @@ const layerDesktopClerk = (
   appVersion = "0.0.40",
   stateDir = clerkStateDir,
   pathLayer = NodePathLayer.layerPosix,
+  linux: DesktopPreReadyPlatform.DesktopPreReadyElectronOptions["Service"]["linux"] = null,
 ) => {
   const branding = DesktopEnvironment.resolveDesktopAppBranding({
     isDevelopment,
@@ -136,6 +158,18 @@ const layerDesktopClerk = (
         Layer.succeed(DesktopEnvironment.DesktopEnvironment, environment),
         Layer.succeed(ElectronApp.ElectronApp, electronApp),
         Layer.succeed(ElectronShell.ElectronShell, shell),
+        Layer.succeed(DesktopPreReadyPlatform.DesktopPreReadyElectronOptions, {
+          linux,
+          linuxPasswordStoreCommandLine: null,
+          completeForwardedLaunch: Effect.sync(() => {
+            events.push("completeForwardedLaunch");
+          }),
+        }),
+        Layer.succeed(HostProcess.HomeDirectory, clerkStateDir),
+        DesktopConfig.layerTest({
+          XDG_DATA_HOME: NodePath.join(clerkStateDir, "xdg-data"),
+          T3CODE_HOME: NodePath.join(clerkStateDir, "t3-home"),
+        }),
         fileSystemLayer,
       ),
     ),
@@ -147,6 +181,7 @@ describe("DesktopClerk", () => {
     createClerkBridgeMock.mockReset();
     requestSingleInstanceLockMock.mockReset().mockReturnValue(true);
     setAsDefaultProtocolClientMock.mockClear();
+    setDesktopNameMock.mockReset();
     storageMock.mockReset();
   });
 
@@ -207,11 +242,25 @@ describe("DesktopClerk", () => {
       platform: "win32" as const,
       userData: "/tmp/app-data/Up.computer (Dev)",
     },
+    {
+      name: "packaged Linux",
+      isDevelopment: false,
+      platform: "linux" as const,
+      userData: "/tmp/app-data/t3code-v2",
+      linux: {
+        isDevelopment: false,
+        linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
+        passwordStore: null,
+      },
+    },
   ])(
     "creates the bridge before startup can yield to the event loop ($name)",
-    ({ isDevelopment, platform, userData }) => {
+    ({ isDevelopment, platform, userData, linux = null }) => {
       const events: string[] = [];
       storageMock.mockReturnValue(storageAdapter);
+      setDesktopNameMock.mockImplementation(() => {
+        events.push("setDesktopName");
+      });
       createClerkBridgeMock.mockImplementation(() => {
         events.push("createClerkBridge");
         return { cleanup: vi.fn(), isPrimaryInstance: true };
@@ -220,7 +269,17 @@ describe("DesktopClerk", () => {
       Effect.runSync(
         Effect.scoped(
           Layer.build(
-            layerDesktopClerk(isDevelopment, events, platform, DesktopPreReadyFileSystem.layer),
+            layerDesktopClerk(
+              isDevelopment,
+              events,
+              platform,
+              DesktopPreReadyFileSystem.layer,
+              undefined,
+              undefined,
+              undefined,
+              undefined,
+              linux,
+            ),
           ),
         ),
       );
@@ -228,13 +287,14 @@ describe("DesktopClerk", () => {
       assert.deepEqual(events, [
         `setPath:userData:${userData}`,
         "requestSingleInstanceLock",
+        ...(linux === null ? [] : ["setDesktopName"]),
         "on:second-instance",
         "on:open-url",
         "on:open-file",
         "createClerkBridge",
       ]);
       assert.deepEqual(storageMock.mock.calls, [
-        [{ path: NodePath.join(NodePath.resolve(clerkStateDir), "clerk") }],
+        [{ path: NodePath.posix.resolve(clerkStateDir, "clerk") }],
       ]);
       assert.strictEqual(createClerkBridgeMock.mock.calls[0]?.[0]?.storage, storageAdapter);
     },
@@ -388,14 +448,34 @@ describe("DesktopClerk", () => {
     );
   });
 
-  it.effect.each(["darwin"] as const)(
-    "quits a second launch before initializing Clerk or the application runtime on %s",
-    (platform) =>
+  it.effect.each([
+    { platform: "darwin" as const, linux: null },
+    {
+      platform: "linux" as const,
+      linux: {
+        isDevelopment: false,
+        linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
+        passwordStore: null,
+      },
+    },
+  ])(
+    "quits a second launch before initializing Clerk or the application runtime on $platform",
+    ({ platform, linux }) =>
       Effect.gen(function* () {
         requestSingleInstanceLockMock.mockReturnValueOnce(false);
         createClerkBridgeMock.mockReturnValue({ cleanup: vi.fn(), isPrimaryInstance: true });
         const events: string[] = [];
-        const runtime = layerDesktopClerk(false, events, platform).pipe(
+        const runtime = layerDesktopClerk(
+          false,
+          events,
+          platform,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          linux,
+        ).pipe(
           Layer.flatMap(() =>
             Layer.effectDiscard(
               Effect.sync(() => {
@@ -410,10 +490,12 @@ describe("DesktopClerk", () => {
         assert.deepEqual(events, [
           "setPath:userData:/tmp/app-data/Up.computer",
           "requestSingleInstanceLock",
+          "completeForwardedLaunch",
           "quit",
         ]);
         assert.equal(createClerkBridgeMock.mock.calls.length, 0);
         assert.equal(storageMock.mock.calls.length, 0);
+        assert.equal(setDesktopNameMock.mock.calls.length, 0);
       }),
   );
 

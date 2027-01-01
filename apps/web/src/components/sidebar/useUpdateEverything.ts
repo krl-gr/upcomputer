@@ -5,9 +5,9 @@ import { cliReleaseChannelOf, desktopUpdateChannelOf } from "@t3tools/shared/cli
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
-import { APP_VERSION } from "~/branding";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isElectron } from "~/env";
+import { useRunningAppVersion } from "~/state/desktopUpdate";
 import { isProductFeatureShown } from "~/product/productFlags";
 import { useEnvironments } from "~/state/environments";
 import { environmentIdsKey } from "~/state/environmentAtomList";
@@ -19,14 +19,14 @@ import {
   getProviderUpdateRunOutcome,
   type ProviderUpdateRunOutcome,
 } from "@t3tools/client-runtime/provider-update-all";
-import { useProviderUpdates } from "../ProviderUpdatesAction";
-import { SERVER_UP_TO_DATE_NOTE, useIsServerStillUpToDate } from "~/serverUpToDate/serverUpToDate";
+import { useProviderUpdates, useUncheckedProvidersNote } from "../ProviderUpdatesAction";
 import {
-  canUpdateServer,
   type ServerUpdateOutcome,
   type ServerUpdateTarget,
+  canUpdateServer,
   useServerUpdate,
 } from "../ServerUpdateAction";
+import { SERVER_UP_TO_DATE_NOTE, useIsServerStillUpToDate } from "~/serverUpToDate/serverUpToDate";
 import {
   type ChannelSwitchRelease,
   closeFinishedUpdateRun,
@@ -82,6 +82,7 @@ export function useUpdateEverything(
   const gt = useGT();
   const { environments } = useEnvironments();
   const resolve = useMessages();
+  const appVersion = useRunningAppVersion();
   const environmentIds = environmentIdsKey(environments.map(({ environmentId }) => environmentId));
   const sessionStates = useAtomValue(environmentSessionStatesAtom(environmentIds));
   const updateStates = useAtomValue(environmentUpdateStatesAtom(environmentIds));
@@ -104,17 +105,21 @@ export function useUpdateEverything(
     isProductFeatureShown("fleetTrackSwitch") &&
       lookUpNewest &&
       localUpdateVersion !== null &&
-      cliReleaseChannelOf(APP_VERSION) !== "preview" &&
+      cliReleaseChannelOf(appVersion) !== "preview" &&
       machines.every((machine) => machine.serverConfig?.managedPolicy === undefined)
-      ? npmReleaseAtom(desktopUpdateChannelOf(APP_VERSION))
+      ? npmReleaseAtom(desktopUpdateChannelOf(appVersion))
       : noRegistryLookupAtom,
   );
   const targetVersion = resolveFleetTargetVersion(
-    localUpdateVersion ?? APP_VERSION,
+    localUpdateVersion ?? appVersion,
     AsyncResult.isSuccess(registry) ? (registry.value?.version ?? null) : null,
   );
-  const { targets: candidateServers, skipped: unreachable } = channelSwitch
-    ? collectChannelSwitchTargets(machines, channelSwitch, resolve)
+  const {
+    targets: candidateServers,
+    skipped: unreachable,
+    hasRefusal,
+  } = channelSwitch
+    ? { ...collectChannelSwitchTargets(machines, channelSwitch, resolve), hasRefusal: false }
     : collectServerUpdateTargets(machines, targetVersion, resolve);
   // Up.computer: a server updates here only through its desktop app's update feed. Upstream's
   // other servers install `t3` from npm, which Up.computer does not publish.
@@ -142,6 +147,7 @@ export function useUpdateEverything(
   const providerUpdates = useProviderUpdates();
   // A track switch moves app and servers only; provider updates stay a separate choice.
   const providers = channelSwitch ? { machines: [], updateAll: async () => [] } : providerUpdates;
+  const uncheckedProvidersNote = useUncheckedProvidersNote();
   const updateServer = useServerUpdate();
   const stageServerUpdate = useAtomCommand(serverEnvironment.stageServerUpdate, {
     reportFailure: false,
@@ -160,9 +166,11 @@ export function useUpdateEverything(
 
   return {
     hasUpdates: servers.length > 0 || providers.machines.length > 0,
+    hasRefusedServer: hasRefusal,
     machines,
     ...view,
     restarts,
+    uncheckedProvidersNote: channelSwitch ? null : uncheckedProvidersNote,
     run: async ({
       downloadLocal,
       resolveInstallVersion,

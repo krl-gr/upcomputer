@@ -4,7 +4,6 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { SidebarRowLayout, SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
-import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { EllipsisIcon } from "lucide-react";
@@ -23,7 +22,6 @@ import { useThreadHasUnsentDraft } from "../composerDraftStore";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useIssuesShown } from "../issuesSetting/issuesShown";
 import { useSubagentsShown } from "../subagentsSetting/subagentsShown";
-import { projectIconTintClassName } from "../projectIconColors";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import {
   resolveSidebarRowAccessibility,
@@ -121,11 +119,6 @@ export interface SidebarCompactThreadRowProps {
   readonly layout?: SidebarRowLayout | undefined;
   /** A folder row is one line; a two-line folder row adds the layout's other lines under it. */
   readonly variant?: CompactRowVariant | undefined;
-  /** A row in a thread group: the group's color, drawn behind the row as behind its heading. */
-  readonly groupTint?: ProjectIconColor | undefined;
-  readonly lastInGroup?: boolean | undefined;
-  /** While this row is dragged: whether the drop puts it in a group. Null when it is not dragged. */
-  readonly dragInGroup?: boolean | null | undefined;
   readonly environmentLabel?: string | null | undefined;
   readonly environmentMachine?: EnvironmentMachineKind | undefined;
   readonly providerEntryByInstanceId?: ReadonlyMap<string, CompactRowProviderEntry> | undefined;
@@ -385,14 +378,6 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
         SIDEBAR_LIST_ROW_INTRINSIC_SIZE,
         SIDEBAR_LIST_ROW_SPACING,
         sortable?.isDragging && "relative z-20",
-        // A thread dragged on its own can land in another group, so it drops its tint.
-        props.groupTint &&
-          props.dragInGroup == null &&
-          cn(
-            "relative isolate before:absolute before:inset-0 before:-z-10",
-            props.lastInGroup && "before:rounded-b-md",
-            projectIconTintClassName(props.groupTint),
-          ),
       )}
     >
       <Tooltip disabled={!titleTruncated || menuOpen || isRenaming || sortable?.isDragging}>

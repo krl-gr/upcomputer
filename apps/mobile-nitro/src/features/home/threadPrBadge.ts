@@ -20,17 +20,9 @@ function presentThreadPrBadge(pullRequests: BadgeThread["pullRequests"]) {
   if (link === null || badge === null) return null;
   const linkedCount = badge.kind === "pull-request" && badge.others > 0 ? badge.others + 1 : null;
   const multiple = badge.kind === "stack" || linkedCount !== null;
-  const state = multiple
-    ? badge.state === "draft" || badge.state === "queued"
-      ? "open"
-      : badge.state
-    : (link.snapshot?.state ?? null);
-  const inMergeQueue = multiple
-    ? badge.state === "queued"
-    : state === "open" && link.snapshot?.inMergeQueue === true;
-  const isDraft = multiple
-    ? badge.state === "draft"
-    : link.snapshot?.isDraft === true && state === "open" && !inMergeQueue;
+  const isDraft = badge.state === "draft";
+  const inMergeQueue = badge.state === "queued";
+  const state = badge.state === "draft" || badge.state === "queued" ? "open" : badge.state;
   return {
     host: link.host,
     repository: link.repository,

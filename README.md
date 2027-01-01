@@ -10,12 +10,12 @@ Regularly synced T3 Code fork with bots and a task-driven orchestration layer.
 ![Up.computer on macOS with projects and bots in the sidebar, a chat with the Lead Engineer bot that shows how work flows through the team, and the worker tasks list](./assets/readme/desktop.webp)
 
 [Website](https://up.computer) · [Download](https://up.computer/download/) ·
-[Blog](https://up.computer/blog/) · [Docs](./docs/README.md) ·
+[Blog](https://up.computer/blog/) · [Docs](./docs/user/README.md) ·
 [Getting started](./docs/user/getting-started.md) · [FAQ](./docs/user/faq.md)
 
 ## Why Up.computer
 
-- **Your agents in one place.** Claude Code, Codex, Cursor, OpenCode and more run side by side.
+- **Your agents in one place.** Claude Code, Codex, Grok Build, OpenCode and more run side by side.
   Pick the agent and model for each chat, and switch between them from one sidebar.
 - **Work that runs in the background.** Say what you want done in a chat. It becomes a task, and a
   worker picks it up while you keep talking. Workers can hand off to each other, for example one
@@ -55,10 +55,11 @@ To use your own agents, set up the ones you want:
   [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
 - Claude Code: install [Claude Code](https://claude.com/product/claude-code) and run
   `claude auth login`.
-- Cursor: sign in from **Settings → Providers → Cursor**, or set `CURSOR_API_KEY`. No Cursor CLI
-  is needed.
-- Grok Build: install the [Grok Build CLI](https://x.ai/cli) and run `grok login`.
+- Grok Build (Cursor): enable it and sign in from **Settings → Providers → Grok Build**, or set
+  `CURSOR_API_KEY`. No CLI is needed.
 - OpenCode: install [OpenCode](https://opencode.ai) and run `opencode auth login`.
+- GitHub Copilot: run `npm install -g @github/copilot`, then sign in from
+  **Settings → Providers → GitHub Copilot**. See [GitHub Copilot](./docs/user/providers-copilot.md).
 - Antigravity: install it and sign in with Google from its provider settings. No CLI is needed.
 - Pi, Kiro, Muse Code and fx: see the [provider setup table](./docs/user/install.md#providers).
 - Other agents: choose **Add provider** in **Settings → Providers** to add an agent from the
@@ -92,8 +93,8 @@ Large feature work should start with an issue before a pull request.
 
 ## Run From Source
 
-Requirements: Vite+ (`vp`), Node 24.13.1 or newer, Git, and at least one coding agent installed and
-signed in.
+Requirements: Vite+ (`vp`, which installs the Node version this repository pins), Git, and at least
+one coding agent installed and signed in.
 
 ```bash
 curl -fsSL https://vite.plus | bash   # install Vite+

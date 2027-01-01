@@ -12,9 +12,10 @@ import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useEffectEvent, useState } from "react";
 import { n, part, plural, useGT } from "gt-react";
 
+import { isRestoredAccount } from "../cloud/managedAuth";
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useCloudLinkController } from "../cloud/useCloudLinkController";
-import { ConnectOnboardingDialog } from "../components/cloud/ConnectOnboardingDialog";
+import { ConnectOnboardingDialogHost } from "../components/cloud/ConnectOnboardingDialogHost";
 import { toastManager } from "../components/ui/toast";
 import { isElectron } from "../env";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
@@ -36,7 +37,7 @@ import {
  * clients, including the hosted app, keep upstream's dialog.
  */
 export function ConnectSignIn() {
-  if (!isElectron) return <ConnectOnboardingDialog />;
+  if (!isElectron) return <ConnectOnboardingDialogHost />;
   if (!hasCloudPublicConfig()) return null;
   return <DesktopConnectSignIn />;
 }
@@ -68,7 +69,11 @@ function DesktopConnectSignIn() {
   const [staleKeyRelinkStarted, setStaleKeyRelinkStarted] = useState(false);
 
   const account = observedClerkAccount({ isLoaded, isSignedIn, userId });
-  const nextRequests = nextSignInRequests(requests, account);
+  const nextRequests = nextSignInRequests(
+    requests,
+    account,
+    typeof account === "string" && isRestoredAccount(account),
+  );
   if (nextRequests !== requests) setRequests(nextRequests);
   const { publishFor, addingFor } = nextRequests;
   if (account !== undefined && publishFailedFor !== null && publishFailedFor !== account) {

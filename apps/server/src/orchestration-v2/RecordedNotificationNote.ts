@@ -20,7 +20,7 @@ export function pendingRecordedNotifications(input: {
   readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
   readonly runs: ReadonlyArray<Pick<OrchestrationV2Run, "id" | "status">>;
   readonly providerTurns: ReadonlyArray<
-    Pick<OrchestrationV2ProviderTurn, "runAttemptId" | "status">
+    Pick<OrchestrationV2ProviderTurn, "runAttemptId" | "status" | "contextDeferred">
   >;
   readonly attempts: ReadonlyArray<
     Pick<OrchestrationV2RunAttempt, "id" | "runId" | "promptedNotificationIds">
@@ -33,7 +33,8 @@ export function pendingRecordedNotifications(input: {
   if (recorded.length === 0) return [];
   const completedAttemptIds = new Set(
     input.providerTurns
-      .filter((turn) => turn.status === "completed")
+      // A grouped command ran without the context, so its notes wait for the next prompt.
+      .filter((turn) => turn.status === "completed" && turn.contextDeferred !== true)
       .map((turn) => turn.runAttemptId),
   );
   const rolledBackRunIds = new Set(

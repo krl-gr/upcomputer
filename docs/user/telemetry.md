@@ -120,6 +120,21 @@ the Settings switch, which then shows as off and cannot be changed.
 A browser opened from an Up.computer server sends relay traces only while connected and allowed by
 that server. The hosted web app sends relay traces when configured.
 
+## Phone app diagnostics
+
+The phone apps have their own switches in **Settings → About → Diagnostics**, both on by default. A
+computer's **Share usage data** switch does not change them.
+
+- **Send crash reports**: when the app crashes or hits an error, it sends the error message, the
+  stack trace, the app version, and the device model and OS version. Each launch also sends startup
+  timings. Reports carry a random ID for this install.
+- **Send connection traces**: when the app connects through UpComputer Connect, it sends how long
+  each step took, any error type, an ID for this app session, and the app version.
+
+[Phone alerts](./remote-access.md#mobile-notifications) are separate too. **Settings → Sharing &
+access → Publish agent activity** on a host shares project and thread titles, models and status with
+the relay.
+
 ## Agent feedback
 
 Agents can report Up.computer bugs or missing capabilities. Choose how in

@@ -44,15 +44,23 @@ export const NO_SIGN_IN_REQUESTS: SignInRequests = {
   addingFor: null,
 };
 
-/** A fresh sign-in starts both requests; a later account change ends them. */
+/**
+ * A fresh sign-in starts both requests; a later account change ends them. A saved sign-in that
+ * loaded late (`restored`) only looks fresh, so it starts none.
+ */
 export function nextSignInRequests(
   state: SignInRequests,
   account: ObservedAccount,
+  restored = false,
 ): SignInRequests {
   // An incomplete snapshot says nothing about the account, so the requests wait for the next one.
   if (account === undefined) return state;
   const fresh = freshSignIn(state.observed, account);
-  if (fresh !== null) return { observed: account, publishFor: fresh, addingFor: fresh };
+  if (fresh !== null) {
+    return restored
+      ? { observed: account, publishFor: null, addingFor: null }
+      : { observed: account, publishFor: fresh, addingFor: fresh };
+  }
   const publishFor = state.publishFor === account ? state.publishFor : null;
   const addingFor = state.addingFor === account ? state.addingFor : null;
   return account === state.observed &&

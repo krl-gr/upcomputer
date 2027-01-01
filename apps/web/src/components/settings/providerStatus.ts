@@ -1,7 +1,4 @@
-import {
-  getProviderVersionLabel,
-  type ProviderStatusKey,
-} from "@t3tools/client-runtime/provider-status";
+import { getProviderVersionLabel } from "@t3tools/client-runtime/provider-status";
 import {
   hasOneClickUpdateProviderCandidate,
   isProviderUpdateCandidate,
@@ -14,31 +11,6 @@ import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
-export const PROVIDER_STATUS_STYLES = {
-  // UpComputer: not reported yet, or its first check is still running.
-  checking: {
-    dot: "bg-muted-foreground/50",
-  },
-  disabled: {
-    dot: "bg-muted-foreground/50",
-  },
-  error: {
-    dot: "bg-destructive",
-  },
-  neutral: {
-    dot: "bg-muted-foreground",
-  },
-  // UpComputer: an agent that is not installed is a normal state, not an error.
-  notInstalled: {
-    dot: "bg-muted-foreground/50",
-  },
-  ready: {
-    dot: "bg-success",
-  },
-  warning: {
-    dot: "bg-warning",
-  },
-} as const satisfies Record<ProviderStatusKey, { readonly dot: string }>;
 const MANAGED_OPENCODE_BINARY = /[\\/]tools[\\/]opencode[\\/]([^\\/]+)[\\/]opencode(?:\.exe)?$/;
 
 /** UpComputer: its server offers no update for this copy; app releases move the pin. */

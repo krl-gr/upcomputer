@@ -15,7 +15,7 @@ import { ContentUnderBarsContext } from "../features/bots/chat/contentUnderBars"
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useOpenTask } from "../features/tasks/openTask";
 import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
-import { requestThreadMessageJump } from "../features/threads/threadMessageJump";
+import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { AppText as Text, AppTextInput as TextInput } from "./ui/AppText";

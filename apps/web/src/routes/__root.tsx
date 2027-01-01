@@ -18,7 +18,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { APP_DISPLAY_NAME, APP_VERSION } from "../branding";
 import { AppSidebarLayout } from "../components/AppSidebarLayout";
-import { CommandPalette } from "../components/CommandPalette";
+import { CommandPalette } from "../components/CommandPaletteHost";
 import { CustomSnoozeDialogHost, UseInAnotherAppDialogHost } from "../components/LazyRootDialogs";
 import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachineDialog";
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
@@ -30,8 +30,8 @@ import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
 import { WorktreeLayoutApprovalDialogHost } from "../components/WorktreeLayoutApprovalDialogHost";
 import { DevReplayHost } from "../components/DevReplayHost";
 import { FirstRunGate } from "../components/onboarding/FirstRunGate";
+import { ConnectOnboardingDialogHost } from "../components/cloud/ConnectOnboardingDialogHost";
 import { BootSplash } from "../components/BootSplash";
-import { ConnectOnboardingDialog } from "../components/cloud/ConnectOnboardingDialog";
 import { ConnectSignIn } from "../connectSignIn/ConnectSignIn";
 import { RelayClientInstallDialog } from "../components/cloud/RelayClientInstallDialog";
 import { SshPasswordPromptDialog } from "../components/desktop/SshPasswordPromptDialog";
@@ -228,7 +228,7 @@ function RootRouteBranch() {
       {productSurface("connectOnboarding") === "upcomputer" ? (
         <ConnectSignIn />
       ) : (
-        <ConnectOnboardingDialog />
+        <ConnectOnboardingDialogHost />
       )}
       <SshPasswordPromptDialog />
       <SnapShotCoordinator />
