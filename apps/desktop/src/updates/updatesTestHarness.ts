@@ -284,7 +284,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
   const packageFiles: Record<string, string | undefined> = {
     "/missing/resources/package-type": options.packageType,
     "/missing/resources/app-update.yml": options.appUpdateYml,
-    "/var/lib/dpkg/info/t3code.list": options.dpkgFileList,
+    "/var/lib/dpkg/info/upcomputer.list": options.dpkgFileList,
   };
   let previousInstallRecord = options.installRecord;
   const isInstallRecord = (path: string) =>

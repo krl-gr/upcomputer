@@ -415,7 +415,7 @@ const dpkgOwnsExecutable = Effect.fn("desktop.updates.dpkgOwnsExecutable")(
 
     // Startup waits for this, and --search scans the files of every installed package.
     const packageFiles = yield* fileSystem
-      .readFileString("/var/lib/dpkg/info/t3code.list")
+      .readFileString("/var/lib/dpkg/info/upcomputer.list")
       .pipe(Effect.orElseSucceed(() => ""));
     const executableName = executable.slice(executable.lastIndexOf("/"));
     for (const file of packageFiles.split("\n")) {
