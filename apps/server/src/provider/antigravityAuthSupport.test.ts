@@ -161,7 +161,7 @@ describe("Antigravity process environment", () => {
     expect(personal.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("1");
   });
 
-  it("keeps every T3 Code variable of a thread out of a process its siblings share", () => {
+  it("keeps every Up.computer variable of a thread out of a process its siblings share", () => {
     const instance = { PATH: "/bin", T3CODE_HOME: "/home/t3", T3CODE_THREAD_ID: "outer" };
     const split = (thread: string) =>
       splitSessionEnvironment(

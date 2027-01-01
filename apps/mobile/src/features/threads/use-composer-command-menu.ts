@@ -183,7 +183,7 @@ export function buildComposerSlashCommandItems(
       type: "slash-command",
       command: "wrapped",
       label: "/wrapped",
-      description: resolve(msg("Open your T3 Code Wrapped 2026")),
+      description: resolve(msg("Open your Up.computer Wrapped 2026")),
     });
   }
 

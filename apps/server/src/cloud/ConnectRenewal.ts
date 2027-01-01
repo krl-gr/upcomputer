@@ -78,14 +78,14 @@ const make = Effect.gen(function* () {
       const connectApproval = yield* readApproval;
       const age = (yield* DateTime.now).epochMilliseconds - connectApproval.approvedAt;
       if (age >= Duration.toMillis(RENEWAL_LIMIT)) return yield* refuse("approved too long ago");
-      if (!ManagedLimits.allowsConnect(policy)) return yield* refuse("T3 Connect is not allowed");
+      if (!ManagedLimits.allowsConnect(policy)) return yield* refuse("UpComputer Connect is not allowed");
       // Before anything leaves this machine, so a repeated request can't cause more.
       yield* request.consumeProof;
       if (!(yield* isStillLinked)) return yield* refuse("this machine's tunnel is down");
       const [signIn, isOut] = yield* Effect.all([accountSignIn.verify(accountToken), relayIsOut], {
         concurrency: 2,
       });
-      if (!isOut) return yield* refuse("T3 Connect is answering");
+      if (!isOut) return yield* refuse("UpComputer Connect is answering");
       const linkedAccount = yield* readText(CLOUD_LINKED_USER_ID);
       if (
         Option.isNone(signIn) ||
@@ -111,7 +111,7 @@ const make = Effect.gen(function* () {
         })
         .pipe(
           Effect.catchTags({
-            ManagedPolicyRefusedError: () => refuse("T3 Connect is not allowed"),
+            ManagedPolicyRefusedError: () => refuse("UpComputer Connect is not allowed"),
           }),
         );
       return yield* auth.exchangeBootstrapCredentialForAccessToken(

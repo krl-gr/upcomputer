@@ -122,7 +122,7 @@ export function UpdateAllServersSection() {
               )}`,
             ),
             message: messages(
-              msg`This restarts ${{ product: "T3 Code" }} on ${{ names }}. Running threads may be interrupted.`,
+              msg`This restarts ${{ product: "Up.computer" }} on ${{ names }}. Running threads may be interrupted.`,
             ),
             confirmTitle: messages(msg({ context: "verb, install an update" })`Update`),
           });

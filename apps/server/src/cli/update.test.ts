@@ -253,8 +253,8 @@ it.layer(NodeServices.layer)("up update under a managed policy", (it) => {
 
 it.layer(NodeServices.layer)("up update launcher", (it) => {
   it.effect.each([
-    { via: "the physical T3 home", symlinked: false },
-    { via: "a symlink to the T3 home", symlinked: true },
+    { via: "the physical Up.computer home", symlinked: false },
+    { via: "a symlink to the Up.computer home", symlinked: true },
     { via: "an alias to the launcher", symlinked: false, throughAlias: true },
   ])("updates the version a legacy symlink runs using $via", ({ symlinked, throughAlias }) =>
     Effect.gen(function* () {

@@ -14361,7 +14361,7 @@
   "57b9b005b24f55c5": "Zwykły tekst",
   "d09775b3946ffc98": "Asembler",
   "eab743bce3abce63": "Nie zapisano wersji roboczej",
-  "c0397fa1652367e5": "Pamięć może być pełna. Skopiuj tekst, zanim odświeżysz lub zamkniesz T3 Code.",
+  "c0397fa1652367e5": "Pamięć może być pełna. Skopiuj tekst, zanim odświeżysz lub zamkniesz Up.computer.",
   "2e90146a23faa738": "Zapytaj o cokolwiek. @ pliki, $ umiejętności, / polecenia",
   "33d049d4935616a6": "Menu kontekstowe",
   "e692e031f82cd6d3": "Edytor",
@@ -15278,7 +15278,7 @@
   "18d85c7136c84604": "Nie można odwiązać pull requesta",
   "4a2528bddfc4b083": "Żądanie nie powiodło się.",
   "b5fa95a459dfe3be": "Plik nie jest prawidłową listą JSON, więc używane są skróty domyślne.",
-  "1b876df1fd637e68": "Ta wersja T3 Code nie ma polecenia o tej nazwie.",
+  "1b876df1fd637e68": "Ta wersja Up.computer nie ma polecenia o tej nazwie.",
   "579b0da24c1396aa": "To nie jest prawidłowa kombinacja klawiszy.",
   "ebc3309f59fae7d9": "Warunek „when” jest nieprawidłowy.",
   "2ecc9d24e7f62de7": "Ten wpis nie jest prawidłowym skrótem klawiszowym.",
@@ -33030,7 +33030,7 @@
   ],
   "7d82ef78877d13cc": "Ostatnia próba się nie udała",
   "8970e5abf453eb43": "Aplikacja desktopowa na tym komputerze zamknie się i uruchomi ponownie, aby się zaktualizować.",
-  "8333c0f3842c63a9": "Uruchamia T3 Code ponownie. Działające wątki mogą zostać przerwane.",
+  "8333c0f3842c63a9": "Uruchamia Up.computer ponownie. Działające wątki mogą zostać przerwane.",
   "8989a7161d9ee018": "Pozwala innym urządzeniom otwierać lokalne serwery tego komputera: karty przeglądarki wczytane na urządzeniu, Otwórz na tym urządzeniu i przekierowanie portów. Wyłączone: karty przeglądarki streamują z tego komputera.",
   "5eb790ca0f90e09a": "Zezwól na tunel podglądu",
   "320abbac2c297ca3": "Włączyć dostęp do sieci?",
@@ -34802,7 +34802,7 @@
   "4db91e06263028d3": "Edytuj klauzulę when dla nowego skrótu klawiszowego",
   "b5efb85b6c107222": "Anuluj nowy skrót klawiszowy",
   "e742dda6f2e965a4": "Nowy skrót klawiszowy",
-  "c2a743b8e7c80e56": "T3 Code ignoruje te wpisy w keybindings.json, dopóki nie zostaną poprawione lub usunięte.",
+  "c2a743b8e7c80e56": "Up.computer ignoruje te wpisy w keybindings.json, dopóki nie zostaną poprawione lub usunięte.",
   "a6b2496af352c6c2": "Niektóre skróty może jako pierwsza przechwycić przeglądarka. Aplikacja pulpikowa odbiera je wszystkie.",
   "ef443da2fcc2c71f": "Plik skrótów klawiszowych nie został otwarty.",
   "d311efa3f66c37c2": "Nie udało się zapisać skrótu klawiszowego",
@@ -34830,8 +34830,8 @@
   "ccc1e5c173b087a2": "Nieciekawy panel boczny (grupowanie po projekcie)",
   "2f50aa20dc2b1bf0": "Grupy wątków",
   "ed0863a7b6d80508": "Maskuj e-maile, adresy IP i klucze API na ekranie.",
-  "7614d9646b667b1e": "Pozostawiaj T3 Code w zasobniku po zamknięciu. Zamyka się normalnie bez zasobnika.",
-  "f54113066130dd7e": "Pozostawiaj T3 Code w zasobniku po zamknięciu, aby agenty pozostały aktywne.",
+  "7614d9646b667b1e": "Pozostawiaj Up.computer w zasobniku po zamknięciu. Zamyka się normalnie bez zasobnika.",
+  "f54113066130dd7e": "Pozostawiaj Up.computer w zasobniku po zamknięciu, aby agenty pozostały aktywne.",
   "5e44213d3518a6cd": "beta grupa powiązane wątki panel boczny komputery dodaj do grupy przenieś do grupy organizuj uporządkuj według tematu projekty forki subagenci",
   "e74365d6a749236e": "nudny panel boczny foldery wiersze wielolinijkowe gałąź pull request szczegóły",
   "6601877529f4e924": "Wiersze folderów w dwóch liniach",
@@ -41539,7 +41539,7 @@
   "f2b9f0ec0a0cdd88": "Nie udało się rozpocząć pobierania aktualizacji",
   "090e7070ddac5217": "Sprawdzanie aktualizacji…",
   "29ae57a173db626e": "Nowsza wersja nie jest jeszcze dostępna.",
-  "01debcd199cb3fbe": "Ta aplikacja wymaga tam nowszego T3 Code.",
+  "01debcd199cb3fbe": "Ta aplikacja wymaga tam nowszego Up.computer.",
   "87f0262a354172ab": "Nowsza kompilacja tej wersji",
   "b6ba202011db0af1": [
     "Teraz ",
@@ -46134,7 +46134,7 @@
   ],
   "169e4fc028407576": "Po wyłączeniu go w środowisku Claude, Codex i GitHub Copilot przestają go tam wczytywać. Inni agenci nadal to robią.",
   "b75cd15ebeeef2b5": "Ostatnia znana wersja hosta",
-  "3945bcdfea44d57c": "T3 Connect może teraz działać wolno albo Twoja sieć może go blokować. Spróbuj ponownie za kilka minut lub użyj innej sieci.",
+  "3945bcdfea44d57c": "UpComputer Connect może teraz działać wolno albo Twoja sieć może go blokować. Spróbuj ponownie za kilka minut lub użyj innej sieci.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -46424,7 +46424,7 @@
       }
     ]
   ],
-  "55bc2646699f71dc": "Otwórz swoje T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Otwórz swoje Up.computer Wrapped 2026",
   "6f48899fbea9f978": "Nie znaleziono narzędzia wiersza poleceń tego dostawcy.",
   "9deda1e8c90d6d82": [
     "Nie zalogowano · ",
@@ -46599,7 +46599,7 @@
     ],
     ". Wybierz inny."
   ],
-  "886c18c47781f671": "T3 Code instaluje własną kopię Codex, a potem loguje Cię przez przeglądarkę.",
+  "886c18c47781f671": "Up.computer instaluje własną kopię Codex, a potem loguje Cię przez przeglądarkę.",
   "844d0b58acce190d": "Dodawanie…",
   "fc4d2ea1ab923309": [
     "Używa Codex CLI na ",
@@ -46641,7 +46641,7 @@
   "912790f27bfcf28f": "Nazwa",
   "c4172aeb7f424acc": "Zaawansowane",
   "830c0e56ada88a49": "Użyj zamiast tego Codex CLI",
-  "676b5751c35f3c2e": "W przypadku konta ChatGPT T3 Code instaluje własną kopię Codex i loguje ją przez przeglądarkę.",
+  "676b5751c35f3c2e": "W przypadku konta ChatGPT Up.computer instaluje własną kopię Codex i loguje ją przez przeglądarkę.",
   "a797bb542d5b28e5": "Użyj Codex CLI",
   "3acb3ded546dd009": [
     "Wersja ",
@@ -46775,7 +46775,7 @@
   "8dc285159861f5c6": "Folder konfiguracji",
   "754cfe546c4ca89f": "Folder konta",
   "1cd8d919f66783f2": "Zaneguj warunek",
-  "1e82c15208d73f0d": "Kopia Codex zainstalowana przez T3 Code.",
+  "1e82c15208d73f0d": "Kopia Codex zainstalowana przez Up.computer.",
   "49bce89fbd863d75": "Działaj dalej w zasobniku systemowym",
   "1e9a035939d073a1": "Otwieraj dowolny wątek w osobnym oknie z nagłówka lub menu kontekstowego.",
   "7263725d90c38e3d": "Włącz powiadomienia",
@@ -46803,14 +46803,14 @@
     [
       "provider"
     ],
-    " poza T3 Code."
+    " poza Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Jeśli ",
     [
       "provider"
     ],
-    " wymaga konta, zaloguj się poza T3 Code."
+    " wymaga konta, zaloguj się poza Up.computer."
   ],
   "a4122720df3b4983": [
     "Zainstaluj ",
@@ -46819,7 +46819,7 @@
     ],
     ", aby się zalogować."
   ],
-  "660d877024608ca5": "T3 Code nie może ustalić stanu logowania.",
+  "660d877024608ca5": "Up.computer nie może ustalić stanu logowania.",
   "d8845dd7a67b22d2": "Brak połączenia.",
   "17d92bc7d0d96b75": "Zmień konto",
   "6807a49afa0a3a1a": "Zaloguj się przez",
@@ -46867,7 +46867,7 @@
         "v": "v"
       }
     },
-    ", którego ta wersja T3 Code nie zawiera. Jego ustawienia zostają zachowane."
+    ", którego ta wersja Up.computer nie zawiera. Jego ustawienia zostają zachowane."
   ],
   "d6494eca8dfe4e45": [
     "Identyfikator modelu może mieć maksymalnie ",
@@ -46956,7 +46956,7 @@
   "da416e6391e24b47": "Z ACP Registry, na przykład devin.",
   "fcbc7f7fe0d10ae4": "Uruchamiany zamiast programu z rejestru.",
   "b42f06e659480a8b": "Identyfikator metody logowania oferowanej przez agenta.",
-  "2ca0359ad643384d": "Zostaw puste, a T3 Code uruchomi serwer.",
+  "2ca0359ad643384d": "Zostaw puste, a Up.computer uruchomi serwer.",
   "6cc2a57cc714f6f8": "Tylko jeśli ten serwer go wymaga.",
   "f32851a69a452712": "Dodatkowe argumenty dla pi --mode rpc.",
   "2a89ab4eaa034e67": "Wymaga planu Kiro Pro lub wyższego.",
@@ -47072,7 +47072,7 @@
     ]
   ],
   "0cfa6de6ef93102e": "Sprawdź polecenie poniżej.",
-  "60a546c40e854fe1": "T3 Code nie może go tutaj zainstalować. Zainstaluj go samodzielnie albo ustaw jego polecenie poniżej.",
+  "60a546c40e854fe1": "Up.computer nie może go tutaj zainstalować. Zainstaluj go samodzielnie albo ustaw jego polecenie poniżej.",
   "8e6c8c07eba842cb": [
     "Nie udało się zainstalować ",
     [
@@ -47563,7 +47563,7 @@
       "i": 1,
       "v": "v"
     },
-    " w aplikacji T3 Code. ",
+    " w aplikacji Up.computer. ",
     {
       "t": "InlineButton",
       "i": 2,
@@ -47601,11 +47601,11 @@
   "e4bb872214805946": "Ten model niestandardowy już nie istnieje.",
   "d2917d2696aabe50": "odczytywanie…",
   "f1a98f131e72cfba": "offline",
-  "e0bdd7d225eadf12": "zaktualizuj tam T3 Code",
+  "e0bdd7d225eadf12": "zaktualizuj tam Up.computer",
   "f9c3c5c2df1da30a": "brak dostępu do historii",
   "376bf97e90a3413a": "nie udało się odczytać",
   "c91c0d0d26e881d1": "Za mało promptów.",
-  "e1b3ecf86793b1be": "Twój rok w T3 Code.",
+  "e1b3ecf86793b1be": "Twój rok w Up.computer.",
   "c404674ac931b4cd": "Łączenie…",
   "1787dd2b8d4ac56f": "Połącz urządzenia",
   "7a3993309ef1ada6": "Połącz wszystkie",
@@ -48091,7 +48091,7 @@
     "."
   ],
   "839557b7f03fdb2f": [
-    "Agenci w T3 Code: co najmniej",
+    "Agenci w Up.computer: co najmniej",
     " ",
     {
       "t": "Key",
@@ -48195,7 +48195,7 @@
       }
     },
     " ",
-    "w T3 Code."
+    "w Up.computer."
   ],
   "9d23a74df771196d": [
     "Narzędzia kosztowały co najmniej",
@@ -48222,7 +48222,7 @@
       }
     },
     " ",
-    "osób w T3 Code."
+    "osób w Up.computer."
   ],
   "acd2a5f89f5a7877": [
     "Najwięcej:",
@@ -48252,10 +48252,10 @@
       "i": 3,
       "v": "v"
     },
-    " w T3 Code."
+    " w Up.computer."
   ],
   "5d1951ee221f5dfd": [
-    "Ostatnie 30 dni w T3 Code:",
+    "Ostatnie 30 dni w Up.computer:",
     " ",
     {
       "t": "b",
@@ -48279,9 +48279,9 @@
       "i": 1,
       "v": "v"
     },
-    " w T3 Code"
+    " w Up.computer"
   ],
-  "9e6821a6eabcd002": "Tylko T3 Code",
+  "9e6821a6eabcd002": "Tylko Up.computer",
   "d62b2c47eea7ba1a": [
     "W cenach API od ",
     {
@@ -48290,7 +48290,7 @@
     },
     ", nie tyle, ile zapłacono."
   ],
-  "e76acdcc02588780": "Ranking porównuje tylko wydatki w T3 Code.",
+  "e76acdcc02588780": "Ranking porównuje tylko wydatki w Up.computer.",
   "be1562800f695b94": [
     "Pierwsza próba ",
     {
@@ -48597,7 +48597,7 @@
     },
     "."
   ],
-  "a0a0e1c0314f8362": "Wszyscy w T3 Code",
+  "a0a0e1c0314f8362": "Wszyscy w Up.computer",
   "330a94b4122f5787": [
     {
       "i": 1,
@@ -48896,7 +48896,7 @@
   "4bd649d50a5475c7": "Ciemna",
   "a9d328cedab978fc": "Jasna",
   "29d6df5bced2c82b": [
-    "Karta do udostępnienia T3 Code Wrapped ",
+    "Karta do udostępnienia Up.computer Wrapped ",
     [
       "year"
     ]
@@ -48951,7 +48951,7 @@
   ],
   "b63d4751811bce1d": "Został już usunięty lub połączony ponownie. Sprawdź zaktualizowaną listę i spróbuj jeszcze raz.",
   "344b046f45cf423f": "Zwijaj aktualizacje w tle",
-  "9690c2d52c75b8dc": "Pozwól gościom oglądać i proponować wiadomości. Zaloguj się do T3 Connect, aby włączyć.",
+  "9690c2d52c75b8dc": "Pozwól gościom oglądać i proponować wiadomości. Zaloguj się do UpComputer Connect, aby włączyć.",
   "c3bfffbc4ec4132e": "Pozwól gościom oglądać i proponować wiadomości.",
   "d5bb83c5a9dc2b6a": "beta zwiń ukryj subagent recenzja pull request obserwowanie status odpowiedzi czat",
   "0f50fb9f56cfb67d": "Utwórz link parowania na komputerze: Ustawienia → Udostępnianie i dostęp → Klienci → Utwórz link parowania, a potem wklej tutaj jego kod.",
@@ -49159,7 +49159,7 @@
   "029063c683ffe8dd": "Zamknij powiadomienie o Codex CLI",
   "40215cd776297d87": "Przełącz na Codex CLI",
   "7227016328e58d3a": "Przełącz w kilka kliknięć i korzystaj z tego samego konta.",
-  "28280c54dc9fcbf6": "Zaktualizuj T3 Code w tym środowisku, aby przełączyć na Codex CLI.",
+  "28280c54dc9fcbf6": "Zaktualizuj Up.computer w tym środowisku, aby przełączyć na Codex CLI.",
   "cce0734cafc2cf92": "Połączenie ChatGPT",
   "1450872c6fa58d25": "Przełącz z powrotem, jeśli logowanie do Codex CLI się nie uda lub użyje niewłaściwego konta.",
   "8f9036e4b9277d0d": "Przełącz z powrotem",
@@ -49743,7 +49743,7 @@
     [
       "folder"
     ],
-    ". Jeśli dane T3 Code są gdzie indziej, wpisz ten folder."
+    ". Jeśli dane Up.computer są gdzie indziej, wpisz ten folder."
   ],
   "f29fa3d96bd63b99": "Zwykle jest to ~/.t3. Wpisz folder, jeśli został przeniesiony.",
   "de8276009c9ce2a0": "Folder danych T3 Code",
@@ -50258,10 +50258,10 @@
       "i": 1,
       "v": "v"
     },
-    ". W T3 Code nic nie zginęło."
+    ". W Up.computer nic nie zginęło."
   ],
   "ab1537ba50c3e0ce": [
-    "Zachowaj folder ~/.t3/worktrees. Nadal będą tam pracować: ",
+    "Zachowaj folder ~/.upcomputer/worktrees. Nadal będą tam pracować: ",
     {
       "i": 1,
       "v": "v"
@@ -50278,7 +50278,7 @@
       "i": 1,
       "v": "v"
     },
-    ". Nowe wątki z T3 Code pojawią się tutaj do zaimportowania."
+    ". Nowe wątki z Up.computer pojawią się tutaj do zaimportowania."
   ],
   "e5eeaabcbaa537ca": [
     "Instalowanie: ",
@@ -50553,7 +50553,7 @@
     [
       "folder"
     ],
-    " są uszkodzone lub niekompletne. Otwórz raz T3 Code, aby sprawdzić, czy działa, i spróbuj ponownie. Nic nie zmieniono."
+    " są uszkodzone lub niekompletne. Otwórz raz Up.computer, aby sprawdzić, czy działa, i spróbuj ponownie. Nic nie zmieniono."
   ],
   "b73d02b30807b4dc": [
     "Zainstalowano w WSL (",

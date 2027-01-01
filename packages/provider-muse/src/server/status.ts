@@ -106,7 +106,7 @@ export const checkMuseProviderStatus = Effect.fn("checkMuseProviderStatus")(func
       status: "error",
       auth: { status: "unknown" },
       message: missing
-        ? "Muse Code CLI (`muse`) was not found. Install Muse Code and run `muse login` on this T3 server host."
+        ? "Muse Code CLI (`muse`) was not found. Install Muse Code and run `muse login` on the computer that runs Up.computer."
         : "Could not start Muse Code CLI. Check Settings → Providers → Muse Code → Command.",
     });
   }

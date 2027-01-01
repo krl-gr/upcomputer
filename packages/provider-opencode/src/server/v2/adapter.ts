@@ -3023,7 +3023,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           Effect.catch((cause) => {
             instructions.sessions.delete(sessionId);
             return Effect.logWarning(
-              "Could not give an OpenCode subagent T3 Code's instructions.",
+              "Could not give an OpenCode subagent Up.computer's instructions.",
               cause,
             );
           }),
@@ -6721,7 +6721,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               // Longer than OpenCode tries, so that it is not cut short.
               Effect.timeout("1 minute"),
               Effect.catchCause((cause) =>
-                Effect.logWarning("Could not add T3 Code's MCP server to OpenCode.", cause).pipe(
+                Effect.logWarning("Could not add Up.computer's MCP server to OpenCode.", cause).pipe(
                   Effect.as(false),
                 ),
               ),
@@ -6734,7 +6734,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           Effect.timeoutOrElse({
             duration: INVENTORY_TIMEOUT,
             orElse: () =>
-              Effect.logWarning("T3 Code's MCP server in OpenCode is still starting.").pipe(
+              Effect.logWarning("Up.computer's MCP server in OpenCode is still starting.").pipe(
                 Effect.as(false),
               ),
           }),

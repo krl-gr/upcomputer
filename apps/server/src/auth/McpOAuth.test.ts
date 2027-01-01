@@ -907,7 +907,7 @@ it("matches loopback redirects on everything but the port, and https redirects e
 });
 
 it.effect(
-  "gives outside clients issue access, and thread links without T3 Connect when a policy turns it off",
+  "gives outside clients issue access, and thread links without UpComputer Connect when a policy turns it off",
   () => {
     const layerPolicy = ManagedPolicy.layerTest({
       schemaVersion: 1,

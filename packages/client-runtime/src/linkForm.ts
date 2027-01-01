@@ -107,7 +107,7 @@ export function linkableMachineStatus(
 ): string | null {
   if (machine.linked) return resolve(msg("Linked"));
   if (machine.connected) return null;
-  return machine.connectOnly ? "T3 Connect" : resolve(msg("Not connected"));
+  return machine.connectOnly ? "UpComputer Connect" : resolve(msg("Not connected"));
 }
 
 /** What to open the form with to renew `link`: the machine if this app knows it, else its address. */

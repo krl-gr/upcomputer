@@ -381,13 +381,13 @@ function VersionRow(props: {
   const gt = useGT();
   const { note, onCheck, version } = props;
   if (note === null) {
-    return <ListRowLayout icon="cube" label="T3 Code" detail={version} oneLine />;
+    return <ListRowLayout icon="cube" label="Up.computer" detail={version} oneLine />;
   }
   const { link } = note;
   return (
     <ListRow
       icon="cube"
-      label="T3 Code"
+      label="Up.computer"
       detail={version}
       oneLine
       onPress={() =>

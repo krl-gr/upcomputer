@@ -25,7 +25,7 @@ export function refusedMessageNotice(
   const where =
     target.environmentId === undefined ? "" : ` in linked environment ${target.environmentId}`;
   return {
-    text: `Your message to thread ${target.threadId}${where} was not delivered: that thread has background or scheduled work that starting this turn would have cancelled. T3 Code will not retry it. Sending it again now would likely fail the same way. Wait until that work ends, then send it again with t3_thread_send if it still matters: "${text}"`,
+    text: `Your message to thread ${target.threadId}${where} was not delivered: that thread has background or scheduled work that starting this turn would have cancelled. Up.computer will not retry it. Sending it again now would likely fail the same way. Wait until that work ends, then send it again with t3_thread_send if it still matters: "${text}"`,
     notification: {
       source: { kind: "system" as const },
       outcome: "failed" as const,

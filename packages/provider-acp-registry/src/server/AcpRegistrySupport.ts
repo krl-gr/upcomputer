@@ -1701,7 +1701,7 @@ export const makeAcpRegistryCatalog = Effect.fn("AcpRegistryCatalog.make")(funct
         ) {
           return yield* new AcpRegistryError({
             reason: "install_failed",
-            detail: `Did not reinstall ACP Registry agent ${agent.id} because a session, terminal or another T3 Code server may be using it.`,
+            detail: `Did not reinstall ACP Registry agent ${agent.id} because a session, terminal or another Up.computer server may be using it.`,
           });
         }
       });

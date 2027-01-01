@@ -368,7 +368,7 @@ export function makeCursorApprovals(deps: {
             if (approval === undefined) {
               return Effect.succeed<ToolApprovalDecision>({
                 kind: "rejected",
-                reason: "T3 Code cannot ask for approval of this kind of action.",
+                reason: "Up.computer cannot ask for approval of this kind of action.",
               });
             }
             return ask(owner, turn, approvalCard(approval)).pipe(

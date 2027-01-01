@@ -185,7 +185,7 @@
     "', ponieważ ten serwer nie obsługuje plików."
   ],
   "eab743bce3abce63": "Nie zapisano szkicu",
-  "51fb5f1190876502": "Pamięć może być pełna. Skopiuj tekst, zanim zamkniesz T3 Code.",
+  "51fb5f1190876502": "Pamięć może być pełna. Skopiuj tekst, zanim zamkniesz Up.computer.",
   "24d9cbd49d4a3685": "Połączenie zerwało się, zanim to się zakończyło.",
   "78d84dfb70888176": "Żądanie środowiska nie powiodło się.",
   "f5367df81d216e89": "Żądanie nie powiodło się. Spróbuj ponownie.",
@@ -4327,7 +4327,7 @@
     "."
   ],
   "8970e5abf453eb43": "Aplikacja desktopowa na tym komputerze zamknie się i uruchomi ponownie, aby się zaktualizować.",
-  "8333c0f3842c63a9": "Uruchamia T3 Code ponownie. Działające wątki mogą zostać przerwane.",
+  "8333c0f3842c63a9": "Uruchamia Up.computer ponownie. Działające wątki mogą zostać przerwane.",
   "513d89bb3dc1272b": [
     "Uzyskaj pomoc od ",
     [
@@ -5219,7 +5219,7 @@
   ],
   "4a2528bddfc4b083": "Żądanie nie powiodło się.",
   "b5fa95a459dfe3be": "Plik nie jest prawidłową listą JSON, więc używane są skróty domyślne.",
-  "1b876df1fd637e68": "Ta wersja T3 Code nie ma polecenia o tej nazwie.",
+  "1b876df1fd637e68": "Ta wersja Up.computer nie ma polecenia o tej nazwie.",
   "579b0da24c1396aa": "To nie jest prawidłowa kombinacja klawiszy.",
   "ebc3309f59fae7d9": "Warunek „when” jest nieprawidłowy.",
   "2ecc9d24e7f62de7": "Ten wpis nie jest prawidłowym skrótem klawiszowym.",
@@ -24736,7 +24736,7 @@
   ],
   "97dc8d17b7903d75": "Aktualizuj",
   "29ae57a173db626e": "Nowsza wersja nie jest jeszcze dostępna.",
-  "01debcd199cb3fbe": "Ta aplikacja wymaga tam nowszego T3 Code.",
+  "01debcd199cb3fbe": "Ta aplikacja wymaga tam nowszego Up.computer.",
   "87f0262a354172ab": "Nowsza kompilacja tej wersji",
   "b6ba202011db0af1": [
     "Teraz ",
@@ -29036,7 +29036,7 @@
   "38d7dab5d4d934bd": "Sparuj bezpośrednio",
   "e5b172ccc7d67441": "Sparowano bezpośrednio",
   "f7349bac598c673b": "Przez parowanie",
-  "fdb09225561dc43c": "Sparuj bezpośrednio, aby ta trasa działała także bez T3 Connect.",
+  "fdb09225561dc43c": "Sparuj bezpośrednio, aby ta trasa działała także bez UpComputer Connect.",
   "9337375d68a4433c": "Dodano",
   "d1b15315260cfc14": [
     "Przez ",
@@ -30364,7 +30364,7 @@
   ],
   "bac62ec12d456c64": "Uruchamiaj z każdą sesją",
   "18865b1ff5d8d40d": "W przeciwnym razie agenci uruchamiają go przy pierwszym użyciu jednego z jego narzędzi. Włącz dla serwera, który obserwuje pliki lub otwiera port.",
-  "c7a96a282279387e": "zaktualizuj T3 Code na tym komputerze",
+  "c7a96a282279387e": "zaktualizuj Up.computer na tym komputerze",
   "9e1ce5b0b20181ef": "wyłączone",
   "4a537961b4c9ed6d": "niepołączony",
   "f484d07028f10b3b": "wciąż się wczytuje",
@@ -30486,7 +30486,7 @@
   ],
   "3668294eefc55e68": "Twoja sesja w tym środowisku nie może zmieniać jego ustawień.",
   "add9fe899cdbb545": "Połącz się z tym środowiskiem, aby zmienić jego nazwę.",
-  "b628f596e7e9e45d": "Zaktualizuj T3 Code w tym środowisku, aby zmienić jego nazwę.",
+  "b628f596e7e9e45d": "Zaktualizuj Up.computer w tym środowisku, aby zmienić jego nazwę.",
   "36e52cafc2686202": "Połącz się z tym środowiskiem, aby zmienić jego ikonę.",
   "d9b307729a2ddeaf": "Nazwa komputera",
   "339881d67bff3207": [
@@ -30622,7 +30622,7 @@
     " nie odpowiedział"
   ],
   "17acf807aa38a29a": [
-    "Odwołaj \"T3 Code · …\" w Udostępnianiu i dostępie ",
+    "Odwołaj \"Up.computer · …\" w Udostępnianiu i dostępie ",
     [
       "label"
     ],
@@ -31073,9 +31073,9 @@
   "4c78d6804746db58": "Zapisany klucz nie jest wysyłany na nowy adres URL. Wpisz go ponownie.",
   "e5b72721f81ce828": "Nie udało się odczytać limitów",
   "b75cd15ebeeef2b5": "Ostatnia znana wersja hosta",
-  "3945bcdfea44d57c": "T3 Connect może teraz działać wolno albo Twoja sieć może go blokować. Spróbuj ponownie za kilka minut lub użyj innej sieci.",
+  "3945bcdfea44d57c": "UpComputer Connect może teraz działać wolno albo Twoja sieć może go blokować. Spróbuj ponownie za kilka minut lub użyj innej sieci.",
   "49bebc42afdc9546": "Nazwa tego folderu kończy się białym znakiem, którego nie można zachować w ścieżce projektu. Zmień nazwę folderu i wybierz go ponownie.",
-  "1ffd2114f5398807": "Sesja T3 Connect jest niedostępna.",
+  "1ffd2114f5398807": "Sesja UpComputer Connect jest niedostępna.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -31360,14 +31360,14 @@
     ": Ustawienia → Udostępnianie i dostęp → Klienci → Utwórz połączenie, a następnie wklej tutaj jego kod."
   ],
   "c06631383e62c445": "Twój rok na połączonych komputerach",
-  "55bc2646699f71dc": "Otwórz swoje T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Otwórz swoje Up.computer Wrapped 2026",
   "203a9c38bae061ea": "Możesz to zmienić w Ustawienia → Dostawcy.",
   "f1a98f131e72cfba": "offline",
-  "e0bdd7d225eadf12": "zaktualizuj tam T3 Code",
+  "e0bdd7d225eadf12": "zaktualizuj tam Up.computer",
   "f9c3c5c2df1da30a": "brak dostępu do historii",
   "376bf97e90a3413a": "nie udało się odczytać",
   "06b0c3184aa87b71": "Za mało promptów.",
-  "6435d34594e34906": "Twój rok w T3 Code.",
+  "6435d34594e34906": "Twój rok w Up.computer.",
   "08f25beb431e8577": "Połącz urządzenia",
   "47977483ea9844e9": "Zacznij mimo to",
   "847083a597d11acd": "Połącz wszystkie",
@@ -31383,7 +31383,7 @@
     ]
   ],
   "c91c0d0d26e881d1": "Za mało promptów.",
-  "e1b3ecf86793b1be": "Twój rok w T3 Code.",
+  "e1b3ecf86793b1be": "Twój rok w Up.computer.",
   "c404674ac931b4cd": "Łączenie…",
   "90f46dbf8782cfde": "Połącz",
   "1787dd2b8d4ac56f": "Połącz urządzenia",
@@ -31494,7 +31494,7 @@
   "da416e6391e24b47": "Z ACP Registry, na przykład devin.",
   "fcbc7f7fe0d10ae4": "Uruchamiany zamiast programu z rejestru.",
   "b42f06e659480a8b": "Identyfikator metody logowania oferowanej przez agenta.",
-  "2ca0359ad643384d": "Zostaw puste, a T3 Code uruchomi serwer.",
+  "2ca0359ad643384d": "Zostaw puste, a Up.computer uruchomi serwer.",
   "6cc2a57cc714f6f8": "Tylko jeśli ten serwer go wymaga.",
   "f32851a69a452712": "Dodatkowe argumenty dla pi --mode rpc.",
   "2a89ab4eaa034e67": "Wymaga planu Kiro Pro lub wyższego.",
@@ -31539,14 +31539,14 @@
     [
       "provider"
     ],
-    " poza T3 Code."
+    " poza Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Jeśli ",
     [
       "provider"
     ],
-    " wymaga konta, zaloguj się poza T3 Code."
+    " wymaga konta, zaloguj się poza Up.computer."
   ],
   "a4122720df3b4983": [
     "Zainstaluj ",
@@ -31555,7 +31555,7 @@
     ],
     ", aby się zalogować."
   ],
-  "660d877024608ca5": "T3 Code nie może ustalić stanu logowania.",
+  "660d877024608ca5": "Up.computer nie może ustalić stanu logowania.",
   "d8845dd7a67b22d2": "Brak połączenia.",
   "dee784c753004b05": "Zaloguj się, aby używać go tutaj.",
   "5dd2d5fdf0a8b7c2": [
@@ -31820,7 +31820,7 @@
     [
       "driver"
     ],
-    ", którego ta wersja T3 Code nie zawiera. Jego ustawienia zostają zachowane."
+    ", którego ta wersja Up.computer nie zawiera. Jego ustawienia zostają zachowane."
   ],
   "7471dec1deaa688e": "Usuń dostawcę",
   "7a011c17a2c1423b": "Tryb szybki",

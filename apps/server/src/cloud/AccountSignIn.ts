@@ -86,7 +86,7 @@ const make = Effect.gen(function* () {
         return Option.some<LiveSignIn>({ accountId: claims.sub, signInId: claims.sid });
       },
       Effect.catchCause((cause) =>
-        Effect.logWarning("Could not confirm a T3 account sign-in", { cause }).pipe(
+        Effect.logWarning("Could not confirm an UpComputer account sign-in", { cause }).pipe(
           Effect.as(Option.none<LiveSignIn>()),
         ),
       ),

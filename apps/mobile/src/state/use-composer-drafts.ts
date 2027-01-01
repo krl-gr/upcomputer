@@ -750,7 +750,7 @@ const reportDraftSave = createDraftSaveReporter(() => {
   void Promise.all([getMessages(), import("../components/ui/Dialog")]).then(([m, Dialog]) =>
     Dialog.alert(
       m(msg("Draft not saved")),
-      m(msg("Storage may be full. Copy your text before you close T3 Code.")),
+      m(msg("Storage may be full. Copy your text before you close Up.computer.")),
     ),
   );
 });

@@ -161,7 +161,7 @@ const fontAvailable = Effect.gen(function* () {
 
 const FONT_PACKAGES = ["fontconfig", "fonts-liberation"];
 const SANDBOX_UNVERIFIED =
-  "Could not verify Chrome's sandbox. Try opening a browser tab as the T3 server user.";
+  "Could not verify Chrome's sandbox. Try opening a browser tab as the Up.computer server user.";
 
 // A profile on disk (even one loaded in a guest) doesn't prove the host permits Chrome's sandbox.
 const checkSandbox = Effect.fn("browserSetup.checkSandbox")(function* (
@@ -183,7 +183,7 @@ const checkSandbox = Effect.fn("browserSetup.checkSandbox")(function* (
   }
   const status = yield* child.exitStatus;
   return status._tag === "Exited" && status.code === 0
-    ? "This host is ready for T3's browser."
+    ? "This host is ready for Up.computer's browser."
     : SANDBOX_UNVERIFIED;
 });
 
@@ -326,7 +326,7 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
       }
       if (Option.isNone(browser)) {
         return yield* Console.log(
-          "T3's browser installs on first use. If it then reports missing libraries, run this again.",
+          "Up.computer's browser installs on first use. If it then reports missing libraries, run this again.",
         );
       }
       if (sandboxDisabled) {

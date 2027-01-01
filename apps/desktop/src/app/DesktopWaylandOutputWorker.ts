@@ -25,7 +25,7 @@ const { args, canRestart } = NodeWorkerThreads.workerData as DesktopWaylandOutpu
 
 function report(message: string): void {
   try {
-    NodeFS.writeSync(2, `T3 Code cannot start on Wayland: ${message}\n`);
+    NodeFS.writeSync(2, `Up.computer cannot start on Wayland: ${message}\n`);
   } catch {
     // A closed stderr must not prevent the restart.
   }

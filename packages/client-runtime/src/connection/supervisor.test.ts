@@ -140,7 +140,7 @@ it.effect("a resume does not adopt a route withdrawn while its replacement conne
   }),
 );
 
-it.effect("a direct route that stalls during setup is not blamed on T3 Connect", () =>
+it.effect("a direct route that stalls during setup is not blamed on UpComputer Connect", () =>
   Effect.gen(function* () {
     const synchronizing = yield* Deferred.make<void>();
     const dependencies = Layer.mergeAll(
@@ -269,7 +269,7 @@ it.effect("an attempt keeps going when the account loads and restarts when it ch
   }),
 );
 
-it.effect("signing out ends a direct session that signed in through T3 Connect", () =>
+it.effect("signing out ends a direct session that signed in through UpComputer Connect", () =>
   Effect.gen(function* () {
     const wakeups = yield* Queue.unbounded<ConnectionWakeups.ConnectionWakeup>();
     let dials = 0;

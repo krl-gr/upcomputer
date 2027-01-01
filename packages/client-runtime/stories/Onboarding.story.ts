@@ -167,7 +167,7 @@ describe("Spec: Onboarding, Pairing, SSH, and Direct Pairing", () => {
     },
   );
 
-  it.effect("tries T3 Connect when SSH preparation used the entire setup budget", () => {
+  it.effect("tries UpComputer Connect when SSH preparation used the entire setup budget", () => {
     const host = Story.Host.define("env-ssh-fallback", {
       label: "Devbox",
       httpBaseUrl: "https://devbox.example.test",

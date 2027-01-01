@@ -371,7 +371,7 @@ export const make = Effect.fn("RelayEnvironmentDiscovery.make")(function* (
       if (Option.isNone(accountId) || accountId.value !== identity?.accountId) {
         return yield* new ConnectionBlockedError({
           reason: "authentication",
-          ...translatableDetail(msg("The T3 Connect session is unavailable.")),
+          ...translatableDetail(msg("The UpComputer Connect session is unavailable.")),
         });
       }
       const previousAccountId = yield* Ref.get(activeAccountId);

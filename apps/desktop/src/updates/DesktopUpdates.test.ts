@@ -53,7 +53,7 @@ describe("DesktopUpdates", () => {
 
       const listed = yield* linuxState({
         packageType: "deb\n",
-        dpkgFileList: "/usr/share/doc/t3code\n/opt/T3 Code/t3code\n",
+        dpkgFileList: "/usr/share/doc/t3code\n/opt/Up.computer/t3code\n",
       });
       assert.equal(listed.state.status, "idle");
       assert.isTrue(listed.canInstallUpdates);
@@ -64,7 +64,7 @@ describe("DesktopUpdates", () => {
 
       const repackaged = yield* linuxState({
         packageType: "deb\n",
-        dpkgFileList: "/opt/T3 Code (Nightly)/t3code\n",
+        dpkgFileList: "/opt/Up.computer (Nightly)/t3code\n",
       });
       assert.equal(repackaged.state.status, "disabled");
       assert.isFalse(repackaged.canInstallUpdates);
@@ -951,7 +951,7 @@ describe("DesktopUpdates", () => {
     const harness = makeHarness();
     const statePath = `/tmp/t3-desktop-updates-home-${process.pid}/Library/Caches/com.t3tools.t3code.ShipIt/ShipItState.plist`;
     const staged = {
-      targetBundleURL: "file:///Applications/T3%20Code%20(Nightly).app/",
+      targetBundleURL: "file:///Applications/Up.computer%20(Nightly).app/",
       launchAfterInstallation: false,
     };
     harness.files.set(statePath, JSON.stringify({ ...staged, useUpdateBundleName: true }));

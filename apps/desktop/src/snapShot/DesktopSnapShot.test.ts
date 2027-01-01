@@ -1572,7 +1572,7 @@ it.effect("cleans up after testing macOS capture without publishing it", () => {
     platform: "macos",
     id: 42,
     title: "Setup",
-    owner: { name: "T3 Code", processId: 123, path: "/Applications/T3 Code.app" },
+    owner: { name: "Up.computer", processId: 123, path: "/Applications/Up.computer.app" },
     bounds: { x: 0, y: 0, width: 800, height: 600 },
   };
   activeWindowMock.mockReset().mockResolvedValue(active);

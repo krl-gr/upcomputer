@@ -247,7 +247,7 @@ const environmentLinkCommand = Command.make("link", {
   ),
 }).pipe(
   Command.withDescription(
-    "Link another T3 Code environment, so agents here can work there. It shows up there under Clients in Settings → Sharing & access, where it can be revoked.",
+    "Link another Up.computer environment, so agents here can work there. It shows up there under Clients in Settings → Sharing & access, where it can be revoked.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {

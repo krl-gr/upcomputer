@@ -1042,7 +1042,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     }),
   );
 
-  it.effect("keeps macOS service logs in Library when the T3 home is elsewhere", () =>
+  it.effect("keeps macOS service logs in Library when the Up.computer home is elsewhere", () =>
     Effect.gen(function* () {
       const { makeService, fs, home } = yield* makeHarness("darwin");
       const path = yield* Path.Path;
@@ -1061,7 +1061,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     }),
   );
 
-  it.effect("repairs a macOS service whose logs are still in the T3 home", () =>
+  it.effect("repairs a macOS service whose logs are still in the Up.computer home", () =>
     Effect.gen(function* () {
       const { service, fs, home, baseDir } = yield* makeHarness("darwin");
       const path = yield* Path.Path;

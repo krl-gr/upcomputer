@@ -59,5 +59,5 @@ export function routingEnvironmentLabel(
     ({ target }) => target.label === label && target.environmentId !== environmentId,
   );
   if (!shared) return label;
-  return `${label} · ${connectionCatalogDisplayUrl(entry) ?? `T3 Connect ${environmentId.slice(-4)}`}`;
+  return `${label} · ${connectionCatalogDisplayUrl(entry) ?? `UpComputer Connect ${environmentId.slice(-4)}`}`;
 }

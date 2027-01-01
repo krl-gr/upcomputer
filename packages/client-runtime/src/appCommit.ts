@@ -2,4 +2,4 @@
 export const COMMIT_TAP_COUNT = 3;
 
 export const appCommitUrl = (commit: string): string =>
-  `https://github.com/pingdotgg/t3code/commit/${commit}`;
+  `https://github.com/krl-gr/upcomputer/commit/${commit}`;

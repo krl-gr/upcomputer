@@ -5,7 +5,7 @@ export const NETWORK_BLOCKING_HINT = msg(
 );
 
 export const RELAY_TIMEOUT_HINT = msg(
-  "T3 Connect may be slow right now, or your network may be blocking it. Try again in a few minutes, or try another network.",
+  "UpComputer Connect may be slow right now, or your network may be blocking it. Try again in a few minutes, or try another network.",
 );
 
 /** For a host that stopped answering on an open connection, so the network path was already working. */

@@ -185,7 +185,7 @@
     "» porque este servidor no admite archivos."
   ],
   "eab743bce3abce63": "Borrador no guardado",
-  "51fb5f1190876502": "Es posible que el almacenamiento esté lleno. Copia tu texto antes de cerrar T3 Code.",
+  "51fb5f1190876502": "Es posible que el almacenamiento esté lleno. Copia tu texto antes de cerrar Up.computer.",
   "24d9cbd49d4a3685": "La conexión se cortó antes de que esto terminara.",
   "78d84dfb70888176": "Falló la solicitud al entorno.",
   "f5367df81d216e89": "La solicitud falló. Inténtalo de nuevo.",
@@ -3788,7 +3788,7 @@
     "."
   ],
   "8970e5abf453eb43": "La app de escritorio de esta máquina se cierra y se vuelve a abrir para actualizarse.",
-  "8333c0f3842c63a9": "Reinicia T3 Code. Los hilos en curso pueden interrumpirse.",
+  "8333c0f3842c63a9": "Reinicia Up.computer. Los hilos en curso pueden interrumpirse.",
   "513d89bb3dc1272b": [
     "Obtener ayuda de ",
     [
@@ -4668,7 +4668,7 @@
   ],
   "4a2528bddfc4b083": "La solicitud falló.",
   "b5fa95a459dfe3be": "El archivo no es una lista JSON válida, así que se usan los atajos predeterminados.",
-  "1b876df1fd637e68": "Esta versión de T3 Code no tiene ningún comando con este nombre.",
+  "1b876df1fd637e68": "Esta versión de Up.computer no tiene ningún comando con este nombre.",
   "579b0da24c1396aa": "Esta combinación de teclas no es válida.",
   "ebc3309f59fae7d9": "La condición «when» no es válida.",
   "2ecc9d24e7f62de7": "Esta entrada no es un atajo de teclado válido.",
@@ -20047,7 +20047,7 @@
   ],
   "97dc8d17b7903d75": "Actualizar",
   "29ae57a173db626e": "Aún no hay ninguna versión más reciente.",
-  "01debcd199cb3fbe": "Esta app necesita un T3 Code más nuevo allí.",
+  "01debcd199cb3fbe": "Esta app necesita un Up.computer más nuevo allí.",
   "87f0262a354172ab": "Una compilación más nueva de esta versión",
   "b6ba202011db0af1": [
     "Ahora ",
@@ -23898,7 +23898,7 @@
   "38d7dab5d4d934bd": "Emparejar directamente",
   "e5b172ccc7d67441": "Emparejado directamente",
   "f7349bac598c673b": "Al emparejar",
-  "fdb09225561dc43c": "Empareja directamente para seguir usando esta ruta si T3 Connect falla.",
+  "fdb09225561dc43c": "Empareja directamente para seguir usando esta ruta si UpComputer Connect falla.",
   "9337375d68a4433c": "Añadido",
   "d1b15315260cfc14": [
     "Por ",
@@ -25063,7 +25063,7 @@
   ],
   "bac62ec12d456c64": "Iniciar con cada sesión",
   "18865b1ff5d8d40d": "Si no, los agentes lo inician la primera vez que usan una de sus herramientas. Actívalo para un servidor que vigile archivos o abra un puerto.",
-  "c7a96a282279387e": "actualiza T3 Code en ese equipo",
+  "c7a96a282279387e": "actualiza Up.computer en ese equipo",
   "9e1ce5b0b20181ef": "desactivado",
   "4a537961b4c9ed6d": "sin conexión",
   "f484d07028f10b3b": "aún cargando",
@@ -25145,7 +25145,7 @@
   ],
   "3668294eefc55e68": "Tu sesión en este entorno no puede cambiar sus ajustes.",
   "add9fe899cdbb545": "Conéctate a este entorno para cambiarle el nombre.",
-  "b628f596e7e9e45d": "Actualiza T3 Code en este entorno para cambiarle el nombre.",
+  "b628f596e7e9e45d": "Actualiza Up.computer en este entorno para cambiarle el nombre.",
   "36e52cafc2686202": "Conéctate a este entorno para cambiar su icono.",
   "d9b307729a2ddeaf": "Nombre del equipo",
   "339881d67bff3207": [
@@ -25267,7 +25267,7 @@
     " no respondió"
   ],
   "17acf807aa38a29a": [
-    "Revoca \"T3 Code · …\" en Compartir y acceso de ",
+    "Revoca \"Up.computer · …\" en Compartir y acceso de ",
     [
       "label"
     ],
@@ -25644,9 +25644,9 @@
   "4c78d6804746db58": "La clave guardada no se envía a una URL nueva. Introdúcela de nuevo.",
   "e5b72721f81ce828": "No se pudieron leer los límites",
   "b75cd15ebeeef2b5": "Última versión conocida del host",
-  "3945bcdfea44d57c": "Puede que T3 Connect vaya lento en este momento o que tu red lo esté bloqueando. Vuelve a intentarlo en unos minutos o prueba con otra red.",
+  "3945bcdfea44d57c": "Puede que UpComputer Connect vaya lento en este momento o que tu red lo esté bloqueando. Vuelve a intentarlo en unos minutos o prueba con otra red.",
   "49bebc42afdc9546": "El nombre de esta carpeta termina con un espacio en blanco, que las rutas de proyecto no pueden conservar. Cambia el nombre de la carpeta y vuelve a seleccionarla.",
-  "1ffd2114f5398807": "La sesión de T3 Connect no está disponible.",
+  "1ffd2114f5398807": "La sesión de UpComputer Connect no está disponible.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -25885,14 +25885,14 @@
     ": Ajustes → Compartir y acceso → Clientes → Crear enlace, y pega aquí su código."
   ],
   "c06631383e62c445": "Tu año en todas las máquinas conectadas",
-  "55bc2646699f71dc": "Abre tu T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Abre tu Up.computer Wrapped 2026",
   "203a9c38bae061ea": "Puedes cambiarlo en Configuración → Proveedores.",
   "f1a98f131e72cfba": "sin conexión",
-  "e0bdd7d225eadf12": "actualiza T3 Code ahí",
+  "e0bdd7d225eadf12": "actualiza Up.computer ahí",
   "f9c3c5c2df1da30a": "sin acceso a su historial",
   "376bf97e90a3413a": "no se pudo leer",
   "06b0c3184aa87b71": "Muy pocos prompts.",
-  "6435d34594e34906": "Tu año en T3 Code.",
+  "6435d34594e34906": "Tu año en Up.computer.",
   "08f25beb431e8577": "Conectar dispositivos",
   "47977483ea9844e9": "Empezar de todos modos",
   "847083a597d11acd": "Conectar todos",
@@ -25908,7 +25908,7 @@
     ]
   ],
   "c91c0d0d26e881d1": "Muy pocos prompts.",
-  "e1b3ecf86793b1be": "Tu año en T3 Code.",
+  "e1b3ecf86793b1be": "Tu año en Up.computer.",
   "c404674ac931b4cd": "Conectando…",
   "90f46dbf8782cfde": "Conectar",
   "1787dd2b8d4ac56f": "Conectar dispositivos",
@@ -26019,7 +26019,7 @@
   "da416e6391e24b47": "Del ACP Registry, como devin.",
   "fcbc7f7fe0d10ae4": "Se ejecuta en lugar del programa del registro.",
   "b42f06e659480a8b": "ID de un método de inicio de sesión que ofrece el agente.",
-  "2ca0359ad643384d": "Déjalo vacío y T3 Code inicia uno.",
+  "2ca0359ad643384d": "Déjalo vacío y Up.computer inicia uno.",
   "6cc2a57cc714f6f8": "Solo si ese servidor la pide.",
   "f32851a69a452712": "Argumentos adicionales para pi --mode rpc.",
   "2a89ab4eaa034e67": "Requiere Kiro Pro o superior.",
@@ -26064,14 +26064,14 @@
     [
       "provider"
     ],
-    " fuera de T3 Code."
+    " fuera de Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Si ",
     [
       "provider"
     ],
-    " necesita una cuenta, inicia sesión fuera de T3 Code."
+    " necesita una cuenta, inicia sesión fuera de Up.computer."
   ],
   "a4122720df3b4983": [
     "Instala ",
@@ -26080,7 +26080,7 @@
     ],
     " para iniciar sesión."
   ],
-  "660d877024608ca5": "T3 Code no puede saber si has iniciado sesión.",
+  "660d877024608ca5": "Up.computer no puede saber si has iniciado sesión.",
   "d8845dd7a67b22d2": "No conectado.",
   "dee784c753004b05": "Inicia sesión para usarlo aquí.",
   "5dd2d5fdf0a8b7c2": [
@@ -26271,7 +26271,7 @@
     [
       "driver"
     ],
-    ", que no está incluido en esta versión de T3 Code. Se conservan sus ajustes."
+    ", que no está incluido en esta versión de Up.computer. Se conservan sus ajustes."
   ],
   "7471dec1deaa688e": "Quitar proveedor",
   "7a011c17a2c1423b": "Modo rápido",

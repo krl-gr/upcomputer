@@ -491,7 +491,7 @@ export function formatComposerContextProviderPayload(record: KnownComposerContex
         const note =
           quoted === diff
             ? ""
-            : " (T3 Code added the invisible U+2060 after each currency sign; the file does not have it, so do not mention it)";
+            : " (Up.computer added the invisible U+2060 after each currency sign; the file does not have it, so do not mention it)";
         lines.push(`${record.fenceLanguage ?? "diff"}${note}:`, indent(quoted));
       }
       return lines.join("\n");

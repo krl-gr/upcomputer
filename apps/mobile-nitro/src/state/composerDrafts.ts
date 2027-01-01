@@ -152,7 +152,7 @@ const reportDraftSave = createDraftSaveReporter(() => {
   void import("../ui/uikit.ts").then(({ showAlert }) =>
     showAlert(
       m(msg("Draft not saved")),
-      m(msg("Storage may be full. Copy your text before you close T3 Code.")),
+      m(msg("Storage may be full. Copy your text before you close Up.computer.")),
     ),
   );
 });

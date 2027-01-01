@@ -170,7 +170,7 @@ it.effect.each([true, false])(
 it.effect("reports ready when the same nonroot browser starts with its sandbox", () =>
   Effect.gen(function* () {
     const result = yield* runSetup({ profile: PreviewBrowserHost.APPARMOR_PROFILE, nonroot: true });
-    expect(result.output).toContain("This host is ready for T3's browser.");
+    expect(result.output).toContain("This host is ready for Up.computer's browser.");
     expect(result.launches).toEqual([PROBE]);
     expect(result.loads).toEqual([]);
   }),

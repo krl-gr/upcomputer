@@ -267,11 +267,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
         }).pipe(Effect.provide(layerEnvironmentAuth())),
     );
 
-    it.effect("lists each T3 Connect client under the name it sent", () =>
+    it.effect("lists each UpComputer Connect client under the name it sent", () =>
       Effect.gen(function* () {
         const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
         const admin = yield* serverAuth.issueSession({ label: "Owner" });
-        const names = ["T3 Code Desktop", "T3 Code Web"];
+        const names = ["Up.computer Desktop", "Up.computer Web"];
         for (const label of names) {
           const { thumbprint: proofKeyThumbprint } = makeDpopKey();
           const { credential } = yield* serverAuth.issueConnectCredential({
@@ -294,7 +294,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
     );
 
     it.effect(
-      "spreads T3 Connect lifetimes over devices, and keeps a device's newest login last",
+      "spreads UpComputer Connect lifetimes over devices, and keeps a device's newest login last",
       () =>
         Effect.gen(function* () {
           const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;

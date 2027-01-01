@@ -224,7 +224,7 @@ const T3_INSTRUCTIONS_CLOSE = "\n</t3_code_instructions>";
  * edited, also after an update changes the guidance.
  */
 const signed = (guidance: string) =>
-  `${guidance}\n\n[T3 Code ${NodeCrypto.createHash("sha256").update(guidance).digest("hex").slice(0, 16)}]`;
+  `${guidance}\n\n[Up.computer ${NodeCrypto.createHash("sha256").update(guidance).digest("hex").slice(0, 16)}]`;
 
 /**
  * ACP lacks system/developer fields; inject context on first prompt and tool/mode changes.
@@ -292,7 +292,7 @@ function requestFirstRange(text: string): readonly [start: number, end: number] 
   const block = text.slice(end + T3_REQUEST_CLOSE.length);
   const blockEnd = block.indexOf(T3_INSTRUCTIONS_CLOSE);
   if (blockEnd === -1) return undefined;
-  const guidanceEnd = block.lastIndexOf("\n\n[T3 Code ", blockEnd);
+  const guidanceEnd = block.lastIndexOf("\n\n[Up.computer ", blockEnd);
   if (guidanceEnd === -1 || block.slice(0, blockEnd) !== signed(block.slice(0, guidanceEnd))) {
     return undefined;
   }

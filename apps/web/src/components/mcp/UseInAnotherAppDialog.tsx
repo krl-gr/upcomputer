@@ -471,7 +471,7 @@ function GateScreen({
               {tunnelLimit !== null ? (
                 <>
                   <p role="alert" className="text-sm text-destructive-foreground">
-                    <T>Your T3 Connect account is out of tunnels.</T>
+                    <T>Your UpComputer Connect account is out of tunnels.</T>
                   </p>
                   <ManageAccessButton environment={environment} label={gt`Manage tunnels`} />
                 </>

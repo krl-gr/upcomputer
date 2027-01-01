@@ -57,9 +57,9 @@ export class PreviewBrowserSandboxError extends Schema.TaggedError<PreviewBrowse
 ) {
   override get message(): string {
     if (this.setupCommand === undefined) {
-      return `Chrome's sandbox cannot start. Check the host's user namespace policy. In Incus or LXC, check the container's host too. If AppArmor restricts user namespaces, ask the administrator to install T3's profile on that host, then run apparmor_parser -r ${APPARMOR_PROFILE_PATH}.`;
+      return `Chrome's sandbox cannot start. Check the host's user namespace policy. In Incus or LXC, check the container's host too. If AppArmor restricts user namespaces, ask the administrator to install Up.computer's profile on that host, then run apparmor_parser -r ${APPARMOR_PROFILE_PATH}.`;
     }
-    return `This host blocks the sandbox T3's browser runs in (AppArmor on Ubuntu 23.10+). Run \`${this.setupCommand}\` on the host once to allow it, then try again.`;
+    return `This host blocks the sandbox Up.computer's browser runs in (AppArmor on Ubuntu 23.10+). Run \`${this.setupCommand}\` on the host once to allow it, then try again.`;
   }
 }
 

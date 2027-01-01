@@ -159,7 +159,7 @@ describe("server ownership", () => {
     }).pipe(Effect.provide(layerOwnership)),
   );
 
-  it.live("t3 serve refuses an owned state directory without a stack trace", () =>
+  it.live("up serve refuses an owned state directory without a stack trace", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -187,7 +187,7 @@ describe("server ownership", () => {
         { concurrency: "unbounded" },
       );
       assert.equal(exitCode, SERVER_EXIT_CODE_STATE_DIR_OWNED);
-      assert.include(output, `A T3 Code server already owns ${stateDir}.`);
+      assert.include(output, `An Up.computer server already owns ${stateDir}.`);
       assert.notInclude(output, "ServerAlreadyRunningError");
       assert.notInclude(output, "serverOwnership.ts:");
     }).pipe(Effect.provide(layerOwnership)),

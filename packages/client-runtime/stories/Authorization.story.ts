@@ -299,7 +299,7 @@ describe("Spec: Authorization, DPoP Renewal, and Relay Auth", () => {
   );
 
   it.effect(
-    "drops the T3 Connect routes of a machine the account no longer lists, and no data",
+    "drops the UpComputer Connect routes of a machine the account no longer lists, and no data",
     () => {
       const connectOnly = Story.Host.define("env-connect-only", {
         label: "Connect Only",

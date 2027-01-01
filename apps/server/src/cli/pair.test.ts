@@ -478,7 +478,7 @@ describe("up pair", () => {
   it.effect("ignores runtime state whose recorded pid is no longer alive", () =>
     withDescriptorServer((origin) =>
       Effect.gen(function* () {
-        const baseDir = yield* makeFixtureDir("t3 pair pid test-");
+        const baseDir = yield* makeFixtureDir("up pair pid test-");
         const statePath = NodePath.join(baseDir, "userdata", "server-runtime.json");
         const state = yield* makePersistedServerRuntimeState({
           config: { host: "127.0.0.1", devUrl: undefined },

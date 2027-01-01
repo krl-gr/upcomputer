@@ -170,7 +170,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
   );
 
   it.effect(
-    "a launch skips the T3 Connect status check of a T3 Connect machine it connects to",
+    "a launch skips the UpComputer Connect status check of an UpComputer Connect machine it connects to",
     () => {
       const [live, down, added, paired] = ["live", "down", "added", "paired"].map((name) =>
         Story.Host.define(`env-launch-${name}`, {
@@ -542,7 +542,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
   );
 
   it.effect(
-    "a route that answers no upgrade makes way for T3 Connect after its ticket socket",
+    "a route that answers no upgrade makes way for UpComputer Connect after its ticket socket",
     () => {
       const relay = "https://two-routes.example.test";
       const direct = "http://192.168.1.60:3773";
@@ -703,7 +703,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
   // The first sync fails at once on a closed socket, and hangs on a silent one.
   for (const headerSockets of ["closed", "silent"] as const) {
     it.effect(
-      `a LAN host lost after its ${headerSockets} header socket opened makes way for T3 Connect`,
+      `a LAN host lost after its ${headerSockets} header socket opened makes way for UpComputer Connect`,
       () => {
         const relay = "https://lost-lan.example.test";
         const direct = "http://192.168.1.67:3773";
@@ -1319,7 +1319,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
       Connection.expectState(box, { phase: "connected", prepared: { httpBaseUrl: RELAY } }),
     ];
 
-    it.effect("moves a session to T3 Connect as soon as the LAN is gone, without a reconnect", () =>
+    it.effect("moves a session to UpComputer Connect as soon as the LAN is gone, without a reconnect", () =>
       onLan("network-change-replaces-at-once", [
         Connection.watchPhases(box),
         setLanSilent(true),
@@ -1329,7 +1329,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
       ]),
     );
 
-    it.effect("goes straight to the LAN on coming home, not over T3 Connect again", () =>
+    it.effect("goes straight to the LAN on coming home, not over UpComputer Connect again", () =>
       onLan("network-change-comes-home", [
         setLanSilent(true),
         Story.Network.wakeup("network-changed"),
@@ -1573,7 +1573,7 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
       ]),
     );
 
-    it.effect("tries T3 Connect again while a dead LAN is still being checked", () =>
+    it.effect("tries UpComputer Connect again while a dead LAN is still being checked", () =>
       onLan("failed-relay-retries-beside-silent-lan", [
         setLanSilent(true),
         Auth.setHostFault(box, { wsTicket: { status: 503, once: true } }),

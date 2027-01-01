@@ -115,7 +115,7 @@ export function LinkedEnvironmentsList(props: {
       if (result.value.removed && result.value.endedThere !== true) {
         Dialog.alert(
           gt`${{ label: link.label }} did not answer`,
-          gt`Revoke "T3 Code · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
+          gt`Revoke "Up.computer · …" in ${{ label: link.label }}'s Sharing & access to end the session there too.`,
         );
       }
     } else if (!isAtomCommandInterrupted(result)) {

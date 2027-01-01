@@ -706,7 +706,7 @@ describe("withMessageSenderNote", () => {
         },
       },
       "Hi",
-      '[T3 Code: the agent in T3 thread "r" on another environment "e" sent this message, not the user. You are running on "Box", not on that environment.]\n\nHi',
+      '[Up.computer: the agent in Up.computer thread "r" on another environment "e" sent this message, not the user. You are running on "Box", not on that environment.]\n\nHi',
     ],
     [
       { createdBy: "user", creationSource: "web", scheduledTaskId: ScheduledTaskId.make("s") },

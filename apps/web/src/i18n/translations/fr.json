@@ -10385,7 +10385,7 @@
   "57b9b005b24f55c5": "Texte brut",
   "d09775b3946ffc98": "Assembleur",
   "eab743bce3abce63": "Brouillon non enregistré",
-  "c0397fa1652367e5": "Le stockage est peut-être plein. Copiez votre texte avant de recharger ou de fermer T3 Code.",
+  "c0397fa1652367e5": "Le stockage est peut-être plein. Copiez votre texte avant de recharger ou de fermer Up.computer.",
   "2e90146a23faa738": "Demandez ce que vous voulez. @ fichiers, $ skills, / commandes",
   "33d049d4935616a6": "Menu contextuel",
   "e692e031f82cd6d3": "Éditeur",
@@ -11236,7 +11236,7 @@
   "18d85c7136c84604": "Impossible de dissocier la pull request",
   "4a2528bddfc4b083": "La requête a échoué.",
   "b5fa95a459dfe3be": "Le fichier n’est pas une liste JSON valide, les raccourcis par défaut sont donc utilisés.",
-  "1b876df1fd637e68": "Cette version de T3 Code n’a aucune commande portant ce nom.",
+  "1b876df1fd637e68": "Cette version de Up.computer n’a aucune commande portant ce nom.",
   "579b0da24c1396aa": "Cette combinaison de touches n’est pas valide.",
   "ebc3309f59fae7d9": "La condition « when » n’est pas valide.",
   "2ecc9d24e7f62de7": "Cette entrée n’est pas un raccourci clavier valide.",
@@ -26665,7 +26665,7 @@
   ],
   "7d82ef78877d13cc": "Le dernier essai a échoué",
   "8970e5abf453eb43": "L’app de bureau de cette machine se ferme et se relance pour se mettre à jour.",
-  "8333c0f3842c63a9": "Redémarre T3 Code. Les fils en cours peuvent être interrompus.",
+  "8333c0f3842c63a9": "Redémarre Up.computer. Les fils en cours peuvent être interrompus.",
   "8989a7161d9ee018": "Permet à d’autres appareils d’ouvrir les serveurs locaux de cette machine : onglets de navigateur chargés sur l’appareil, Ouvrir sur cet appareil et redirection de ports. Désactivé : les onglets du navigateur sont diffusés depuis cette machine.",
   "5eb790ca0f90e09a": "Autoriser le tunnel d’aperçu",
   "320abbac2c297ca3": "Activer l’accès réseau ?",
@@ -28281,7 +28281,7 @@
   "4db91e06263028d3": "Modifier la clause when du nouveau raccourci clavier",
   "b5efb85b6c107222": "Annuler le nouveau raccourci clavier",
   "e742dda6f2e965a4": "Nouveau raccourci clavier",
-  "c2a743b8e7c80e56": "T3 Code ignore ces entrées de keybindings.json jusqu’à ce qu’elles soient corrigées ou supprimées.",
+  "c2a743b8e7c80e56": "Up.computer ignore ces entrées de keybindings.json jusqu’à ce qu’elles soient corrigées ou supprimées.",
   "a6b2496af352c6c2": "Le navigateur peut intercepter certains raccourcis en premier. L’app de bureau les reçoit tous.",
   "ef443da2fcc2c71f": "Le fichier des raccourcis clavier n’a pas été ouvert.",
   "d311efa3f66c37c2": "Impossible d’enregistrer le raccourci clavier",
@@ -28309,8 +28309,8 @@
   "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
   "2f50aa20dc2b1bf0": "Groupes de fils",
   "ed0863a7b6d80508": "Masque e-mails, adresses IP et clés API à l'écran.",
-  "7614d9646b667b1e": "Garde T3 Code dans la zone de notification à la fermeture. Quitte normalement sans zone dédiée.",
-  "f54113066130dd7e": "Garde T3 Code dans la zone de notification à la fermeture pour garder les agents actifs.",
+  "7614d9646b667b1e": "Garde Up.computer dans la zone de notification à la fermeture. Quitte normalement sans zone dédiée.",
+  "f54113066130dd7e": "Garde Up.computer dans la zone de notification à la fermeture pour garder les agents actifs.",
   "5e44213d3518a6cd": "bêta groupe fils liés barre latérale machines ajouter à un groupe déplacer vers un groupe organiser par sujet projets forks sous-agents",
   "e74365d6a749236e": "barre latérale classique lignes de dossier multiligne branche détails pull request",
   "6601877529f4e924": "Lignes de dossier sur deux lignes",
@@ -34340,7 +34340,7 @@
   "f2b9f0ec0a0cdd88": "Impossible de lancer le téléchargement de la mise à jour",
   "090e7070ddac5217": "Recherche de mises à jour…",
   "29ae57a173db626e": "Aucune version plus récente n’est encore disponible.",
-  "01debcd199cb3fbe": "Cette app requiert un T3 Code plus récent là-bas.",
+  "01debcd199cb3fbe": "Cette app requiert un Up.computer plus récent là-bas.",
   "87f0262a354172ab": "Un build plus récent de cette version",
   "b6ba202011db0af1": [
     "Actuellement ",
@@ -38313,7 +38313,7 @@
   ],
   "169e4fc028407576": "Le désactiver pour un environnement empêche Claude, Codex et GitHub Copilot de l’y charger. Les autres agents continuent.",
   "b75cd15ebeeef2b5": "Dernière version connue de l’hôte",
-  "3945bcdfea44d57c": "T3 Connect est peut-être lent en ce moment, ou votre réseau le bloque peut-être. Réessayez dans quelques minutes ou essayez un autre réseau.",
+  "3945bcdfea44d57c": "UpComputer Connect est peut-être lent en ce moment, ou votre réseau le bloque peut-être. Réessayez dans quelques minutes ou essayez un autre réseau.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -38499,7 +38499,7 @@
       }
     ]
   ],
-  "55bc2646699f71dc": "Ouvrir votre T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Ouvrir votre Up.computer Wrapped 2026",
   "6f48899fbea9f978": "L’outil en ligne de commande de ce fournisseur est introuvable.",
   "9deda1e8c90d6d82": [
     "Non connecté · ",
@@ -38632,7 +38632,7 @@
     ],
     ". Choisissez-en un autre."
   ],
-  "886c18c47781f671": "T3 Code installe sa propre copie de Codex, puis vous connecte via votre navigateur.",
+  "886c18c47781f671": "Up.computer installe sa propre copie de Codex, puis vous connecte via votre navigateur.",
   "844d0b58acce190d": "Ajout…",
   "fc4d2ea1ab923309": [
     "Utilise la CLI Codex installée sur ",
@@ -38674,7 +38674,7 @@
   "912790f27bfcf28f": "Nom",
   "c4172aeb7f424acc": "Avancé",
   "830c0e56ada88a49": "Utiliser plutôt la CLI Codex",
-  "676b5751c35f3c2e": "Avec un compte ChatGPT, T3 Code installe sa propre copie de Codex et la connecte via votre navigateur.",
+  "676b5751c35f3c2e": "Avec un compte ChatGPT, Up.computer installe sa propre copie de Codex et la connecte via votre navigateur.",
   "a797bb542d5b28e5": "Utiliser la CLI Codex",
   "3acb3ded546dd009": [
     "Version ",
@@ -38809,7 +38809,7 @@
   "8dc285159861f5c6": "Dossier de configuration",
   "754cfe546c4ca89f": "Dossier du compte",
   "1cd8d919f66783f2": "Inverser la condition",
-  "1e82c15208d73f0d": "La copie de Codex installée par T3 Code.",
+  "1e82c15208d73f0d": "La copie de Codex installée par Up.computer.",
   "49bce89fbd863d75": "Rester actif dans la zone de notification",
   "1e9a035939d073a1": "Ouvre n'importe quel fil dans sa propre fenêtre depuis l'en-tête ou le menu contextuel.",
   "7263725d90c38e3d": "Activer les notifications",
@@ -38837,14 +38837,14 @@
     [
       "provider"
     ],
-    " en dehors de T3 Code."
+    " en dehors de Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Si ",
     [
       "provider"
     ],
-    " nécessite un compte, connectez-vous en dehors de T3 Code."
+    " nécessite un compte, connectez-vous en dehors de Up.computer."
   ],
   "a4122720df3b4983": [
     "Installez ",
@@ -38853,7 +38853,7 @@
     ],
     " pour vous connecter."
   ],
-  "660d877024608ca5": "T3 Code ne peut pas déterminer si vous êtes connecté.",
+  "660d877024608ca5": "Up.computer ne peut pas déterminer si vous êtes connecté.",
   "d8845dd7a67b22d2": "Non connecté.",
   "17d92bc7d0d96b75": "Changer de compte",
   "6807a49afa0a3a1a": "Se connecter avec",
@@ -38903,7 +38903,7 @@
         "v": "v"
       }
     },
-    ", que cette version de T3 Code n’inclut pas. Ses paramètres sont conservés."
+    ", que cette version de Up.computer n’inclut pas. Ses paramètres sont conservés."
   ],
   "d6494eca8dfe4e45": [
     "Les ID de modèle doivent comporter ",
@@ -38978,7 +38978,7 @@
   "da416e6391e24b47": "Depuis l’ACP Registry, par exemple devin.",
   "fcbc7f7fe0d10ae4": "S’exécute à la place du programme du registre.",
   "b42f06e659480a8b": "ID d’une méthode de connexion proposée par l’agent.",
-  "2ca0359ad643384d": "Laissez vide et T3 Code en démarre un.",
+  "2ca0359ad643384d": "Laissez vide et Up.computer en démarre un.",
   "6cc2a57cc714f6f8": "Uniquement si ce serveur en demande un.",
   "f32851a69a452712": "Arguments supplémentaires pour pi --mode rpc.",
   "2a89ab4eaa034e67": "Nécessite Kiro Pro ou supérieur.",
@@ -39095,7 +39095,7 @@
     " installé"
   ],
   "0cfa6de6ef93102e": "Vérifiez la commande ci-dessous.",
-  "60a546c40e854fe1": "T3 Code ne peut pas l’installer ici. Installez-le vous-même ou définissez sa commande ci-dessous.",
+  "60a546c40e854fe1": "Up.computer ne peut pas l’installer ici. Installez-le vous-même ou définissez sa commande ci-dessous.",
   "8e6c8c07eba842cb": [
     "Impossible d’installer ",
     [
@@ -39440,7 +39440,7 @@
       "i": 1,
       "v": "v"
     },
-    " dans T3 Code.",
+    " dans Up.computer.",
     " ",
     {
       "t": "InlineButton",
@@ -39479,11 +39479,11 @@
   "e4bb872214805946": "Ce modèle personnalisé n’existe plus.",
   "d2917d2696aabe50": "lecture…",
   "f1a98f131e72cfba": "hors ligne",
-  "e0bdd7d225eadf12": "mettez T3 Code à jour sur cette machine",
+  "e0bdd7d225eadf12": "mettez Up.computer à jour sur cette machine",
   "f9c3c5c2df1da30a": "pas d’accès à son historique",
   "376bf97e90a3413a": "lecture impossible",
   "c91c0d0d26e881d1": "Pas assez de prompts.",
-  "e1b3ecf86793b1be": "Votre année dans T3 Code.",
+  "e1b3ecf86793b1be": "Votre année dans Up.computer.",
   "c404674ac931b4cd": "Connexion…",
   "1787dd2b8d4ac56f": "Connecter des appareils",
   "7a3993309ef1ada6": "Tout connecter",
@@ -39914,7 +39914,7 @@
       }
     },
     " ",
-    "d’agents dans T3 Code."
+    "d’agents dans Up.computer."
   ],
   "8470facbfc055ea5": [
     "Vous avez surtout sollicité ",
@@ -40008,7 +40008,7 @@
       }
     },
     " ",
-    "dans T3 Code."
+    "dans Up.computer."
   ],
   "9d23a74df771196d": [
     "Vos outils ont coûté au moins",
@@ -40035,7 +40035,7 @@
       }
     },
     " ",
-    "des gens dans T3 Code."
+    "des gens dans Up.computer."
   ],
   "acd2a5f89f5a7877": [
     {
@@ -40064,7 +40064,7 @@
       "i": 3,
       "v": "v"
     },
-    " dans T3 Code."
+    " dans Up.computer."
   ],
   "5d1951ee221f5dfd": [
     {
@@ -40076,7 +40076,7 @@
       }
     },
     " ",
-    "dans T3 Code ces 30 derniers jours."
+    "dans Up.computer ces 30 derniers jours."
   ],
   "baa28638e334e276": [
     {
@@ -40090,9 +40090,9 @@
       "i": 1,
       "v": "v"
     },
-    " dans T3 Code"
+    " dans Up.computer"
   ],
-  "9e6821a6eabcd002": "T3 Code uniquement",
+  "9e6821a6eabcd002": "Up.computer uniquement",
   "d62b2c47eea7ba1a": [
     "Aux prix de l’API depuis le ",
     {
@@ -40101,7 +40101,7 @@
     },
     ", pas ce que vous avez payé."
   ],
-  "e76acdcc02588780": "Le classement compare seulement les dépenses dans T3 Code.",
+  "e76acdcc02588780": "Le classement compare seulement les dépenses dans Up.computer.",
   "be1562800f695b94": [
     "Vous avez essayé ",
     {
@@ -40407,7 +40407,7 @@
     },
     "."
   ],
-  "a0a0e1c0314f8362": "Tout le monde dans T3 Code",
+  "a0a0e1c0314f8362": "Tout le monde dans Up.computer",
   "330a94b4122f5787": [
     {
       "i": 1,
@@ -40666,7 +40666,7 @@
   "4bd649d50a5475c7": "Sombre",
   "a9d328cedab978fc": "Clair",
   "29d6df5bced2c82b": [
-    "Carte à partager T3 Code Wrapped ",
+    "Carte à partager Up.computer Wrapped ",
     [
       "year"
     ]
@@ -40699,7 +40699,7 @@
   ],
   "b63d4751811bce1d": "Il a déjà été retiré ou associé à nouveau. Vérifiez la liste mise à jour et réessayez.",
   "344b046f45cf423f": "Replier les mises à jour en arrière-plan",
-  "9690c2d52c75b8dc": "Laisse les invités regarder et suggérer des messages. Connectez-vous à T3 Connect pour activer.",
+  "9690c2d52c75b8dc": "Laisse les invités regarder et suggérer des messages. Connectez-vous à UpComputer Connect pour activer.",
   "c3bfffbc4ec4132e": "Laisse les invités regarder et suggérer des messages.",
   "d5bb83c5a9dc2b6a": "bêta replier masquer sous-agent revue pull request suivi statut réponses chat",
   "0f50fb9f56cfb67d": "Créez un lien sur une machine : Paramètres → Partage et accès → Clients → Créer un lien, puis collez son code ici.",
@@ -40877,7 +40877,7 @@
   "029063c683ffe8dd": "Masquer l’avis sur la CLI Codex",
   "40215cd776297d87": "Passer à la CLI Codex",
   "7227016328e58d3a": "Changez en quelques clics et gardez le même compte.",
-  "28280c54dc9fcbf6": "Mettez à jour T3 Code dans cet environnement pour passer à la CLI Codex.",
+  "28280c54dc9fcbf6": "Mettez à jour Up.computer dans cet environnement pour passer à la CLI Codex.",
   "cce0734cafc2cf92": "Connexion ChatGPT",
   "1450872c6fa58d25": "Revenez en arrière si la connexion à la CLI Codex échoue ou utilise le mauvais compte.",
   "8f9036e4b9277d0d": "Revenir",
@@ -41414,7 +41414,7 @@
     [
       "folder"
     ],
-    ". Si les données de T3 Code sont ailleurs, saisissez ce dossier."
+    ". Si les données de Up.computer sont ailleurs, saisissez ce dossier."
   ],
   "f29fa3d96bd63b99": "En général, c'est ~/.t3. Saisissez le dossier si vous l'avez déplacé.",
   "de8276009c9ce2a0": "Dossier de données de T3 Code",
@@ -41832,10 +41832,10 @@
       "i": 1,
       "v": "v"
     },
-    ". Rien n'a été perdu dans T3 Code."
+    ". Rien n'a été perdu dans Up.computer."
   ],
   "ab1537ba50c3e0ce": [
-    "Gardez le dossier ~/.t3/worktrees. Y travailleront encore : ",
+    "Gardez le dossier ~/.upcomputer/worktrees. Y travailleront encore : ",
     {
       "i": 1,
       "v": "v"
@@ -41852,7 +41852,7 @@
       "i": 1,
       "v": "v"
     },
-    ". Les nouveaux fils créés dans T3 Code apparaîtront ici."
+    ". Les nouveaux fils créés dans Up.computer apparaîtront ici."
   ],
   "e5eeaabcbaa537ca": [
     "Installation : ",
@@ -42091,7 +42091,7 @@
     [
       "folder"
     ],
-    " sont endommagées ou incomplètes. Ouvrez T3 Code une fois pour vérifier qu'il fonctionne, puis réessayez. Rien n'a été modifié."
+    " sont endommagées ou incomplètes. Ouvrez Up.computer une fois pour vérifier qu'il fonctionne, puis réessayez. Rien n'a été modifié."
   ],
   "b73d02b30807b4dc": [
     "Installé dans WSL (",

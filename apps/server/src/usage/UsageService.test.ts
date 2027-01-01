@@ -4505,7 +4505,7 @@ describe("UsageService", () => {
       }),
   );
 
-  it.effect("counts a Pi session as T3 Code's by its stored file, for Pi's records only", () =>
+  it.effect("counts a Pi session as Up.computer's by its stored file, for Pi's records only", () =>
     Effect.gen(function* () {
       const { home, settings, transcript } = yield* setup;
       const dir = NodePath.join(home, "pi", "sessions", "project");

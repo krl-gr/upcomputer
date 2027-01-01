@@ -579,7 +579,7 @@ export function ProviderInstanceDetail({
                   <InlineCodeText>{problem}</InlineCodeText>
                 </p>
               ) : null}
-              {/* Shown where T3 Code can't run it, or its own try did not work. */}
+              {/* Shown where Up.computer can't run it, or its own try did not work. */}
               {advisory.updateCommand && (!canRunUpdate || problem) ? (
                 <ManualCommand command={advisory.updateCommand} name={name} />
               ) : null}
@@ -679,7 +679,7 @@ export function ProviderInstanceDetail({
                     <code className="text-foreground">
                       <Var>{String(instance.driver)}</Var>
                     </code>
-                    , which this version of T3 Code doesn't include. Its settings are kept.
+                    , which this version of Up.computer doesn't include. Its settings are kept.
                   </T>
                 )
               }

@@ -155,7 +155,7 @@ export function classifyReachability(
   ) {
     return fail(
       "edge_unreachable",
-      `The T3 Code server could not reach Cloudflare on TCP port ${TUNNEL_EDGE_PORT} (${facts.edgeErrors.join(", ")}).`,
+      `The Up.computer server could not reach Cloudflare on TCP port ${TUNNEL_EDGE_PORT} (${facts.edgeErrors.join(", ")}).`,
       exitNode
         ? `tailscale set --exit-node=   (or allow outbound ${TUNNEL_EDGE_PORT} on that network)`
         : `Allow outbound TCP and UDP port ${TUNNEL_EDGE_PORT}, or turn off the VPN or firewall that blocks it.`,
@@ -172,8 +172,8 @@ export function classifyReachability(
   if (facts.connectorStalled) {
     return fail(
       "connector_not_ready",
-      `The T3 Code server reached Cloudflare on TCP port ${TUNNEL_EDGE_PORT}, but cloudflared has not connected for over 3 minutes.`,
-      "Check relay-client.ndjson in T3 Code's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
+      `The Up.computer server reached Cloudflare on TCP port ${TUNNEL_EDGE_PORT}, but cloudflared has not connected for over 3 minutes.`,
+      "Check relay-client.ndjson in Up.computer's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
       "Cloudflare may be rejecting the tunnel, or this machine may be stuck verifying Cloudflare's certificate.",
     );
   }
@@ -223,8 +223,8 @@ export function classifyReachability(
     if (endpoint.existsPublicly === false) {
       return fail(
         "dns_failed",
-        "The T3 Connect address is missing from public DNS.",
-        "Wait. T3 Code asks T3 Connect to publish it again after 5 minutes, and it can take 30 more to appear. If it stays, turn T3 Connect off and on in Settings.",
+        "The UpComputer Connect address is missing from public DNS.",
+        "Wait. Up.computer asks UpComputer Connect to publish it again after 5 minutes, and it can take 30 more to appear. If it stays, turn UpComputer Connect off and on in Settings.",
       );
     }
     return fail(

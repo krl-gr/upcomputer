@@ -83,10 +83,10 @@ function recoveryHint(error: RelayProtectedError): string {
       return "Run `up connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `up connect logout`, then run `up connect` again. Restart Up.computer after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
       if (error.reason === "environment_key_mismatch") {
-        return "T3 Connect already has this environment linked with a different key. Unlink it in T3 Connect, run `t3 connect link`, then restart T3 Code on this machine.";
+        return "UpComputer Connect already has this environment linked with a different key. Unlink it in UpComputer Connect, run `up connect link`, then restart Up.computer on this machine.";
       }
       if (error.reason === "link_removed") {
-        return "This machine is no longer on the signed-in T3 Connect account. To add it back, run `t3 connect link`, then restart T3 Code.";
+        return "This machine is no longer on the signed-in UpComputer Connect account. To add it back, run `up connect link`, then restart Up.computer.";
       }
       return "Check this machine's date and time, update Up.computer, then restart it.";
     case "RelayEnvironmentLinkProofExpiredError":

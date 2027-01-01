@@ -6640,7 +6640,7 @@ describe("OrchestratorMcpService thread stop", () => {
           commandId: CommandId.make("continue"),
           threadId,
           messageId: MessageId.make("message:continue"),
-          text: "Note: the T3 server restarted.",
+          text: "Note: the Up.computer server restarted.",
           attachments: [],
           dispatchMode: { type: "start_immediately" },
           restartContinuationOfRunId: cut.id,

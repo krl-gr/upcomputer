@@ -189,9 +189,9 @@ export const mcpToolSession = (
       const errorEnvelope = yield* readJsonRpcErrorResponse(response);
       return yield* new AcpMcpBridgeError(
         errorEnvelope === null
-          ? { message: `T3 Code MCP endpoint responded with HTTP ${response.status}.` }
+          ? { message: `Up.computer MCP endpoint responded with HTTP ${response.status}.` }
           : {
-              message: `T3 Code MCP endpoint responded with HTTP ${response.status}: ${errorEnvelope.error.message}`,
+              message: `Up.computer MCP endpoint responded with HTTP ${response.status}: ${errorEnvelope.error.message}`,
               cause: errorEnvelope,
               rpcError: { code: errorEnvelope.error.code, message: errorEnvelope.error.message },
             },
@@ -380,7 +380,7 @@ export function runAcpMcpStdioBridge(options: AcpMcpStdioBridgeOptions): Effect.
             ? deliverReply({ ...errorEnvelope, id: envelope.id }, batchReply)
             : respondWithError(
                 envelope.id,
-                `T3 Code MCP endpoint responded with HTTP ${response.status}.`,
+                `Up.computer MCP endpoint responded with HTTP ${response.status}.`,
                 -32603,
                 batchReply,
               );
@@ -406,7 +406,7 @@ export function runAcpMcpStdioBridge(options: AcpMcpStdioBridgeOptions): Effect.
           const error = Cause.squash(cause);
           return respondWithError(
             envelope.id,
-            `T3 Code MCP bridge request failed: ${error instanceof Error ? error.message : String(error)}`,
+            `Up.computer MCP bridge request failed: ${error instanceof Error ? error.message : String(error)}`,
             -32603,
             batchReply,
           );

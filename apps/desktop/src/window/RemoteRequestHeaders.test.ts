@@ -56,7 +56,7 @@ describe("RemoteRequestHeaders", () => {
     });
   });
 
-  it("names T3 Code to Clerk's frontend API and keeps its other headers", () => {
+  it("names Up.computer to Clerk's frontend API and keeps its other headers", () => {
     const originHeaders = { Origin: "t3code://app", "Sec-Fetch-Site": "cross-site" };
     for (const [url, otherHeaders] of [
       ["https://clerk.t3.codes/v1/client", originHeaders],

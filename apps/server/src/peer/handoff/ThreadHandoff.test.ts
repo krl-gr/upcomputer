@@ -892,7 +892,7 @@ it.live("a move to an older machine leaves the context behind, not the messages"
       const arrived = new Set(there.messages.map(({ text }) => text));
       expect(messages.filter(({ text }) => !arrived.has(text))).toEqual([]);
       const [firstTurn] = yield* Ref.get(boxTurns);
-      expect(firstTurn?.text).toContain("T3 Code on this machine is older");
+      expect(firstTurn?.text).toContain("Up.computer on this machine is older");
     }),
   ).pipe(Effect.provide(layerTestHost)),
 );
@@ -1062,7 +1062,7 @@ it.live.each([
       expect(firstTurn?.text).toContain("USER_CORRECTION");
       expect(firstTurn?.text).toContain('scheduled task "scheduled-task:nightly" sent this prompt');
       expect(firstTurn?.text).toContain(
-        'the agent in T3 thread "thread:laptop-reviewer" on another environment "environment-laptop" sent this message, not the user. You are running on "Box"',
+        'the agent in Up.computer thread "thread:laptop-reviewer" on another environment "environment-laptop" sent this message, not the user. You are running on "Box"',
       );
     }),
   ).pipe(Effect.provide(layerTestHost)),

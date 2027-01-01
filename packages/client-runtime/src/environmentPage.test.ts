@@ -74,7 +74,7 @@ it("offers an update only where the server can take it, and always asks for one 
   expect(view({ config: null, connected: false, outdated: true }).offer?.kind).toBe("install");
 });
 
-it("calls the tunnel of a machine on the LAN ready only once T3 Connect says so", () => {
+it("calls the tunnel of a machine on the LAN ready only once UpComputer Connect says so", () => {
   const environmentId = EnvironmentId.make("machine");
   const routeTo = (target: ConnectionTarget) => ({ target, profile: Option.none() });
   const tunnel = routeTo(new RelayConnectionTarget({ environmentId, label: "Machine" }));

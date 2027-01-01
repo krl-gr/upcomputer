@@ -248,7 +248,7 @@ describe("AcpMcpOverAcpBridge", () => {
         .pipe(Effect.flip);
       expect(toAcpRequestError(httpFailure).toProtocolError()).toEqual({
         code: -32603,
-        message: "T3 Code MCP endpoint responded with HTTP 401.",
+        message: "Up.computer MCP endpoint responded with HTTP 401.",
       });
     }),
   );

@@ -356,7 +356,7 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
   // input only, and only if no other extension changed its length, or they could hide a skill.
   let inlineContext: { length: number; promptLength: number; code: number[] } | undefined;
   pi.registerCommand(piMcpConfig.INLINE_CONTEXT_COMMAND, {
-    description: "Tell T3 Code's skill loader which parts of the next prompt name no skill",
+    description: "Tell Up.computer's skill loader which parts of the next prompt name no skill",
     handler: async (args) => {
       const [length = 0, promptLength = 0, ...code] = args.trim().split(" ").map(Number);
       inlineContext = { length, promptLength, code };

@@ -10493,7 +10493,7 @@
   "57b9b005b24f55c5": "Oformaterad text",
   "d09775b3946ffc98": "Assembler",
   "eab743bce3abce63": "Utkastet sparades inte",
-  "c0397fa1652367e5": "Lagringsutrymmet kan vara fullt. Kopiera din text innan du laddar om eller stänger T3 Code.",
+  "c0397fa1652367e5": "Lagringsutrymmet kan vara fullt. Kopiera din text innan du laddar om eller stänger Up.computer.",
   "2e90146a23faa738": "Fråga vad som helst. @ filer, $ färdigheter, / kommandon",
   "33d049d4935616a6": "Snabbmeny",
   "e692e031f82cd6d3": "Redigerare",
@@ -11344,7 +11344,7 @@
   "18d85c7136c84604": "Det gick inte att ta bort länken till pull request",
   "4a2528bddfc4b083": "Begäran misslyckades.",
   "b5fa95a459dfe3be": "Filen är inte en giltig JSON-lista, så standardkortkommandona används.",
-  "1b876df1fd637e68": "Den här versionen av T3 Code har inget kommando med det här namnet.",
+  "1b876df1fd637e68": "Den här versionen av Up.computer har inget kommando med det här namnet.",
   "579b0da24c1396aa": "Det här är inte en giltig tangentkombination.",
   "ebc3309f59fae7d9": "Villkoret ”when” är ogiltigt.",
   "2ecc9d24e7f62de7": "Den här posten är inte ett giltigt kortkommando.",
@@ -26813,7 +26813,7 @@
   ],
   "7d82ef78877d13cc": "Senaste försöket misslyckades",
   "8970e5abf453eb43": "Skrivbordsappen på den här maskinen stängs och startas om för att uppdateras.",
-  "8333c0f3842c63a9": "Startar om T3 Code. Trådar som körs kan avbrytas.",
+  "8333c0f3842c63a9": "Startar om Up.computer. Trådar som körs kan avbrytas.",
   "8989a7161d9ee018": "Låter andra enheter öppna den här datorns lokala servrar: webbläsarflikar som läses in på enheten, Öppna på den här enheten och portvidarebefordran. Av: webbläsarflikar strömmas från den här datorn.",
   "5eb790ca0f90e09a": "Tillåt förhandsgranskningstunneln",
   "320abbac2c297ca3": "Aktivera nätverksåtkomst?",
@@ -28430,7 +28430,7 @@
   "4db91e06263028d3": "Redigera when-villkor för nytt kortkommando",
   "b5efb85b6c107222": "Avbryt nytt kortkommando",
   "e742dda6f2e965a4": "Nytt kortkommando",
-  "c2a743b8e7c80e56": "T3 Code ignorerar de här posterna i keybindings.json tills de har rättats eller tagits bort.",
+  "c2a743b8e7c80e56": "Up.computer ignorerar de här posterna i keybindings.json tills de har rättats eller tagits bort.",
   "a6b2496af352c6c2": "Webbläsaren kan fånga vissa kortkommandon först. Skrivbordsappen tar emot alla.",
   "ef443da2fcc2c71f": "Filen med kortkommandon öppnades inte.",
   "d311efa3f66c37c2": "Det gick inte att spara kortkommandot",
@@ -28458,8 +28458,8 @@
   "ccc1e5c173b087a2": "Enkelt sidofält (gruppera per projekt)",
   "2f50aa20dc2b1bf0": "Trådgrupper",
   "ed0863a7b6d80508": "Maskera e-post, IP-adresser och API-nycklar på skärmen.",
-  "7614d9646b667b1e": "Behåll T3 Code i systemfältet vid stängning. Avslutar normalt om systemfält saknas.",
-  "f54113066130dd7e": "Behåll T3 Code i systemfältet vid stängning så att agenter fortsätter vara aktiva.",
+  "7614d9646b667b1e": "Behåll Up.computer i systemfältet vid stängning. Avslutar normalt om systemfält saknas.",
+  "f54113066130dd7e": "Behåll Up.computer i systemfältet vid stängning så att agenter fortsätter vara aktiva.",
   "5e44213d3518a6cd": "beta grupp relaterade trådar sidofält datorer lägg till i grupp flytta till grupp organisera efter ämne projekt förgreningar subagenter",
   "e74365d6a749236e": "enkelt sidofält mapprader flera rader gren pull request detaljer",
   "6601877529f4e924": "Mapprader på två rader",
@@ -34528,7 +34528,7 @@
   "f2b9f0ec0a0cdd88": "Kunde inte starta nedladdningen av uppdateringen",
   "090e7070ddac5217": "Söker efter uppdateringar…",
   "29ae57a173db626e": "Ingen nyare version är tillgänglig än.",
-  "01debcd199cb3fbe": "Appen behöver en nyare T3 Code där.",
+  "01debcd199cb3fbe": "Appen behöver en nyare Up.computer där.",
   "87f0262a354172ab": "Ett nyare bygge av den här versionen",
   "b6ba202011db0af1": [
     "Nu ",
@@ -38468,7 +38468,7 @@
   ],
   "169e4fc028407576": "Om du stänger av den i en miljö slutar Claude, Codex och GitHub Copilot läsa in den där. Andra agenter gör det fortfarande.",
   "b75cd15ebeeef2b5": "Senast kända värdversion",
-  "3945bcdfea44d57c": "T3 Connect kan vara långsamt just nu, eller så kanske ditt nätverk blockerar det. Försök igen om några minuter eller prova ett annat nätverk.",
+  "3945bcdfea44d57c": "UpComputer Connect kan vara långsamt just nu, eller så kanske ditt nätverk blockerar det. Försök igen om några minuter eller prova ett annat nätverk.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -38657,7 +38657,7 @@
       }
     ]
   ],
-  "55bc2646699f71dc": "Öppna ditt T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Öppna ditt Up.computer Wrapped 2026",
   "6f48899fbea9f978": "Leverantörens kommandoradsverktyg hittades inte.",
   "9deda1e8c90d6d82": [
     "Inte inloggad · ",
@@ -38790,7 +38790,7 @@
     ],
     ". Välj ett annat."
   ],
-  "886c18c47781f671": "T3 Code installerar en egen kopia av Codex och loggar sedan in via webbläsaren.",
+  "886c18c47781f671": "Up.computer installerar en egen kopia av Codex och loggar sedan in via webbläsaren.",
   "844d0b58acce190d": "Lägger till…",
   "fc4d2ea1ab923309": [
     "Använder Codex CLI på ",
@@ -38832,7 +38832,7 @@
   "912790f27bfcf28f": "Namn",
   "c4172aeb7f424acc": "Avancerat",
   "830c0e56ada88a49": "Använd Codex CLI i stället",
-  "676b5751c35f3c2e": "Med ett ChatGPT-konto installerar T3 Code en egen kopia av Codex och loggar in den via webbläsaren.",
+  "676b5751c35f3c2e": "Med ett ChatGPT-konto installerar Up.computer en egen kopia av Codex och loggar in den via webbläsaren.",
   "a797bb542d5b28e5": "Använd Codex CLI",
   "3acb3ded546dd009": [
     "Version ",
@@ -38967,7 +38967,7 @@
   "8dc285159861f5c6": "Konfigurationsmapp",
   "754cfe546c4ca89f": "Kontomapp",
   "1cd8d919f66783f2": "Negera villkor",
-  "1e82c15208d73f0d": "Den kopia av Codex som T3 Code har installerat.",
+  "1e82c15208d73f0d": "Den kopia av Codex som Up.computer har installerat.",
   "49bce89fbd863d75": "Fortsätt köra i systemfältet",
   "1e9a035939d073a1": "Öppna valfri tråd i ett eget fönster från rubriken eller högerklicksmenyn.",
   "7263725d90c38e3d": "Slå på aviseringar",
@@ -38995,14 +38995,14 @@
     [
       "provider"
     ],
-    " utanför T3 Code."
+    " utanför Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Om ",
     [
       "provider"
     ],
-    " kräver ett konto loggar du in utanför T3 Code."
+    " kräver ett konto loggar du in utanför Up.computer."
   ],
   "a4122720df3b4983": [
     "Installera ",
@@ -39011,7 +39011,7 @@
     ],
     " för att logga in."
   ],
-  "660d877024608ca5": "T3 Code kan inte avgöra om du är inloggad.",
+  "660d877024608ca5": "Up.computer kan inte avgöra om du är inloggad.",
   "d8845dd7a67b22d2": "Inte ansluten.",
   "17d92bc7d0d96b75": "Byt konto",
   "6807a49afa0a3a1a": "Logga in med",
@@ -39061,7 +39061,7 @@
         "v": "v"
       }
     },
-    ", som inte ingår i den här versionen av T3 Code. Dess inställningar behålls."
+    ", som inte ingår i den här versionen av Up.computer. Dess inställningar behålls."
   ],
   "d6494eca8dfe4e45": [
     "Modell-ID:n får vara högst ",
@@ -39136,7 +39136,7 @@
   "da416e6391e24b47": "Från ACP Registry, till exempel devin.",
   "fcbc7f7fe0d10ae4": "Körs i stället för registrets program.",
   "b42f06e659480a8b": "ID för en inloggningsmetod som agenten erbjuder.",
-  "2ca0359ad643384d": "Lämna tomt så startar T3 Code en.",
+  "2ca0359ad643384d": "Lämna tomt så startar Up.computer en.",
   "6cc2a57cc714f6f8": "Bara om servern kräver ett.",
   "f32851a69a452712": "Extra argument för pi --mode rpc.",
   "2a89ab4eaa034e67": "Kräver Kiro Pro eller högre.",
@@ -39252,7 +39252,7 @@
     ]
   ],
   "0cfa6de6ef93102e": "Kontrollera kommandot nedan.",
-  "60a546c40e854fe1": "T3 Code kan inte installera det här. Installera själv eller ange kommandot nedan.",
+  "60a546c40e854fe1": "Up.computer kan inte installera det här. Installera själv eller ange kommandot nedan.",
   "8e6c8c07eba842cb": [
     "Kunde inte installera ",
     [
@@ -39578,7 +39578,7 @@
       "i": 1,
       "v": "v"
     },
-    "-konton i T3 Code.",
+    "-konton i Up.computer.",
     " ",
     {
       "t": "InlineButton",
@@ -39617,11 +39617,11 @@
   "e4bb872214805946": "Den anpassade modellen finns inte längre.",
   "d2917d2696aabe50": "läser…",
   "f1a98f131e72cfba": "offline",
-  "e0bdd7d225eadf12": "uppdatera T3 Code där",
+  "e0bdd7d225eadf12": "uppdatera Up.computer där",
   "f9c3c5c2df1da30a": "ingen åtkomst till historiken",
   "376bf97e90a3413a": "kunde inte läsas",
   "c91c0d0d26e881d1": "För få prompter.",
-  "e1b3ecf86793b1be": "Ditt år i T3 Code.",
+  "e1b3ecf86793b1be": "Ditt år i Up.computer.",
   "c404674ac931b4cd": "Ansluter…",
   "1787dd2b8d4ac56f": "Anslut enheter",
   "7a3993309ef1ada6": "Anslut alla",
@@ -40041,7 +40041,7 @@
     " också."
   ],
   "839557b7f03fdb2f": [
-    "Du körde agenter i T3 Code för minst",
+    "Du körde agenter i Up.computer för minst",
     " ",
     {
       "t": "Key",
@@ -40145,7 +40145,7 @@
       }
     },
     " ",
-    "var i T3 Code."
+    "var i Up.computer."
   ],
   "9d23a74df771196d": [
     "Dina verktyg kostade minst",
@@ -40172,7 +40172,7 @@
       }
     },
     " ",
-    "av alla i T3 Code."
+    "av alla i Up.computer."
   ],
   "acd2a5f89f5a7877": [
     {
@@ -40201,7 +40201,7 @@
       "i": 3,
       "v": "v"
     },
-    " i T3 Code."
+    " i Up.computer."
   ],
   "5d1951ee221f5dfd": [
     "Du använde",
@@ -40215,7 +40215,7 @@
       }
     },
     " ",
-    "i T3 Code de senaste 30 dagarna."
+    "i Up.computer de senaste 30 dagarna."
   ],
   "baa28638e334e276": [
     {
@@ -40229,9 +40229,9 @@
       "i": 1,
       "v": "v"
     },
-    " i T3 Code"
+    " i Up.computer"
   ],
-  "9e6821a6eabcd002": "Bara T3 Code",
+  "9e6821a6eabcd002": "Bara Up.computer",
   "d62b2c47eea7ba1a": [
     "Till API-priser sedan ",
     {
@@ -40240,7 +40240,7 @@
     },
     ", inte vad du betalade."
   ],
-  "e76acdcc02588780": "Rankningen jämför bara kostnader i T3 Code.",
+  "e76acdcc02588780": "Rankningen jämför bara kostnader i Up.computer.",
   "be1562800f695b94": [
     "Du testade ",
     {
@@ -40545,7 +40545,7 @@
     },
     "."
   ],
-  "a0a0e1c0314f8362": "Alla i T3 Code",
+  "a0a0e1c0314f8362": "Alla i Up.computer",
   "330a94b4122f5787": [
     {
       "i": 1,
@@ -40804,7 +40804,7 @@
   "4bd649d50a5475c7": "Mörk",
   "a9d328cedab978fc": "Ljus",
   "29d6df5bced2c82b": [
-    "Delningskort för T3 Code Wrapped ",
+    "Delningskort för Up.computer Wrapped ",
     [
       "year"
     ]
@@ -40839,7 +40839,7 @@
   ],
   "b63d4751811bce1d": "Den har redan tagits bort eller länkats igen. Kontrollera den uppdaterade listan och försök igen.",
   "344b046f45cf423f": "Fäll ihop bakgrundsuppdateringar",
-  "9690c2d52c75b8dc": "Låt gäster följa med och föreslå meddelanden. Logga in på T3 Connect för att aktivera.",
+  "9690c2d52c75b8dc": "Låt gäster följa med och föreslå meddelanden. Logga in på UpComputer Connect för att aktivera.",
   "c3bfffbc4ec4132e": "Låt gäster följa med och föreslå meddelanden.",
   "d5bb83c5a9dc2b6a": "beta fäll ihop dölj subagent granskning pull request bevaka status svar chatt",
   "0f50fb9f56cfb67d": "Skapa en länk på en dator: Inställningar → Delning och åtkomst → Klienter → Skapa länk, och klistra sedan in koden här.",
@@ -41014,7 +41014,7 @@
   "029063c683ffe8dd": "Stäng meddelandet om Codex CLI",
   "40215cd776297d87": "Byt till Codex CLI",
   "7227016328e58d3a": "Byt med några få klick och använd samma konto.",
-  "28280c54dc9fcbf6": "Uppdatera T3 Code i den här miljön för att byta till Codex CLI.",
+  "28280c54dc9fcbf6": "Uppdatera Up.computer i den här miljön för att byta till Codex CLI.",
   "cce0734cafc2cf92": "ChatGPT-anslutning",
   "1450872c6fa58d25": "Byt tillbaka om inloggningen i Codex CLI misslyckas eller använder fel konto.",
   "8f9036e4b9277d0d": "Byt tillbaka",
@@ -41551,7 +41551,7 @@
     [
       "folder"
     ],
-    ". Om du har T3 Codes data någon annanstans anger du den mappen."
+    ". Om du har data från Up.computer någon annanstans anger du den mappen."
   ],
   "f29fa3d96bd63b99": "Oftast är det ~/.t3. Ange mappen om du har flyttat den.",
   "de8276009c9ce2a0": "T3 Codes datamapp",
@@ -41965,10 +41965,10 @@
       "i": 1,
       "v": "v"
     },
-    ". Inget gick förlorat i T3 Code."
+    ". Inget gick förlorat i Up.computer."
   ],
   "ab1537ba50c3e0ce": [
-    "Behåll mappen ~/.t3/worktrees. Där fortsätter arbetet i: ",
+    "Behåll mappen ~/.upcomputer/worktrees. Där fortsätter arbetet i: ",
     {
       "i": 1,
       "v": "v"
@@ -41985,7 +41985,7 @@
       "i": 1,
       "v": "v"
     },
-    ". Nya trådar som du startar i T3 Code visas här för import."
+    ". Nya trådar som du startar i Up.computer visas här för import."
   ],
   "e5eeaabcbaa537ca": [
     "Installerar: ",
@@ -42224,7 +42224,7 @@
     [
       "folder"
     ],
-    " är skadad eller ofullständig. Öppna T3 Code en gång för att kontrollera att det fungerar och försök sedan igen. Inget ändrades."
+    " är skadad eller ofullständig. Öppna Up.computer en gång för att kontrollera att det fungerar och försök sedan igen. Inget ändrades."
   ],
   "b73d02b30807b4dc": [
     "Installerad i WSL (",

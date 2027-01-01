@@ -197,7 +197,7 @@ function Route(props: {
           separated
           {...(isPairedOverConnect(route)
             ? {
-                footer: m(msg("Removed when you sign out of T3 Connect or switch accounts.")),
+                footer: m(msg("Removed when you sign out of UpComputer Connect or switch accounts.")),
               }
             : {})}
         >
@@ -220,7 +220,7 @@ function Route(props: {
             title={m(msg({ context: "how a route was added" })`Added`)}
             detail={
               relay
-                ? m(msg`By ${{ product: "T3 Connect" }}`)
+                ? m(msg`By ${{ product: "UpComputer Connect" }}`)
                 : isLearned(route)
                   ? m(msg({ context: "how a route was added" })`Automatically`)
                   : isPairedOverConnect(route)
@@ -232,7 +232,7 @@ function Route(props: {
         {canPair ? (
           <GroupedSection
             key="pair"
-            footer={m(msg("Pair directly to keep working on this route when T3 Connect is down."))}
+            footer={m(msg("Pair directly to keep working on this route when UpComputer Connect is down."))}
           >
             <GroupedRow
               icon="link"

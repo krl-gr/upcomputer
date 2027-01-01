@@ -169,7 +169,7 @@ function McpServerForm({ editor }: { readonly editor: Editor }) {
         {mode.kind === "add" ? (
           <GroupedSection key="kind">
             <ChoiceMenuRow
-              label={m(msg("How T3 Code reaches it"))}
+              label={m(msg("How Up.computer reaches it"))}
               options={[
                 { id: "stdio", title: msg("Command") },
                 { id: "http", title: msg("URL") },

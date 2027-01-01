@@ -304,7 +304,7 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
               {canEnableNetworkAccess ? (
                 <T>
                   Network access is off, so this link has no QR code. To pair over your local
-                  network, turn on Network access in Sharing &amp; access. After <Var>T3 Code</Var>{" "}
+                  network, turn on Network access in Sharing &amp; access. After <Var>Up.computer</Var>{" "}
                   restarts, create a new link.
                 </T>
               ) : (

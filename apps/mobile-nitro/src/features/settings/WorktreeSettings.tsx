@@ -38,7 +38,7 @@ export function WorktreeLocationRow(props: {
       placeholder={
         field.mixed
           ? m(msg({ context: "values differ across targets" })`Mixed`)
-          : m(msg({ context: "worktrees go in the T3 home folder" })`Default`)
+          : m(msg({ context: "worktrees go in the Up.computer home folder" })`Default`)
       }
       verbatim
       disabled={props.disabled}

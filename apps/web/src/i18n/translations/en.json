@@ -10496,7 +10496,7 @@
   "57b9b005b24f55c5": "Plain text",
   "d09775b3946ffc98": "Assembly",
   "eab743bce3abce63": "Draft not saved",
-  "c0397fa1652367e5": "Storage may be full. Copy your text before you reload or close T3 Code.",
+  "c0397fa1652367e5": "Storage may be full. Copy your text before you reload or close Up.computer.",
   "2e90146a23faa738": "Ask anything. @ files, $ skills, / commands",
   "33d049d4935616a6": "Context menu",
   "e692e031f82cd6d3": "Editor",
@@ -11359,7 +11359,7 @@
   "18d85c7136c84604": "Unable to unlink pull request",
   "4a2528bddfc4b083": "The request failed.",
   "b5fa95a459dfe3be": "The file is not a valid JSON list, so the default shortcuts are in use.",
-  "1b876df1fd637e68": "This version of T3 Code has no command with this name.",
+  "1b876df1fd637e68": "This version of Up.computer has no command with this name.",
   "579b0da24c1396aa": "This is not a valid key combination.",
   "ebc3309f59fae7d9": "The “when” condition is not valid.",
   "2ecc9d24e7f62de7": "This entry is not a valid keybinding.",
@@ -26830,7 +26830,7 @@
   ],
   "7d82ef78877d13cc": "The last try failed",
   "8970e5abf453eb43": "The desktop app on this machine closes and relaunches to update.",
-  "8333c0f3842c63a9": "Restarts T3 Code. Running threads may be interrupted.",
+  "8333c0f3842c63a9": "Restarts Up.computer. Running threads may be interrupted.",
   "8989a7161d9ee018": "Lets other devices open this machine's local servers: browser tabs loaded on the device, Open on this device, and port forwarding. Off: browser tabs stream from this machine.",
   "5eb790ca0f90e09a": "Allow the preview tunnel",
   "320abbac2c297ca3": "Enable network access?",
@@ -28418,7 +28418,7 @@
   "4db91e06263028d3": "Edit when clause for new keybinding",
   "b5efb85b6c107222": "Cancel new keybinding",
   "e742dda6f2e965a4": "New keybinding",
-  "c2a743b8e7c80e56": "T3 Code ignores these entries in keybindings.json until they are fixed or removed.",
+  "c2a743b8e7c80e56": "Up.computer ignores these entries in keybindings.json until they are fixed or removed.",
   "a6b2496af352c6c2": "The browser may claim some shortcuts first. The desktop app receives them all.",
   "ef443da2fcc2c71f": "The keybindings file was not opened.",
   "d311efa3f66c37c2": "Unable to save keybinding",
@@ -28446,8 +28446,8 @@
   "ccc1e5c173b087a2": "Boring sidebar (group by project)",
   "2f50aa20dc2b1bf0": "Thread groups",
   "ed0863a7b6d80508": "Mask emails, IP addresses, and API keys on screen.",
-  "7614d9646b667b1e": "Keep T3 Code in the system tray when closed. Quits normally if no tray exists.",
-  "f54113066130dd7e": "Keep T3 Code in the system tray when closed so agents stay active.",
+  "7614d9646b667b1e": "Keep Up.computer in the system tray when closed. Quits normally if no tray exists.",
+  "f54113066130dd7e": "Keep Up.computer in the system tray when closed so agents stay active.",
   "5e44213d3518a6cd": "beta group related threads sidebar machines add to group move to group organize by topic projects forks subagents",
   "e74365d6a749236e": "boring sidebar folder rows multiline branch pull request details",
   "6601877529f4e924": "Two-line folder rows",
@@ -34504,7 +34504,7 @@
   "f2b9f0ec0a0cdd88": "Could not start update download",
   "090e7070ddac5217": "Checking for updates…",
   "29ae57a173db626e": "No newer version is available yet.",
-  "01debcd199cb3fbe": "This app needs a newer T3 Code there.",
+  "01debcd199cb3fbe": "This app needs a newer Up.computer there.",
   "87f0262a354172ab": "A newer build of this version",
   "b6ba202011db0af1": [
     "Now on ",
@@ -38463,7 +38463,7 @@
   ],
   "169e4fc028407576": "Turning it off for an environment stops Claude, Codex and GitHub Copilot from loading it there. Other agents still do.",
   "b75cd15ebeeef2b5": "Last known host version",
-  "3945bcdfea44d57c": "T3 Connect may be slow right now, or your network may be blocking it. Try again in a few minutes, or try another network.",
+  "3945bcdfea44d57c": "UpComputer Connect may be slow right now, or your network may be blocking it. Try again in a few minutes, or try another network.",
   "e48dba0e71d104c4": [
     "Snoozed, ",
     [
@@ -38652,7 +38652,7 @@
       }
     ]
   ],
-  "55bc2646699f71dc": "Open your T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Open your Up.computer Wrapped 2026",
   "6f48899fbea9f978": "This provider's command-line tool wasn't found.",
   "9deda1e8c90d6d82": [
     "Not signed in · ",
@@ -38787,7 +38787,7 @@
     ],
     ". Choose a different one."
   ],
-  "886c18c47781f671": "T3 Code installs its own copy of Codex, then signs in with your browser.",
+  "886c18c47781f671": "Up.computer installs its own copy of Codex, then signs in with your browser.",
   "844d0b58acce190d": "Adding…",
   "fc4d2ea1ab923309": [
     "Uses the Codex CLI on ",
@@ -38829,7 +38829,7 @@
   "912790f27bfcf28f": "Name",
   "c4172aeb7f424acc": "Advanced",
   "830c0e56ada88a49": "Use Codex CLI instead",
-  "676b5751c35f3c2e": "With a ChatGPT account, T3 Code installs its own copy of Codex and signs it in with your browser.",
+  "676b5751c35f3c2e": "With a ChatGPT account, Up.computer installs its own copy of Codex and signs it in with your browser.",
   "a797bb542d5b28e5": "Use the Codex CLI",
   "3acb3ded546dd009": [
     "Version ",
@@ -38965,7 +38965,7 @@
   "8dc285159861f5c6": "Config folder",
   "754cfe546c4ca89f": "Account folder",
   "1cd8d919f66783f2": "Negate condition",
-  "1e82c15208d73f0d": "The copy of Codex that T3 Code installed.",
+  "1e82c15208d73f0d": "The copy of Codex that Up.computer installed.",
   "49bce89fbd863d75": "Keep running in tray",
   "1e9a035939d073a1": "Open any thread in its own window from the header or right-click menu.",
   "7263725d90c38e3d": "Turn on notifications",
@@ -38993,14 +38993,14 @@
     [
       "provider"
     ],
-    " outside T3 Code."
+    " outside Up.computer."
   ],
   "d6823b7a5a62daea": [
     "If ",
     [
       "provider"
     ],
-    " needs an account, sign in outside T3 Code."
+    " needs an account, sign in outside Up.computer."
   ],
   "a4122720df3b4983": [
     "Install ",
@@ -39009,7 +39009,7 @@
     ],
     " to sign in."
   ],
-  "660d877024608ca5": "T3 Code can't tell whether you're signed in.",
+  "660d877024608ca5": "Up.computer can't tell whether you're signed in.",
   "d8845dd7a67b22d2": "Not connected.",
   "17d92bc7d0d96b75": "Switch account",
   "6807a49afa0a3a1a": "Sign in with",
@@ -39059,7 +39059,7 @@
         "v": "v"
       }
     },
-    ", which this version of T3 Code doesn't include. Its settings are kept."
+    ", which this version of Up.computer doesn't include. Its settings are kept."
   ],
   "d6494eca8dfe4e45": [
     "Model IDs must be ",
@@ -39134,7 +39134,7 @@
   "da416e6391e24b47": "From the ACP Registry, such as devin.",
   "fcbc7f7fe0d10ae4": "Runs instead of the registry's program.",
   "b42f06e659480a8b": "ID of a sign-in method the agent offers.",
-  "2ca0359ad643384d": "Leave empty and T3 Code starts one.",
+  "2ca0359ad643384d": "Leave empty and Up.computer starts one.",
   "6cc2a57cc714f6f8": "Only if that server asks for one.",
   "f32851a69a452712": "Extra arguments for pi --mode rpc.",
   "2a89ab4eaa034e67": "Needs Kiro Pro or higher.",
@@ -39250,7 +39250,7 @@
     ]
   ],
   "0cfa6de6ef93102e": "Check the command below.",
-  "60a546c40e854fe1": "T3 Code can't install it here. Install it yourself or set its command below.",
+  "60a546c40e854fe1": "Up.computer can't install it here. Install it yourself or set its command below.",
   "8e6c8c07eba842cb": [
     "Could not install ",
     [
@@ -39602,7 +39602,7 @@
       "i": 1,
       "v": "v"
     },
-    " accounts in T3 Code.",
+    " accounts in Up.computer.",
     " ",
     {
       "t": "InlineButton",
@@ -39641,11 +39641,11 @@
   "e4bb872214805946": "This custom model no longer exists.",
   "d2917d2696aabe50": "reading…",
   "f1a98f131e72cfba": "offline",
-  "e0bdd7d225eadf12": "update T3 Code there",
+  "e0bdd7d225eadf12": "update Up.computer there",
   "f9c3c5c2df1da30a": "no access to its history",
   "376bf97e90a3413a": "could not be read",
   "c91c0d0d26e881d1": "Not enough prompts.",
-  "e1b3ecf86793b1be": "Your year in T3 Code.",
+  "e1b3ecf86793b1be": "Your year in Up.computer.",
   "c404674ac931b4cd": "Connecting…",
   "1787dd2b8d4ac56f": "Connect devices",
   "7a3993309ef1ada6": "Connect all",
@@ -40087,7 +40087,7 @@
       }
     },
     " ",
-    "worth of agents in T3 Code."
+    "worth of agents in Up.computer."
   ],
   "8470facbfc055ea5": [
     "You prompted ",
@@ -40183,7 +40183,7 @@
       }
     },
     " ",
-    "was in T3 Code."
+    "was in Up.computer."
   ],
   "9d23a74df771196d": [
     "Your tools came to at least",
@@ -40210,7 +40210,7 @@
       }
     },
     " ",
-    "of people in T3 Code."
+    "of people in Up.computer."
   ],
   "acd2a5f89f5a7877": [
     {
@@ -40239,7 +40239,7 @@
       "i": 3,
       "v": "v"
     },
-    " in T3 Code."
+    " in Up.computer."
   ],
   "5d1951ee221f5dfd": [
     "You spent",
@@ -40253,7 +40253,7 @@
       }
     },
     " ",
-    "in T3 Code in the last 30 days."
+    "in Up.computer in the last 30 days."
   ],
   "baa28638e334e276": [
     {
@@ -40267,9 +40267,9 @@
       "i": 1,
       "v": "v"
     },
-    " in T3 Code"
+    " in Up.computer"
   ],
-  "9e6821a6eabcd002": "T3 Code only",
+  "9e6821a6eabcd002": "Up.computer only",
   "d62b2c47eea7ba1a": [
     "At API prices since ",
     {
@@ -40278,7 +40278,7 @@
     },
     ", not what you paid."
   ],
-  "e76acdcc02588780": "The ranking only compares what people spent in T3 Code.",
+  "e76acdcc02588780": "The ranking only compares what people spent in Up.computer.",
   "be1562800f695b94": [
     "You tried ",
     {
@@ -40611,7 +40611,7 @@
     },
     "."
   ],
-  "a0a0e1c0314f8362": "Everyone in T3 Code",
+  "a0a0e1c0314f8362": "Everyone in Up.computer",
   "330a94b4122f5787": [
     {
       "i": 1,
@@ -40886,7 +40886,7 @@
   "4bd649d50a5475c7": "Dark",
   "a9d328cedab978fc": "Light",
   "29d6df5bced2c82b": [
-    "T3 Code Wrapped ",
+    "Up.computer Wrapped ",
     [
       "year"
     ],
@@ -40922,7 +40922,7 @@
   ],
   "b63d4751811bce1d": "It was already removed or linked again. Check the updated list and try again.",
   "344b046f45cf423f": "Fold background updates",
-  "9690c2d52c75b8dc": "Let guests watch and suggest messages. Sign in to T3 Connect to enable.",
+  "9690c2d52c75b8dc": "Let guests watch and suggest messages. Sign in to UpComputer Connect to enable.",
   "c3bfffbc4ec4132e": "Let guests watch and suggest messages.",
   "d5bb83c5a9dc2b6a": "beta collapse hide subagent review pull request watch status replies chat",
   "0f50fb9f56cfb67d": "Create a link on a machine: Settings → Sharing & access → Clients → Create link, then paste its code here.",
@@ -41097,7 +41097,7 @@
   "029063c683ffe8dd": "Dismiss Codex CLI notice",
   "40215cd776297d87": "Switch to Codex CLI",
   "7227016328e58d3a": "Switch in a few clicks, use your same account.",
-  "28280c54dc9fcbf6": "Update T3 Code on this environment to switch to the Codex CLI.",
+  "28280c54dc9fcbf6": "Update Up.computer on this environment to switch to the Codex CLI.",
   "cce0734cafc2cf92": "ChatGPT connection",
   "1450872c6fa58d25": "Switch back if Codex CLI sign-in fails or uses the wrong account.",
   "8f9036e4b9277d0d": "Switch back",
@@ -41635,7 +41635,7 @@
     [
       "folder"
     ],
-    ". If you keep T3 Code's data somewhere else, enter that folder."
+    ". If you keep Up.computer's data somewhere else, enter that folder."
   ],
   "f29fa3d96bd63b99": "Usually it is ~/.t3. Enter the folder if you moved it.",
   "de8276009c9ce2a0": "T3 Code data folder",
@@ -42046,10 +42046,10 @@
       "i": 1,
       "v": "v"
     },
-    " could not be read. Nothing was lost in T3 Code."
+    " could not be read. Nothing was lost in Up.computer."
   ],
   "ab1537ba50c3e0ce": [
-    "Keep the ~/.t3/worktrees folder: ",
+    "Keep the ~/.upcomputer/worktrees folder: ",
     {
       "i": 1,
       "v": "v"
@@ -42066,7 +42066,7 @@
       "i": 1,
       "v": "v"
     },
-    ". New threads you start in T3 Code will show up here to import."
+    ". New threads you start in Up.computer will show up here to import."
   ],
   "e5eeaabcbaa537ca": [
     "Installing ",
@@ -42308,7 +42308,7 @@
     [
       "folder"
     ],
-    " is damaged or incomplete. Open T3 Code once to check that it works, then try again. Nothing was changed."
+    " is damaged or incomplete. Open Up.computer once to check that it works, then try again. Nothing was changed."
   ],
   "b73d02b30807b4dc": [
     "Installed in WSL (",

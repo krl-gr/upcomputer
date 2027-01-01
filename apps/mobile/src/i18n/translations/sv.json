@@ -184,7 +184,7 @@
     "' hoppades över eftersom servern inte stöder filer."
   ],
   "eab743bce3abce63": "Utkastet sparades inte",
-  "51fb5f1190876502": "Lagringsutrymmet kan vara fullt. Kopiera din text innan du stänger T3 Code.",
+  "51fb5f1190876502": "Lagringsutrymmet kan vara fullt. Kopiera din text innan du stänger Up.computer.",
   "24d9cbd49d4a3685": "Anslutningen bröts innan det här blev klart.",
   "78d84dfb70888176": "Miljöbegäran misslyckades.",
   "f5367df81d216e89": "Begäran misslyckades. Försök igen.",
@@ -3789,7 +3789,7 @@
     "."
   ],
   "8970e5abf453eb43": "Skrivbordsappen på den här maskinen stängs och startas om för att uppdateras.",
-  "8333c0f3842c63a9": "Startar om T3 Code. Trådar som körs kan avbrytas.",
+  "8333c0f3842c63a9": "Startar om Up.computer. Trådar som körs kan avbrytas.",
   "513d89bb3dc1272b": [
     "Få hjälp från ",
     [
@@ -4669,7 +4669,7 @@
   ],
   "4a2528bddfc4b083": "Begäran misslyckades.",
   "b5fa95a459dfe3be": "Filen är inte en giltig JSON-lista, så standardkortkommandona används.",
-  "1b876df1fd637e68": "Den här versionen av T3 Code har inget kommando med det här namnet.",
+  "1b876df1fd637e68": "Den här versionen av Up.computer har inget kommando med det här namnet.",
   "579b0da24c1396aa": "Det här är inte en giltig tangentkombination.",
   "ebc3309f59fae7d9": "Villkoret ”when” är ogiltigt.",
   "2ecc9d24e7f62de7": "Den här posten är inte ett giltigt kortkommando.",
@@ -19981,7 +19981,7 @@
   ],
   "97dc8d17b7903d75": "Uppdatera",
   "29ae57a173db626e": "Ingen nyare version är tillgänglig än.",
-  "01debcd199cb3fbe": "Appen behöver en nyare T3 Code där.",
+  "01debcd199cb3fbe": "Appen behöver en nyare Up.computer där.",
   "87f0262a354172ab": "Ett nyare bygge av den här versionen",
   "b6ba202011db0af1": [
     "Nu ",
@@ -23839,7 +23839,7 @@
   "38d7dab5d4d934bd": "Parkoppla direkt",
   "e5b172ccc7d67441": "Parkopplad direkt",
   "f7349bac598c673b": "Genom parkoppling",
-  "fdb09225561dc43c": "Parkoppla direkt så fungerar rutten även när T3 Connect ligger nere.",
+  "fdb09225561dc43c": "Parkoppla direkt så fungerar rutten även när UpComputer Connect ligger nere.",
   "9337375d68a4433c": "Tillagd",
   "d1b15315260cfc14": [
     "Av ",
@@ -25002,7 +25002,7 @@
   ],
   "bac62ec12d456c64": "Starta med varje session",
   "18865b1ff5d8d40d": "Annars startar agenterna den första gången de använder ett av dess verktyg. Slå på det för en server som bevakar filer eller öppnar en port.",
-  "c7a96a282279387e": "uppdatera T3 Code på den datorn",
+  "c7a96a282279387e": "uppdatera Up.computer på den datorn",
   "9e1ce5b0b20181ef": "avstängd",
   "4a537961b4c9ed6d": "inte ansluten",
   "f484d07028f10b3b": "läses fortfarande in",
@@ -25084,7 +25084,7 @@
   ],
   "3668294eefc55e68": "Din session i den här miljön kan inte ändra dess inställningar.",
   "add9fe899cdbb545": "Anslut till den här miljön för att byta namn på den.",
-  "b628f596e7e9e45d": "Uppdatera T3 Code i den här miljön för att byta namn på den.",
+  "b628f596e7e9e45d": "Uppdatera Up.computer i den här miljön för att byta namn på den.",
   "36e52cafc2686202": "Anslut till den här miljön för att ändra dess ikon.",
   "d9b307729a2ddeaf": "Datornamn",
   "339881d67bff3207": [
@@ -25206,7 +25206,7 @@
     " svarade inte"
   ],
   "17acf807aa38a29a": [
-    "Återkalla ”T3 Code · …” under Delning och åtkomst på ",
+    "Återkalla ”Up.computer · …” under Delning och åtkomst på ",
     [
       "label"
     ],
@@ -25571,9 +25571,9 @@
   "4c78d6804746db58": "Den sparade nyckeln skickas inte till en ny URL. Ange den igen.",
   "e5b72721f81ce828": "Kunde inte läsa gränserna",
   "b75cd15ebeeef2b5": "Senast kända värdversion",
-  "3945bcdfea44d57c": "T3 Connect kan vara långsamt just nu, eller så kanske ditt nätverk blockerar det. Försök igen om några minuter eller prova ett annat nätverk.",
+  "3945bcdfea44d57c": "UpComputer Connect kan vara långsamt just nu, eller så kanske ditt nätverk blockerar det. Försök igen om några minuter eller prova ett annat nätverk.",
   "49bebc42afdc9546": "Mappnamnet slutar med ett blanktecken som inte kan bevaras i en projektsökväg. Byt namn på mappen och välj den igen.",
-  "1ffd2114f5398807": "T3 Connect-sessionen är inte tillgänglig.",
+  "1ffd2114f5398807": "UpComputer Connect-sessionen är inte tillgänglig.",
   "e48dba0e71d104c4": [
     [
       "minutes",
@@ -25797,14 +25797,14 @@
     ": Inställningar → Delning och åtkomst → Klienter → Skapa länk och klistra sedan in dess kod här."
   ],
   "c06631383e62c445": "Ditt år på alla anslutna datorer",
-  "55bc2646699f71dc": "Öppna ditt T3 Code Wrapped 2026",
+  "55bc2646699f71dc": "Öppna ditt Up.computer Wrapped 2026",
   "203a9c38bae061ea": "Du kan ändra detta i Inställningar → Leverantörer.",
   "f1a98f131e72cfba": "offline",
-  "e0bdd7d225eadf12": "uppdatera T3 Code där",
+  "e0bdd7d225eadf12": "uppdatera Up.computer där",
   "f9c3c5c2df1da30a": "ingen åtkomst till historiken",
   "376bf97e90a3413a": "kunde inte läsas",
   "06b0c3184aa87b71": "För få prompter.",
-  "6435d34594e34906": "Ditt år i T3 Code.",
+  "6435d34594e34906": "Ditt år i Up.computer.",
   "08f25beb431e8577": "Anslut enheter",
   "47977483ea9844e9": "Starta ändå",
   "847083a597d11acd": "Anslut alla",
@@ -25820,7 +25820,7 @@
     ]
   ],
   "c91c0d0d26e881d1": "För få prompter.",
-  "e1b3ecf86793b1be": "Ditt år i T3 Code.",
+  "e1b3ecf86793b1be": "Ditt år i Up.computer.",
   "c404674ac931b4cd": "Ansluter…",
   "90f46dbf8782cfde": "Anslut",
   "1787dd2b8d4ac56f": "Anslut enheter",
@@ -25931,7 +25931,7 @@
   "da416e6391e24b47": "Från ACP Registry, till exempel devin.",
   "fcbc7f7fe0d10ae4": "Körs i stället för registrets program.",
   "b42f06e659480a8b": "ID för en inloggningsmetod som agenten erbjuder.",
-  "2ca0359ad643384d": "Lämna tomt så startar T3 Code en.",
+  "2ca0359ad643384d": "Lämna tomt så startar Up.computer en.",
   "6cc2a57cc714f6f8": "Bara om servern kräver ett.",
   "f32851a69a452712": "Extra argument för pi --mode rpc.",
   "2a89ab4eaa034e67": "Kräver Kiro Pro eller högre.",
@@ -25976,14 +25976,14 @@
     [
       "provider"
     ],
-    " utanför T3 Code."
+    " utanför Up.computer."
   ],
   "d6823b7a5a62daea": [
     "Om ",
     [
       "provider"
     ],
-    " kräver ett konto loggar du in utanför T3 Code."
+    " kräver ett konto loggar du in utanför Up.computer."
   ],
   "a4122720df3b4983": [
     "Installera ",
@@ -25992,7 +25992,7 @@
     ],
     " för att logga in."
   ],
-  "660d877024608ca5": "T3 Code kan inte avgöra om du är inloggad.",
+  "660d877024608ca5": "Up.computer kan inte avgöra om du är inloggad.",
   "d8845dd7a67b22d2": "Inte ansluten.",
   "dee784c753004b05": "Logga in för att använda den här.",
   "5dd2d5fdf0a8b7c2": [
@@ -26181,7 +26181,7 @@
     [
       "driver"
     ],
-    ", som inte ingår i den här versionen av T3 Code. Dess inställningar behålls."
+    ", som inte ingår i den här versionen av Up.computer. Dess inställningar behålls."
   ],
   "7471dec1deaa688e": "Ta bort leverantör",
   "7a011c17a2c1423b": "Snabbläge",

@@ -54,7 +54,7 @@ const AttachmentSendTool = Tool.make("t3_thread_send_attachments", {
   ...shared,
   dependencies: [...shared.dependencies, DocumentText.DocumentText, Digest.Digest],
   description:
-    "Send attachments within your mode limits. Retry with the same `clientRequestId`. Success: T3 accepted it.",
+    "Send attachments within your mode limits. Retry with the same `clientRequestId`. Success: Up.computer accepted it.",
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
     clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),

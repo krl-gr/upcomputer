@@ -153,7 +153,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
         orElse: () =>
           Effect.fail(
             new CliUpdateError({
-              reason: "Timed out listing t3 releases.",
+              reason: "Timed out listing up releases.",
               cause: new Cause.TimeoutError(),
             }),
           ),
@@ -731,7 +731,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       Effect.mapError(
         (error) =>
           new CliUpdateError({
-            reason: `t3@${targetVersion} is installed but the background service could not be ${restartService ? "updated" : "pointed at it"}: ${error.message}`,
+            reason: `Up.computer ${targetVersion} is installed but the background service could not be ${restartService ? "updated" : "pointed at it"}: ${error.message}`,
             cause: error,
           }),
       ),
