@@ -83,6 +83,7 @@ import {
   sidebarListRowExtraActionClassName,
   sidebarListRowFadingLabelClassName,
   sidebarListRowTitleClassName,
+  sidebarListRowYieldingLabelClassName,
 } from "../../../../apps/web/src/sidebarThreadRow/sidebarListRow.tsx";
 import { CompactRelativeTime } from "../../../../apps/web/src/sidebarThreadRow/SidebarCompactThreadRow.tsx";
 import { useThreadShell } from "../../../../apps/web/src/state/entities.ts";
@@ -636,9 +637,15 @@ export function BotRow({
   };
   const isRowEvent = (event: ReactMouseEvent | ReactKeyboardEvent) =>
     (event.target as Element).closest("button, input") === null;
-  const nameClassName = twoLine
-    ? BOT_ROW_NAME
-    : sidebarListRowTitleClassName(active || (statusWords && status.state === "attention"));
+  const showsStatusWord = statusWords && status.label !== null;
+  // A long status word gives way before the bot's name does.
+  const nameRoom = showsStatusWord && "min-w-10";
+  const nameClassName = cn(
+    twoLine
+      ? BOT_ROW_NAME
+      : sidebarListRowTitleClassName(active || (statusWords && status.state === "attention")),
+    nameRoom,
+  );
   const name =
     renaming !== null ? (
       <input
@@ -662,7 +669,10 @@ export function BotRow({
         onBlur={() => {
           if (!renameDone.current) commitRename(renaming);
         }}
-        className="min-w-0 flex-1 rounded-sm border border-input bg-card px-1 text-sm text-card-foreground outline-none focus:border-foreground"
+        className={cn(
+          "min-w-0 flex-1 rounded-sm border border-input bg-card px-1 text-sm text-card-foreground outline-none focus:border-foreground",
+          nameRoom,
+        )}
       />
     ) : detail ? (
       <Tooltip disabled={dragging}>
@@ -752,7 +762,12 @@ export function BotRow({
                   <span className={BOT_ROW_TEXT}>
                     <span className="flex h-5 items-center gap-2">
                       {nameAndStatus}
-                      <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-end gap-1">
+                      <span
+                        className={cn(
+                          "relative flex h-5 min-w-5 items-center justify-end gap-1",
+                          !showsStatusWord && "shrink-0",
+                        )}
+                      >
                         {bot.chatHasTasks ? tasksButton : null}
                         <span
                           className={cn(
@@ -761,8 +776,11 @@ export function BotRow({
                             sidebarListRowFadingLabelClassName(tasksMenuOpen),
                           )}
                         >
-                          {statusWords && status.label ? (
-                            <BotStatusLabel status={status} />
+                          {showsStatusWord ? (
+                            <BotStatusLabel
+                              status={status}
+                              className={sidebarListRowYieldingLabelClassName(tasksMenuOpen)}
+                            />
                           ) : (
                             <BotRowTime environmentId={environmentId} bot={bot} />
                           )}
@@ -786,8 +804,12 @@ export function BotRow({
                 ) : (
                   <>
                     {nameAndStatus}
-                    <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
-                      {statusWords ? <BotStatusLabel status={status} /> : null}
+                    <SidebarListRowEnd
+                      pinned={tasksMenuOpen}
+                      shrinks={showsStatusWord}
+                      action={settingsButton}
+                    >
+                      {showsStatusWord ? <BotStatusLabel status={status} /> : null}
                       <TaskThreadRunCounts
                         environmentId={environmentId}
                         threadId={bot.threadId}
