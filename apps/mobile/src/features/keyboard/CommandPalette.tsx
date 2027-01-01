@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
@@ -410,13 +411,17 @@ export function CommandPalette(props: {
         searchTerms: ["tools", "mcp", "sign in", "oauth"],
         run: () => openSettings(navigation, "SettingsTools"),
       },
-      {
-        key: "wrapped",
-        kind: "action",
-        title: gt`Open Wrapped 2026`,
-        searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
-        run: () => navigation.navigate("Wrapped"),
-      },
+      ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped
+        ? [
+            {
+              key: "wrapped",
+              kind: "action" as const,
+              title: gt`Open Wrapped 2026`,
+              searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
+              run: () => navigation.navigate("Wrapped"),
+            },
+          ]
+        : []),
       {
         key: "usage",
         kind: "action",

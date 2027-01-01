@@ -44,7 +44,8 @@ describe("parseAppLink", () => {
       kind: "settings",
       screen: { name: "Environment", environmentId: "env" },
     });
-    expect(parseAppLink("t3nitro://wrapped")).toEqual({ kind: "wrapped" });
+    // The product hides Wrapped, so its link opens nothing.
+    expect(parseAppLink("t3nitro://wrapped")).toBeNull();
     expect(parseAppLink("t3nitro://workflows")).toEqual({ kind: "workflows" });
     expect(parseAppLink("t3nitro://workflows/env/run")).toEqual({
       kind: "workflow-run",

@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { isDraftThreadRoute } from "./features/threads/thread-route-state";
 import { ComponentCatalogScreen } from "./features/development/ComponentCatalogScreen";
 import { PullRequestGuideStopScreen } from "./features/pull-requests/guide/PullRequestGuideScreen";
@@ -1051,7 +1052,7 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     Wrapped: createNativeStackScreen({
       screen: WrappedRouteScreen,
-      linking: "wrapped",
+      ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped ? { linking: "wrapped" } : {}),
       options: modalRoute({ header: "none" }),
     }),
     Welcome: createNativeStackScreen({

@@ -28,6 +28,7 @@ import {
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import { matchesPullRequestQuery } from "@t3tools/shared/pullRequestComposerTrigger";
 
+import { isProductFeatureShown } from "../../product/productFlags";
 import type { ComposerTrigger } from "../../composer-logic";
 import type { DraftId } from "../../composerDraftStore";
 import { basenameOfPath } from "../../pierre-icons";
@@ -293,13 +294,17 @@ export function useComposerMenuItems({
           label: "/model",
           description: messages(MODEL_COMMAND_DESCRIPTION),
         },
-        {
-          id: "slash:wrapped",
-          type: "slash-command",
-          command: "wrapped",
-          label: "/wrapped",
-          description: messages(WRAPPED_COMMAND_DESCRIPTION),
-        },
+        ...(isProductFeatureShown("wrapped")
+          ? ([
+              {
+                id: "slash:wrapped",
+                type: "slash-command",
+                command: "wrapped",
+                label: "/wrapped",
+                description: messages(WRAPPED_COMMAND_DESCRIPTION),
+              },
+            ] as const)
+          : []),
         ...(secretAvailable
           ? ([
               {

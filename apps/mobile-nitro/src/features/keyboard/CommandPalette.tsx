@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
@@ -478,13 +479,17 @@ function OpenCommandPaletteContent() {
         searchTerms: ["widget"],
         run: () => openAppLink({ kind: "settings", screen: { name: "HomeWidgets" } }),
       },
-      {
-        key: "wrapped",
-        kind: "action",
-        title: m(msg("Open Wrapped 2026")),
-        searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
-        run: () => openAppLink({ kind: "wrapped" }),
-      },
+      ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped
+        ? [
+            {
+              key: "wrapped",
+              kind: "action" as const,
+              title: m(msg("Open Wrapped 2026")),
+              searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
+              run: () => openAppLink({ kind: "wrapped" }),
+            },
+          ]
+        : []),
       {
         key: "usage",
         kind: "action",

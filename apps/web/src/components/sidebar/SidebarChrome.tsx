@@ -24,7 +24,7 @@ import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
-import { productSurface } from "../../product/productFlags";
+import { isProductFeatureShown, productSurface } from "../../product/productFlags";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
 import { useIssuesShown } from "../../issuesSetting/issuesShown";
 import { T3Wordmark } from "../T3Wordmark";
@@ -265,6 +265,33 @@ function SidebarUtilityItem({
   );
 }
 
+function SidebarWrappedItem({ closeMobileSidebar }: { closeMobileSidebar: () => void }) {
+  const navigate = useNavigate();
+  const gt = useGT();
+  const isWrappedUnopened = useWrappedUnopened();
+  return (
+    <SidebarUtilityItem
+      icon={
+        <>
+          <GiftIcon />
+          {isWrappedUnopened ? (
+            <span
+              aria-hidden
+              className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
+            />
+          ) : null}
+        </>
+      }
+      label={gt`Wrapped 2026`}
+      track="sidebar.wrapped"
+      onClick={() => {
+        closeMobileSidebar();
+        void navigate({ to: "/wrapped" });
+      }}
+    />
+  );
+}
+
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -275,7 +302,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const locationPathname = useLocation({ select: (location) => location.pathname });
   const isOnUtilityPage = isSidebarUtilityPage(useShownPathname() ?? locationPathname);
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
-  const isWrappedUnopened = useWrappedUnopened();
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesShown = useIssuesShown();
   const issuesSupported = useIssuesSupported() && issuesShown;
@@ -306,11 +332,6 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       setOpenMobile(false);
     }
     void navigate({ to: "/usage" });
-  };
-
-  const handleWrappedClick = () => {
-    closeMobileSidebar();
-    void navigate({ to: "/wrapped" });
   };
 
   const handleBackClick = () => {
@@ -373,21 +394,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleUsageClick}
             />
           ) : null}
-          <SidebarUtilityItem
-            icon={
-              <>
-                <GiftIcon />
-                {isWrappedUnopened ? (
-                  <span
-                    aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar"
-                  />
-                ) : null}
-              </>
-            }
-            label={gt`Wrapped 2026`}
-            onClick={handleWrappedClick}
-          />
+          {isProductFeatureShown("wrapped") ? (
+            <SidebarWrappedItem closeMobileSidebar={closeMobileSidebar} />
+          ) : null}
         </>
       )}
       {/* UpComputer: the row holds only buttons; notices sit above it (SidebarFooterNotices). */}

@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
@@ -547,7 +548,12 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     onUsageLimits:
       usageLimitsOffered && draftAttachments.length === 0 ? openUsageLimits : undefined,
     onOpenModelPicker: settingsSheetPresentation.open,
-    onOpenWrapped: () => (navigation as { navigate: (name: string) => void }).navigate("Wrapped"),
+    ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped
+      ? {
+          onOpenWrapped: () =>
+            (navigation as { navigate: (name: string) => void }).navigate("Wrapped"),
+        }
+      : {}),
     modelOptions: mentionModelOptions,
     modelProviders: props.serverConfig?.providers,
     ...(props.onFreshSession === undefined ? {} : { onFreshSession: props.onFreshSession }),

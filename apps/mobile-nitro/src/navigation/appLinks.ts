@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { promptLinkSearchFromQuery } from "../features/prompt-links/prompt-link-model.ts";
 import type { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 
@@ -278,7 +279,7 @@ export function parseAppLink(href: string): AppLink | null {
       return promptSearch ? { kind: "new-chat", promptSearch } : { kind: "new-chat" };
     }
     case "wrapped":
-      return segments.length === 1 ? { kind: "wrapped" } : null;
+      return UPCOMPUTER_PRODUCT_FLAGS.wrapped && segments.length === 1 ? { kind: "wrapped" } : null;
     case "workflows": {
       if (segments.length === 1) return { kind: "workflows" };
       const environmentId = decode(segments[1]);

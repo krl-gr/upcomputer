@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -120,6 +121,33 @@ const WIDE_WIDTH = 600;
 const MAX_CONTENT_WIDTH = 1080;
 const providerLabel = (provider: UsageProviderKind) => PROVIDER_LABEL[provider];
 
+function WrappedEntry() {
+  const gt = useGT();
+  const navigation = useNavigation();
+  const isWrappedUnopened = useWrappedUnopened();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={gt`Open Wrapped 2026`}
+      onPress={() => (navigation as { navigate: (name: string) => void }).navigate("Wrapped")}
+      className="flex-row items-center justify-between rounded-[24px] border-continuous bg-grouped-card px-4 py-3.5 active:opacity-80"
+    >
+      <View className="flex-1 gap-0.5 pr-3">
+        <View className="flex-row items-center gap-1.5">
+          <Text className="text-xs font-t3-semibold text-primary-text">
+            <T>Wrapped 2026</T>
+          </Text>
+          {isWrappedUnopened ? <View className="size-2 rounded-full bg-primary" /> : null}
+        </View>
+        <Text className="text-base font-t3-medium text-foreground">
+          <T>See your year across connected machines</T>
+        </Text>
+      </View>
+      <SymbolView name="chevron.right" size={13} tintColorClassName="accent-foreground-tertiary" />
+    </Pressable>
+  );
+}
+
 export function UsageRouteScreen(props: {
   readonly workspace?: boolean;
   readonly headerTrailing?: ReactNode;
@@ -140,8 +168,6 @@ function UsageScreen(props: {
   readonly tabParam: string | undefined;
 }) {
   const gt = useGT();
-  const isWrappedUnopened = useWrappedUnopened();
-  const navigation = useNavigation();
   const m = useMessages();
   const viewOptions = VIEW_OPTIONS.map((option) => ({ ...option, label: m(option.label) }));
   const windowOptions = WINDOW_OPTIONS.map((option) => ({
@@ -340,31 +366,7 @@ function UsageScreen(props: {
           }
         >
           <View className="w-full gap-4 self-center" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={gt`Open Wrapped 2026`}
-              onPress={() =>
-                (navigation as { navigate: (name: string) => void }).navigate("Wrapped")
-              }
-              className="flex-row items-center justify-between rounded-[24px] border-continuous bg-grouped-card px-4 py-3.5 active:opacity-80"
-            >
-              <View className="flex-1 gap-0.5 pr-3">
-                <View className="flex-row items-center gap-1.5">
-                  <Text className="text-xs font-t3-semibold text-primary-text">
-                    <T>Wrapped 2026</T>
-                  </Text>
-                  {isWrappedUnopened ? <View className="size-2 rounded-full bg-primary" /> : null}
-                </View>
-                <Text className="text-base font-t3-medium text-foreground">
-                  <T>See your year across connected machines</T>
-                </Text>
-              </View>
-              <SymbolView
-                name="chevron.right"
-                size={13}
-                tintColorClassName="accent-foreground-tertiary"
-              />
-            </Pressable>
+            {UPCOMPUTER_PRODUCT_FLAGS.wrapped ? <WrappedEntry /> : null}
             {wide ? (
               <View
                 className={cn("flex-row items-center gap-3", centersLimits && "w-1/2 self-center")}

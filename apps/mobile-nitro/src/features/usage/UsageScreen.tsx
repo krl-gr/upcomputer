@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { useAtomValue } from "@effect/atom-react";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import { usageProgress } from "@t3tools/client-runtime/state/usage-progress";
@@ -105,10 +106,57 @@ function useIsFocused(): boolean {
   );
 }
 
-export function UsageScreen() {
+function WrappedEntry() {
   const theme = useTheme();
   const navigation = useNavigation<StackNavigationProp<UsageRoutes>>();
+  const m = useMessages();
   const isWrappedUnopened = useWrappedUnopened();
+  return (
+    <View layout={{ paddingBottom: 12 }}>
+      <Pressable
+        onPress={() => navigation.navigate("Wrapped")}
+        layout={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingLeft: 16,
+          paddingRight: 16,
+          paddingTop: 14,
+          paddingBottom: 14,
+          gap: 12,
+        }}
+        style={{
+          background: theme.groupedCard,
+          cornerRadius: 24,
+          cornerCurve: "continuous",
+        }}
+      >
+        <View layout={{ flex: 1, gap: 2 }}>
+          <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text fontSize={12} fontWeight="semibold" color={theme.primaryText}>
+              {m(msg("Wrapped 2026"))}
+            </Text>
+            {isWrappedUnopened ? (
+              <View
+                layout={{ width: 8, height: 8 }}
+                style={{ background: theme.primary, cornerRadius: 4 }}
+              />
+            ) : null}
+          </View>
+          <Text fontSize={15} fontWeight="medium" color={theme.foreground}>
+            {m(msg("See your year across connected machines"))}
+          </Text>
+        </View>
+        <Text fontSize={14} fontWeight="medium" color={theme.tertiary}>
+          ›
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export function UsageScreen() {
+  const theme = useTheme();
   const m = useMessages();
   const windowOptions = WINDOW_OPTIONS.map((option) => ({ ...option, label: m(option.label) }));
   const insets = useSafeArea("left", "right");
@@ -281,49 +329,7 @@ export function UsageScreen() {
       </Text>,
     );
 
-  add(
-    "wrapped",
-    <View layout={{ paddingBottom: 12 }}>
-      <Pressable
-        onPress={() => navigation.navigate("Wrapped")}
-        layout={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-          paddingLeft: 16,
-          paddingRight: 16,
-          paddingTop: 14,
-          paddingBottom: 14,
-          gap: 12,
-        }}
-        style={{
-          background: theme.groupedCard,
-          cornerRadius: 24,
-          cornerCurve: "continuous",
-        }}
-      >
-        <View layout={{ flex: 1, gap: 2 }}>
-          <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Text fontSize={12} fontWeight="semibold" color={theme.primaryText}>
-              {m(msg("Wrapped 2026"))}
-            </Text>
-            {isWrappedUnopened ? (
-              <View
-                layout={{ width: 8, height: 8 }}
-                style={{ background: theme.primary, cornerRadius: 4 }}
-              />
-            ) : null}
-          </View>
-          <Text fontSize={15} fontWeight="medium" color={theme.foreground}>
-            {m(msg("See your year across connected machines"))}
-          </Text>
-        </View>
-        <Text fontSize={14} fontWeight="medium" color={theme.tertiary}>
-          ›
-        </Text>
-      </Pressable>
-    </View>,
-  );
+  if (UPCOMPUTER_PRODUCT_FLAGS.wrapped) add("wrapped", <WrappedEntry />);
 
   const viewBlock = useMemo(
     () => (

@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import {
   composerSearchQuery,
   settleComposerSearch,
@@ -335,7 +336,9 @@ function slashItems(input: {
     }
   };
   // Like /model, /wrapped and /secret work anywhere in a message.
-  local("wrapped", resolve(msg("Open your Up.computer Wrapped 2026")));
+  if (UPCOMPUTER_PRODUCT_FLAGS.wrapped) {
+    local("wrapped", resolve(msg("Open your Up.computer Wrapped 2026")));
+  }
   if (input.offersSecret) local("secret", resolve(msg("Add a key or password, kept out of chat")));
   // Providers expand commands only at the start of a message, and T3's own run only there too.
   if (input.atPromptStart && input.local.sideChatUnavailableReason === null) {
