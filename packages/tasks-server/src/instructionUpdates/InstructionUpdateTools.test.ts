@@ -37,6 +37,7 @@ import { TaskToolService, TaskToolServiceLive } from "../tools/TaskToolService.t
 import type { TaskToolInvocationContext } from "../tools/TaskToolTypes.ts";
 import { INSTRUCTION_UPDATE_TOOL_NAMES } from "./InstructionUpdateTools.ts";
 import { InstructionUpdatesServiceLive } from "./InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const timestamp = "2026-11-20T10:00:00.000Z";
 const project = ProjectId.make("project-1");
@@ -54,6 +55,7 @@ const layer = TaskToolServiceLive.pipe(
   Layer.provideMerge(InstructionUpdatesServiceLive),
   Layer.provideMerge(
     Layer.mergeAll(
+      TestServerEnvironment,
       Layer.succeed(TaskToolContextResolver, {} as never),
       Layer.succeed(TaskAgentService, { scheduleAgentChanged: () => Effect.void } as never),
       Layer.succeed(RemoteTaskAgentRuns, {} as never),

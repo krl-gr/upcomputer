@@ -59,6 +59,7 @@ import { InboxProject } from "./inbox/InboxProject.ts";
 import { TaskScheduleService } from "./schedule/TaskScheduleService.ts";
 import { BotService } from "./bots/BotService.ts";
 import { InstructionUpdatesService } from "./instructionUpdates/InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "./serverEnvironment.testing.ts";
 
 const timestamp = "2026-10-07T10:00:00.000Z";
 const project = ProjectId.make("project-1");
@@ -129,6 +130,7 @@ function harness() {
     Layer.provideMerge(
       Layer.mergeAll(
         storage,
+        TestServerEnvironment,
         Layer.succeed(TaskToolContextResolver, resolver),
         Layer.succeed(TaskAgentService, agents),
         Layer.succeed(RemoteTaskAgentRuns, {} as never),

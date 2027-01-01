@@ -44,6 +44,7 @@ import { TASK_TOOL_SPECS } from "./TaskToolDefinitions.ts";
 import { TaskToolService, TaskToolServiceLive } from "./TaskToolService.ts";
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
 import { InstructionUpdatesService } from "../instructionUpdates/InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const project = ProjectId.make("project-1");
 const inbox = ProjectId.make("project-inbox");
@@ -174,6 +175,7 @@ function harness(
         Layer.provideMerge(
           Layer.mergeAll(
             storage,
+            TestServerEnvironment,
             Layer.succeed(TaskToolContextResolver, resolver),
             Layer.succeed(TaskAgentService, agents),
             Layer.succeed(RemoteTaskAgentRuns, {} as never),
@@ -1114,6 +1116,7 @@ it.effect("changing a task replies short; verbose and task_get return the whole 
     assert.deepStrictEqual(Object.keys(createReply.task), [
       "id",
       "title",
+      "link",
       "status",
       "audience",
       "kind",
@@ -1145,7 +1148,21 @@ it.effect("changing a task replies short; verbose and task_get return the whole 
     assert.equal(whole.output, output);
     assert.equal(whole.description, description);
     const got = yield* call("task_get", { id });
-    assert.deepStrictEqual(JSON.parse(got.text), { task: whole });
+    const read = JSON.parse(got.text);
+    assert.deepStrictEqual(read.task, whole);
+    // Claude can read a task without loading the tool's description, which says this too.
+    assert.match(read.note, /by its `link`/);
+    // Every reply names the task by the same link, with its title now.
+    const link = (title: string) => `[${title}](t3-citation://v1/environment-here/task/${id})`;
+    assert.equal(createReply.task.link, link("big"));
+    assert.equal(reply.task.link, link("big"));
+    assert.equal(whole.link, link("bigger"));
+    const found = JSON.parse((yield* call("task_search", { status: "To Do" })).text);
+    assert.deepStrictEqual(
+      found.tasks.map((task: { link: string }) => task.link),
+      [link("bigger")],
+    );
+    assert.match(found.note, /by its `link`/);
     // Sizes for a real-sized task: the whole task is what every update used to reply.
     assert.isAbove(full.text.length, 60_000);
     assert.isBelow(written.text.length, 600);

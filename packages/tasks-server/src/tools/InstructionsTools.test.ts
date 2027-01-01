@@ -62,6 +62,7 @@ import { InboxProject } from "../inbox/InboxProject.ts";
 import { TaskScheduleService } from "../schedule/TaskScheduleService.ts";
 import { BotService } from "../bots/BotService.ts";
 import { InstructionUpdatesService } from "../instructionUpdates/InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const directories: string[] = [];
 
@@ -131,6 +132,7 @@ async function harness(options: { readonly allChats?: string } = {}) {
     Layer.provideMerge(
       Layer.mergeAll(
         storage,
+        TestServerEnvironment,
         Layer.succeed(TaskToolContextResolver, resolver),
         Layer.succeed(TaskAgentService, { scheduleAgentChanged: () => Effect.void } as never),
         Layer.succeed(RemoteTaskAgentRuns, {
@@ -855,7 +857,9 @@ test("task_context lists the project's enabled, unarchived agents with their que
     startStatuses: ["To Do"],
     startTags: ["dev"],
     queue: { "To Do": 1, "In Progress": 1 },
-    inProgress: ["working"],
+    inProgress: [
+      { id: "working", link: "[working](t3-citation://v1/environment-here/task/working)" },
+    ],
   });
   // Queues count statuses without case.
   NodeAssert.deepEqual(byId.reviewer.queue, { "Needs Review": 1, "In Progress": 1 });
@@ -999,7 +1003,9 @@ test("task_context shows a tag-only agent busy once a run holds its To Do task",
   const builder = context.agents.find((agent: { readonly id: string }) => agent.id === "builder");
   NodeAssert.deepEqual(builder.queue, { "In Progress": 0 });
   // Its run in project-b stays out of project-a's context.
-  NodeAssert.deepEqual(builder.active, ["claimed"]);
+  NodeAssert.deepEqual(builder.active, [
+    { id: "claimed", link: "[claimed](t3-citation://v1/environment-here/task/claimed)" },
+  ]);
 });
 
 test("a large taskExecution update carries a size warning", async () => {
