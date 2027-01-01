@@ -15260,7 +15260,7 @@
   "9b33b72a0cb615da": "nudny pasek boczny folder wiersze wielowierszowe gałąź szczegóły",
   "6b05de864615b8af": "Uruchamiaj przepływy z folderu workflows tego serwera przez paletę poleceń.",
   "5614b3a1b5f5225f": "Trwale usuwaj przestarzałe wywołania narzędzi ze starych wątków.",
-  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " więcej. Pisz dalej, aby zawęzić listę."],
+  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " ", { "t": "Plural", "i": 2, "d": { "b": { "one": "więcej", "few": "więcej", "many": "więcej", "other": "więcej" }, "t": "p" } }, ". Pisz dalej, aby zawęzić listę."],
   "e3e4e4e98806b070": "Wprowadź wartość.",
   "00c12f8344d62e35": "Zarządzane",
   "6bf140af465efa9f": "Zwiń wątki robocze i monitorowane do sekcji roboczej. Wracają na górę skrzynki odbiorczej, gdy potrzebują Cię. Nudny pasek boczny nie ma sekcji roboczej.",

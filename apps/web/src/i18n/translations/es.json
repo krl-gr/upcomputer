@@ -14418,7 +14418,7 @@
   "9b33b72a0cb615da": "sobria barra lateral carpeta filas multilínea rama detalles",
   "6b05de864615b8af": "Ejecuta workflows de la carpeta workflows de este servidor desde la paleta de comandos.",
   "5614b3a1b5f5225f": "Elimina de forma permanente llamadas a herramientas obsoletas de hilos antiguos.",
-  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " más. Sigue escribiendo para acotar la lista."],
+  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " ", { "t": "Plural", "i": 2, "d": { "b": { "one": "más", "other": "más" }, "t": "p" } }, ". Sigue escribiendo para acotar la lista."],
   "e3e4e4e98806b070": "Introduce un valor.",
   "00c12f8344d62e35": "Administrado",
   "6bf140af465efa9f": "Agrupa los hilos activos y en seguimiento en la sección En curso. Vuelven arriba de la bandeja de entrada cuando te necesitan. La barra lateral simple no tiene sección En curso.",

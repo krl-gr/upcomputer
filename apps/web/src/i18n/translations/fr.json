@@ -14452,7 +14452,7 @@
   "9b33b72a0cb615da": "sobre barre latérale dossier lignes multiligne branche détails",
   "6b05de864615b8af": "Exécute les workflows du dossier workflows de ce serveur depuis la palette de commandes.",
   "5614b3a1b5f5225f": "Supprime définitivement les anciens appels d'outils des vieux fils.",
-  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " de plus. Continuez à taper pour affiner la liste."],
+  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " ", { "t": "Plural", "i": 2, "d": { "b": { "one": "de plus", "other": "de plus" }, "t": "p" } }, ". Continuez à taper pour affiner la liste."],
   "e3e4e4e98806b070": "Saisissez une valeur.",
   "00c12f8344d62e35": "Géré",
   "6bf140af465efa9f": "Regroupe les fils en cours et en surveillance dans une section En cours. Ils reviennent en haut de la boîte de réception quand ils ont besoin de vous. La barre latérale classique n’a pas de section En cours.",

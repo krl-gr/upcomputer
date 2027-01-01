@@ -14379,7 +14379,7 @@
   "9b33b72a0cb615da": "simples barra lateral pasta linhas várias linhas branch detalhes",
   "6b05de864615b8af": "Execute workflows da pasta workflows deste servidor pela paleta de comandos.",
   "5614b3a1b5f5225f": "Exclua permanentemente chamadas de ferramentas obsoletas de threads antigas.",
-  "522bf49a1beaa703": ["Mais ", { "i": 1, "v": "v" }, ". Continue digitando para filtrar a lista."],
+  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " ", { "t": "Plural", "i": 2, "d": { "b": { "one": "a mais", "other": "a mais" }, "t": "p" } }, ". Continue digitando para filtrar a lista."],
   "e3e4e4e98806b070": "Informe um valor.",
   "00c12f8344d62e35": "Gerenciado",
   "6bf140af465efa9f": "Agrupa as threads em andamento e em monitoramento em uma seção Trabalhando. Elas voltam ao topo da caixa de entrada quando precisam de você. A barra lateral sem graça não tem seção Trabalhando.",

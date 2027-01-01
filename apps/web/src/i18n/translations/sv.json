@@ -14133,7 +14133,7 @@
   "9b33b72a0cb615da": "tråkig sidofält mapp rader flerradig gren detaljer",
   "6b05de864615b8af": "Kör arbetsflöden från den här serverns workflows-mapp via kommandopaletten.",
   "5614b3a1b5f5225f": "Radera föråldrade verktygsanrop permanent från gamla trådar.",
-  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " till. Fortsätt skriva för att begränsa listan."],
+  "522bf49a1beaa703": [{ "i": 1, "v": "v" }, " ", { "t": "Plural", "i": 2, "d": { "b": { "one": "till", "other": "till" }, "t": "p" } }, ". Fortsätt skriva för att begränsa listan."],
   "e3e4e4e98806b070": "Ange ett värde.",
   "00c12f8344d62e35": "Hanterad",
   "6bf140af465efa9f": "Fäll in arbetande och övervakande trådar i avsnittet Arbetar. De återvänder överst i inkorgen när de behöver dig. Det enkla sidofältet har inget avsnitt Arbetar.",
