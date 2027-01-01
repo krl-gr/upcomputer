@@ -211,6 +211,31 @@ describe("CopilotAdapter", () => {
       ),
     );
 
+    it.effect(
+      "sends the onboarding note with the prompt and shows only what the person wrote",
+      () =>
+        Effect.scoped(
+          Effect.gen(function* () {
+            const sent: Array<CopilotMessageOptions> = [];
+            const { thread } = yield* open({
+              onSend: (session, message) => {
+                sent.push(message);
+                session.reply(message, "Hi");
+              },
+            });
+            yield* thread.turn("Hello", { turnInstructions: "Help them set up." });
+            yield* thread.turn("Thanks");
+            assert.deepEqual(
+              sent.map(({ prompt, displayPrompt }) => [prompt, displayPrompt]),
+              [
+                ["Hello\n\nHelp them set up.", "Hello"],
+                ["Thanks", undefined],
+              ],
+            );
+          }),
+        ),
+    );
+
     it.effect("runs a turn as the chosen agent and refuses one the project lacks", () =>
       Effect.scoped(
         Effect.gen(function* () {

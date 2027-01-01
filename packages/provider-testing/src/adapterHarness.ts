@@ -217,6 +217,7 @@ export interface StartTurnOptions {
   readonly inlineContextLength?: number;
   readonly onPromptOffer?: ProviderAdapter.ProviderAdapterTurnInput["onPromptOffer"];
   readonly bareCommand?: ProviderAdapter.ProviderAdapterTurnInput["bareCommand"];
+  readonly turnInstructions?: string;
   readonly nativeThreadHasTurns?: boolean;
   readonly restartContinuationOfRunId?: RunId;
   readonly carriedSteerMessageIds?: ReadonlyArray<MessageId>;
@@ -776,6 +777,9 @@ export const open = Effect.fn("AdapterHarness.open")(function* (
           ...(turnOptions.bareCommand === undefined
             ? {}
             : { bareCommand: turnOptions.bareCommand }),
+          ...(turnOptions.turnInstructions === undefined
+            ? {}
+            : { turnInstructions: turnOptions.turnInstructions }),
           ...(turnOptions.nativeThreadHasTurns === undefined
             ? {}
             : { nativeThreadHasTurns: turnOptions.nativeThreadHasTurns }),

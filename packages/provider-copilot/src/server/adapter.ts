@@ -417,12 +417,14 @@ function turnFailure(
     (data.errorType === "query" && data.message.includes(MISSING_AUTH))
   ) {
     return makeProviderFailure({
+      driver: COPILOT_PROVIDER,
       class: "permission_error",
       code: "not_signed_in",
       message: new CopilotSdkError({ operation: "session.send", reason: "not_signed_in" }).message,
     });
   }
   return makeProviderFailure({
+    driver: COPILOT_PROVIDER,
     message: withGuidance(data),
     code: data.errorCode ?? data.errorType,
     class:
@@ -439,6 +441,7 @@ function turnFailure(
 
 const callFailure = (cause: unknown) =>
   makeProviderFailure({
+    driver: COPILOT_PROVIDER,
     cause,
     message: isCopilotSdkError(cause)
       ? cause.reason === "request_failed"
@@ -1018,7 +1021,9 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
             ? {
                 ...terminal,
                 status,
-                failure: failure ?? makeProviderFailure({ class: "provider_error" }),
+                failure:
+                  failure ??
+                  makeProviderFailure({ driver: COPILOT_PROVIDER, class: "provider_error" }),
                 failureItemOrdinal: laneOrdinal(turn.lane, "terminal-failure"),
                 ...(turn.rateLimited ? { rateLimited: true } : {}),
                 ...(turn.retry === undefined
@@ -1426,6 +1431,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
             : turn.sent.get(originatingMessageId);
         if (blocked === "prompt") {
           turn.failure = makeProviderFailure({
+            driver: COPILOT_PROVIDER,
             class: "permission_error",
             code: event.data.warningType,
             message,
@@ -1483,6 +1489,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
           turn.retry = {
             startedAt: turn.retry?.startedAt ?? (yield* DateTime.now),
             failure: makeProviderFailure({
+              driver: COPILOT_PROVIDER,
               class: "provider_error",
               message:
                 retryReason === "rate_limit"
@@ -1508,6 +1515,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
         ) {
           // Without room for its instructions and tools Copilot goes idle, with no error of its own.
           turn.failure = makeProviderFailure({
+            driver: COPILOT_PROVIDER,
             class: "provider_error",
             code: event.data.warningType,
             message: withGuidance(event.data),
@@ -1812,6 +1820,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
         if (lost) return;
         lost = true;
         const failure = makeProviderFailure({
+          driver: COPILOT_PROVIDER,
           class: "transport_error",
           message: "GitHub Copilot stopped unexpectedly. Send a message to continue.",
         });
@@ -2316,7 +2325,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
           ),
           systemMessage: [
             t3OrchestrationSystemPrompt(
-              mcp !== undefined,
+              McpProviderSession.wantsOrchestrationInstructions(mcp),
               mcp?.capabilities?.has("device") === true,
               mcp?.capabilities?.has("preview") === true,
             ),
@@ -2680,6 +2689,12 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
                 turnInput.resume === true ? { ...message, text: RESUME_PROMPT } : message,
                 turnInput.inlineContextLength,
               );
+        // UpComputer: the onboarding note travels with the prompt, as in the ACP adapter.
+        const note = message.text.startsWith("/") ? undefined : turnInput.turnInstructions?.trim();
+        const noted =
+          prompt && note
+            ? { displayPrompt: message.text, ...prompt, prompt: `${prompt.prompt}\n\n${note}` }
+            : prompt;
         const { wake } = state;
         // Only stored events can be rewound to, so an ephemeral one cannot name the turn.
         const wakeEvent = wake?.held.find(
@@ -2738,10 +2753,10 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
           ? yield* initSuppressCall("commands.invoke", () => session.suppressInitSuggestion())
           : undefined;
         state.turn = turn;
-        if (prompt !== undefined) {
+        if (noted !== undefined) {
           yield* copilotCall("session.send", () =>
             // A queued message waits until every background shell and agent has ended.
-            session.send({ ...prompt, mode: "immediate", clientTurnId: nativeTurnId }),
+            session.send({ ...noted, mode: "immediate", clientTurnId: nativeTurnId }),
           ).pipe(
             Effect.map((id) => turn.sent.set(id, "prompt")),
             Effect.onError(() =>
@@ -2778,6 +2793,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
                   ? {}
                   : {
                       failure: makeProviderFailure({
+                        driver: COPILOT_PROVIDER,
                         class: "provider_error",
                         message: "GitHub Copilot could not compact this conversation.",
                       }),
