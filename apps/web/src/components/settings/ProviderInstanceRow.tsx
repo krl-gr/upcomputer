@@ -118,9 +118,7 @@ export function ProviderInstanceRow({
             className={cn("size-1.5 shrink-0 rounded-full", DOT_CLASS_NAMES[tone])}
           />
           {compatibilityHint !== null ? (
-            <span className="min-w-0 truncate" title={compatibilityHint}>
-              {compatibilityHint}
-            </span>
+            <span className="min-w-0 truncate">{compatibilityHint}</span>
           ) : plan ? (
             <>
               <span aria-hidden className="min-w-0 truncate">

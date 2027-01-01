@@ -337,6 +337,8 @@ export function AssistantCitationChip({
         if (anchor || source === undefined) setPencil({ ...fallback, source: anchor });
       };
       reconnect();
+      // UpComputer: a quote of a task's output has no thread to wait for.
+      if (!("threadId" in citation)) return;
       const timeline =
         view.document.querySelector(
           `[data-thread-find-key="${CSS.escape(scopedThreadKey(citation))}"]`,
