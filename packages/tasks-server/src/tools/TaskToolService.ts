@@ -79,6 +79,7 @@ import { CUSTOM_INSTRUCTIONS_MAX_CHARS } from "@t3tools/contracts/settings";
 
 import {
   ProjectStoreV2,
+  ServerEnvironment,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
@@ -124,6 +125,8 @@ import {
 import {
   changedAgentFields,
   changedTaskFields,
+  linkedTask,
+  readReply,
   shortAgentReply,
   shortTaskReply,
 } from "./TaskToolReplies.ts";
@@ -619,6 +622,24 @@ const make = Effect.gen(function* () {
   const remoteRuns = yield* RemoteTaskAgentRuns;
   const crypto = yield* SecureRandom.SecureRandom;
   const recordFirstUse = yield* makeFirstUseRecorder;
+  const environmentId = yield* Effect.flatMap(ServerEnvironment, (here) => here.getEnvironmentId);
+  const linked = <T extends Pick<Task, "id" | "title">>(task: T) => linkedTask(environmentId, task);
+  /** Runs with their task's link: a run names its task only by id. */
+  const withTaskLinks = Effect.fn("TaskToolService.withTaskLinks")(function* (
+    runs: ReadonlyArray<TaskAgentRun>,
+  ) {
+    const links = new Map<TaskId, string>();
+    for (const id of new Set(runs.map((run) => run.taskId))) {
+      const task = yield* repository.getById({ id });
+      if (Option.isSome(task)) links.set(id, linked(task.value).link);
+    }
+    return runs.map((run) => {
+      const taskLink = links.get(run.taskId);
+      return taskLink === undefined ? run : { ...run, taskLink };
+    });
+  });
+  const withTaskLink = (run: TaskAgentRun) =>
+    Effect.map(withTaskLinks([run]), ([linkedRun]) => linkedRun ?? run);
   const now = Effect.map(DateTime.now, DateTime.formatIso);
   const randomId = (prefix: string) =>
     crypto.uuidV4().pipe(Effect.map((uuid) => `${prefix}-${uuid}`));
@@ -893,9 +914,8 @@ const make = Effect.gen(function* () {
       text: json({
         shownIn: Object.fromEntries(audiences.map((audience) => [audience, SHOWN_IN[audience]])),
         tasks: saved.map(({ id, rank, title, status, audience, tags, notBefore }) => ({
-          id,
+          ...linked({ id, title }),
           rank,
-          title,
           status,
           audience,
           tags,
@@ -931,7 +951,9 @@ const make = Effect.gen(function* () {
             isError: false,
             text: json({
               ...compactTaskToolContext(resolution, include),
-              ...(project === undefined ? {} : yield* projectAgentQueues(repository, project.id)),
+              ...(project === undefined
+                ? {}
+                : yield* projectAgentQueues(repository, project.id, linked)),
               // Creating tasks is the common case; the other texts come on request.
               promptGuidance: {
                 taskCreation: guidance.taskCreation,
@@ -952,7 +974,7 @@ const make = Effect.gen(function* () {
           const input = yield* decoders.task_get(args);
           const task = yield* repository.getById(input);
           return Option.isSome(task)
-            ? { isError: false, text: json({ task: task.value }) }
+            ? { isError: false, text: json(readReply({ task: linked(task.value) })) }
             : { isError: true, text: `Task '${input.id}' was not found.` };
         }
         case "task_search": {
@@ -963,7 +985,9 @@ const make = Effect.gen(function* () {
             input.audience ?? (input.kind === undefined || input.kind === "task" ? "agent" : "all");
           return {
             isError: false,
-            text: json({ tasks: yield* repository.search({ ...input, audience }) }),
+            text: json(
+              readReply({ tasks: (yield* repository.search({ ...input, audience })).map(linked) }),
+            ),
           };
         }
         case "task_create": {
@@ -1033,7 +1057,7 @@ const make = Effect.gen(function* () {
               audience: saved.audience,
               shownIn: SHOWN_IN[saved.audience],
               ...(waiting === null ? {} : { warning: waiting }),
-              ...(full ? { task: saved } : shortTaskReply(saved)),
+              ...(full ? { task: linked(saved) } : shortTaskReply(linked(saved))),
             }),
           };
         }
@@ -1049,8 +1073,8 @@ const make = Effect.gen(function* () {
               text: json({
                 dryRun: true,
                 ...(full
-                  ? { task }
-                  : shortTaskReply(task, changedTaskFields(existing.value, task))),
+                  ? { task: linked(task) }
+                  : shortTaskReply(linked(task), changedTaskFields(existing.value, task))),
               }),
             };
           }
@@ -1118,7 +1142,9 @@ const make = Effect.gen(function* () {
           return {
             isError: false,
             text: json(
-              full ? { task } : shortTaskReply(task, changedTaskFields(before.value, task)),
+              full
+                ? { task: linked(task) }
+                : shortTaskReply(linked(task), changedTaskFields(before.value, task)),
             ),
           };
         }
@@ -1132,7 +1158,9 @@ const make = Effect.gen(function* () {
               isError: false,
               text: json({
                 dryRun: true,
-                task: full ? existing.value : shortTaskReply(existing.value, []).task,
+                task: full
+                  ? linked(existing.value)
+                  : shortTaskReply(linked(existing.value), []).task,
                 reorder: input,
               }),
             };
@@ -1141,8 +1169,8 @@ const make = Effect.gen(function* () {
             isError: false,
             text: json(
               full
-                ? { task: reordered }
-                : shortTaskReply(reordered, changedTaskFields(existing.value, reordered)),
+                ? { task: linked(reordered) }
+                : shortTaskReply(linked(reordered), changedTaskFields(existing.value, reordered)),
             ),
           };
         }
@@ -1259,8 +1287,7 @@ const make = Effect.gen(function* () {
               entries: range.entries,
               tasks: range.tasks.map(
                 ({ id, title, status, audience, projectId, tags, archivedAt }) => ({
-                  id,
-                  title,
+                  ...linked({ id, title }),
                   status,
                   audience,
                   projectId,
@@ -1730,7 +1757,7 @@ const make = Effect.gen(function* () {
           if (Option.isNone(run))
             return { isError: true, text: `Agent run '${input.id}' was not found.` };
           if (run.value.remoteEnvironmentId === null)
-            return { isError: false, text: json({ run: run.value }) };
+            return { isError: false, text: json({ run: yield* withTaskLink(run.value) }) };
           // The app does not show these, so an agent must be able to tell the person.
           const { events } = yield* repository.events({
             taskId: run.value.taskId,
@@ -1739,14 +1766,19 @@ const make = Effect.gen(function* () {
           });
           return {
             isError: false,
-            text: json({ run: run.value, events: remoteRunEvents(events, input.id) }),
+            text: json({
+              run: yield* withTaskLink(run.value),
+              events: remoteRunEvents(events, input.id),
+            }),
           };
         }
         case "agent_run_search": {
           return {
             isError: false,
             text: json({
-              runs: yield* repository.searchAgentRuns(yield* decoders.agent_run_search(args)),
+              runs: yield* withTaskLinks(
+                yield* repository.searchAgentRuns(yield* decoders.agent_run_search(args)),
+              ),
             }),
           };
         }
@@ -1767,6 +1799,7 @@ const make = Effect.gen(function* () {
                   ? `Agent run '${input.runId}' was not found.`
                   : `Thread '${input.threadId}' does not belong to a task-agent run.`,
             };
+          const linkedRun = yield* withTaskLink(run.value);
           if (run.value.remoteEnvironmentId !== null) {
             const { id, remoteEnvironmentId: environmentId, remoteThreadId: threadId } = run.value;
             const refuse = (error: string) => ({
@@ -1790,7 +1823,7 @@ const make = Effect.gen(function* () {
               .pipe(
                 Effect.map((transcript) => ({
                   isError: false,
-                  text: json(buildRemoteRunTranscript(run.value, transcript, input)),
+                  text: json(buildRemoteRunTranscript(linkedRun, transcript, input)),
                 })),
                 Effect.catch(({ message }) =>
                   Effect.succeed(
@@ -1805,7 +1838,7 @@ const make = Effect.gen(function* () {
           return Option.isSome(thread)
             ? {
                 isError: false,
-                text: json(buildAgentRunTranscript(run.value, thread.value, input)),
+                text: json(buildAgentRunTranscript(linkedRun, thread.value, input)),
               }
             : {
                 isError: true,
@@ -1831,7 +1864,7 @@ const make = Effect.gen(function* () {
           return {
             isError: false,
             text: json({
-              run,
+              run: run === null ? null : yield* withTaskLink(run),
               ...(run?.remoteStop == null
                 ? {}
                 : {
@@ -1890,7 +1923,7 @@ const make = Effect.gen(function* () {
             ? {
                 isError: false,
                 text: json({
-                  run: result.run,
+                  run: yield* withTaskLink(result.run),
                   continued: result.continued,
                   ...(result.continued ? { continuesRunId: input.runId } : {}),
                 }),

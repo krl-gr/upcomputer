@@ -32,6 +32,7 @@ import { BotService } from "../bots/BotService.ts";
 import { TaskToolService, TaskToolServiceLive } from "./TaskToolService.ts";
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
 import { InstructionUpdatesService } from "../instructionUpdates/InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const timestamp = "2026-10-07T10:00:00.000Z";
 const project = ProjectId.make("project-1");
@@ -50,6 +51,7 @@ const layer = TaskToolServiceLive.pipe(
   Layer.provideMerge(
     Layer.mergeAll(
       TaskScheduleServiceLive,
+      TestServerEnvironment,
       Layer.succeed(TaskToolContextResolver, {
         resolve: () =>
           Effect.succeed({
@@ -198,6 +200,7 @@ it.effect("task_schedule_get reads a range with its tasks, or one task's entries
         {
           id: "a",
           title: "Task a",
+          link: "[Task a](t3-citation://v1/environment-here/task/a)",
           status: "To Do",
           audience: "person",
           projectId: project,
@@ -207,6 +210,7 @@ it.effect("task_schedule_get reads a range with its tasks, or one task's entries
         {
           id: "b",
           title: "Task b",
+          link: "[Task b](t3-citation://v1/environment-here/task/b)",
           status: "To Do",
           audience: "person",
           projectId: project,

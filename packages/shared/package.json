@@ -115,6 +115,7 @@
     "./composerCodeFence": "./src/composerCodeFence.ts",
     "./composerInlineTokens": "./src/composerInlineTokens.ts",
     "./assistantCitations": "./src/assistantCitations.ts",
+    "./taskLinks": "./src/taskLinks.ts",
     "./taskTitleCitation": "./src/taskTitleCitation.ts",
     "./promptLinks": "./src/promptLinks.ts",
     "./threadLinks": "./src/threadLinks.ts",

@@ -22,6 +22,7 @@ import {
   formatComposerContextHref,
   parseComposerContextHref,
 } from "@t3tools/shared/composerContextReferences";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { hasThreadLinks, parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { INLINE_CODE_FILE_LINK_REGEX } from "@t3tools/shared/markdownLinks";
@@ -64,6 +65,17 @@ export function enrichedArtifactLinkPresentation(
 ): { accent?: string; icon: ContextChipIconRef } | undefined {
   if (!parseArtifactHref(href)) return undefined;
   const presentation = contextChipPresentation("artifact");
+  return {
+    ...(presentation.accent ? { accent: presentation.accent } : {}),
+    icon: contextChipIcon(presentation, ""),
+  };
+}
+
+export function enrichedTaskLinkPresentation(
+  href: string,
+): { accent?: string; icon: ContextChipIconRef } | undefined {
+  if (!parseTaskLinkHref(href)) return undefined;
+  const presentation = contextChipPresentation("task");
   return {
     ...(presentation.accent ? { accent: presentation.accent } : {}),
     icon: contextChipIcon(presentation, ""),

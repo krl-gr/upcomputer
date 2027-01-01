@@ -4,6 +4,7 @@ import {
   isWindowsDrivePathHref,
   parseMarkdownSandboxFileLink,
 } from "@t3tools/shared/markdownLinks";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 
@@ -30,8 +31,8 @@ function safeUrl(value: string): string {
 export function markdownUrlTransform(href: string) {
   if (parseAssistantCitationHref(href)) return href;
   if (parseComposerContextHref(href)) return href;
-  // UpComputer: artifact links open in the app.
-  if (parseThreadLinkHref(href) || parseArtifactHref(href)) return href;
+  // UpComputer: artifact and task links open in the app.
+  if (parseThreadLinkHref(href) || parseArtifactHref(href) || parseTaskLinkHref(href)) return href;
   if (isWindowsDrivePathHref(href)) return href;
   if (isLocalEditorFileHref(href)) return href;
   if (parseMarkdownSandboxFileLink(href)) return href;

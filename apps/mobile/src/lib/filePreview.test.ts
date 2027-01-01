@@ -213,6 +213,7 @@ vi.mock("../state/entities", () => ({
 vi.mock("../state/peerLinks", () => ({ useLinkedEnvironments: () => new Map() }));
 vi.mock("../features/threads/useOpenThreadLink", () => ({ useOpenThreadLink: () => vi.fn() }));
 vi.mock("../features/artifacts/openArtifact", () => ({ useOpenArtifactLink: () => () => false }));
+vi.mock("../features/tasks/openTask", () => ({ useOpenTaskLink: () => () => false }));
 vi.mock("../features/threads/HandoffRequestCard", () => ({ HandoffRequestCard: () => null }));
 vi.mock("../features/bots/botsData", () => ({ useThreadBot: () => null }));
 vi.mock("../state/use-thread-selection", () => ({

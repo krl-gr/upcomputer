@@ -26,6 +26,7 @@ import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { TaskScheduleService } from "../schedule/TaskScheduleService.ts";
 import { TaskToolService, TaskToolServiceLive } from "./TaskToolService.ts";
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const run: TaskAgentRun = {
   id: TaskAgentRunId.make("run-1"),
@@ -89,6 +90,8 @@ const calling = (
           Layer.mergeAll(
             Layer.succeed(TaskRepository, {
               getAgentRunById: () => Effect.succeedSome(run),
+              getById: ({ id }: { readonly id: TaskId }) =>
+                Effect.succeedSome({ id, title: "Fix the build" }),
               events: ({ kinds }: { readonly kinds: ReadonlyArray<string> }) =>
                 Effect.succeed({ events: events.filter(({ kind }) => kinds.includes(kind)) }),
             } as never),
@@ -123,6 +126,7 @@ const calling = (
                   return { ok: true, run, continued: false };
                 }),
             } as never),
+            TestServerEnvironment,
             Layer.succeed(TaskToolContextResolver, unused),
             Layer.succeed(TaskPromptSettingsStore, unused),
             Layer.succeed(ThreadManagementService, unused),
@@ -169,6 +173,11 @@ it.effect("a remote run is read with what happened to its contact, oldest first"
     const read = yield* calling("agent_run_get", { id: run.id }, {});
     const result = JSON.parse(read.text);
     assert.strictEqual(result.run.id, run.id);
+    // The task stays on this computer, so its link names this one.
+    assert.strictEqual(
+      result.run.taskLink,
+      "[Fix the build](t3-citation://v1/environment-here/task/task-1)",
+    );
     assert.deepStrictEqual(result.events, [
       {
         at: "2026-12-24T11:00:00.000Z",

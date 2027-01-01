@@ -75,6 +75,7 @@ import {
   type StoredSidebarRowLayout,
 } from "@t3tools/shared/sidebarRowLayout";
 import { THEME_GUIDE } from "@t3tools/shared/themeCss";
+import { TaskId } from "../../packages/tasks-contracts/src/v1/index.ts";
 import { bareThreadLinkHref, formatThreadLink } from "@t3tools/shared/threadLinks";
 import { buildCodexAdditionalContext } from "../../apps/server/src/provider/CodexDeveloperInstructions.ts";
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
@@ -112,6 +113,8 @@ import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts"
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
 import { ThreadToolkit } from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
 import { WorktreeToolkit } from "../../apps/server/src/mcp/toolkits/worktree/tools.ts";
+import { TaskToolkit } from "../../packages/tasks-server/src/mcp/TaskMcpTools.ts";
+import { linkedTask, readReply } from "../../packages/tasks-server/src/tools/TaskToolReplies.ts";
 import {
   CLAUDE_PROVIDER,
   makeClaudeQueryOptions,
@@ -618,6 +621,7 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   DeviceToolkit,
   HtmlToolkit,
   MessageToolkit,
+  TaskToolkit,
 ].flatMap((toolkit): ReadonlyArray<Tool.Any> => Object.values(toolkit.tools));
 // McpHttpServer decodes arguments with each tool's JSON codec, which drops undeclared keys.
 const t3InputDecoders = new Map(
@@ -2243,6 +2247,12 @@ const withOutsideLaunchNext = (
       }
     : value;
 
+/** A case's task with the link the task tools add. */
+const linkedCaseTask = (task: unknown) =>
+  isRecord(task) && typeof task.id === "string" && typeof task.title === "string"
+    ? linkedTask(EVAL_ENVIRONMENT_ID, { ...task, id: TaskId.make(task.id), title: task.title })
+    : task;
+
 /** Fields T3 adds to real thread and task results, applied to mocks and defaults alike. */
 const withProductFields = (
   name: string,
@@ -2300,6 +2310,16 @@ const withProductFields = (
       return listed("threads");
     case "t3_thread_search":
       return listed("matches");
+    // UpComputer: the user's tasks, which cases mock without the link.
+    case "task_get":
+      return readReply({ ...value, task: linkedCaseTask(value.task) });
+    case "task_create":
+    case "task_update":
+      return { ...value, task: linkedCaseTask(value.task) };
+    case "task_search":
+      return Array.isArray(value.tasks)
+        ? readReply({ ...value, tasks: value.tasks.map(linkedCaseTask) })
+        : value;
     case "link_pull_request":
     case "link_pull_requests":
       return child ? { ...value, next: CHILD_PULL_REQUEST_REPORT_NEXT } : value;

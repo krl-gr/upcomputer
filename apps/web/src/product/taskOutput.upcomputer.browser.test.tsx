@@ -2,6 +2,7 @@ import type { PreparedConnection } from "@t3tools/client-runtime/connection";
 import type { AssetResource } from "@t3tools/contracts/assets";
 import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
+import { taskMarkdownLink } from "@t3tools/shared/taskLinks";
 import { TaskOutput } from "@t3tools/tasks-web";
 import {
   createMemoryHistory,
@@ -15,7 +16,9 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
+import MarkdownEditor from "../../../../packages/tasks-web/src/markdown/MarkdownEditor";
 import { act, render } from "../../test/render";
+import ChatMarkdown from "../components/ChatMarkdown";
 import { AssistantCitationEmbed } from "../components/chat/AssistantCitationChip";
 import { AssistantMessageMarkdown } from "../components/chat/AssistantMessageMarkdown";
 import type { ChatComposerHandle } from "../components/chat/ChatComposer";
@@ -333,6 +336,75 @@ describe("task output", () => {
   });
 });
 
+describe("a task an agent names by its link", () => {
+  const openTab = (chatRef: { environmentId: EnvironmentId; threadId: ThreadId }) =>
+    selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, chatRef);
+  const onPanel = (threadId: string) => {
+    setup();
+    const chatRef = { environmentId, threadId: ThreadId.make(threadId) };
+    return {
+      chatRef,
+      [Symbol.asyncDispose]: async () => {
+        useRightPanelStore.getState().closeAllSurfaces(chatRef);
+        useRightPanelStore.getState().close(chatRef);
+        localStorage.removeItem("t3code:right-panel-state:v2");
+      },
+    };
+  };
+
+  it("shows its title inside the sentence and opens it on the computer the link names", async () => {
+    await using panel = onPanel("naming-chat");
+    const { chatRef } = panel;
+    const here = taskMarkdownLink({
+      environmentId,
+      taskId: "task-1",
+      title: "Undo [draft] notice",
+    });
+    const there = taskMarkdownLink({
+      environmentId: "environment-2",
+      taskId: "task-2",
+      title: "Оплата",
+    });
+    await using chat = await renderRouted(
+      <ChatMarkdown
+        cwd={undefined}
+        environmentId={environmentId}
+        text={`I created ${here} after ${there}.`}
+      />,
+      `/${environmentId}/${chatRef.threadId}`,
+    );
+    await expect
+      .element(chat.screen.getByText(/^I created/))
+      .toHaveTextContent("I created Undo [draft] notice after Оплата.");
+    await userEvent.click(chat.screen.getByRole("link", { name: "Task: Undo [draft] notice" }));
+    expect(openTab(chatRef)).toEqual(
+      expect.objectContaining({ featureSurfaceId: `tasks.task:${environmentId}:task-1` }),
+    );
+    await userEvent.click(chat.screen.getByRole("link", { name: "Task: Оплата" }));
+    expect(openTab(chatRef)).toEqual(
+      expect.objectContaining({ featureSurfaceId: "tasks.task:environment-2:task-2" }),
+    );
+  });
+
+  it("opens from a task's description, whose editor keeps the link", async () => {
+    await using panel = onPanel("describing-chat");
+    const { chatRef } = panel;
+    await using chat = await renderRouted(
+      <MarkdownEditor
+        value={`Follows ${taskMarkdownLink({ environmentId, taskId: "task-1", title: "Undo notice" })}.`}
+        onChange={() => {}}
+        ariaLabel="Description"
+        environmentId={environmentId}
+      />,
+      `/${environmentId}/${chatRef.threadId}`,
+    );
+    await userEvent.click(chat.screen.getByText("Undo notice"));
+    expect(openTab(chatRef)).toEqual(
+      expect.objectContaining({ featureSurfaceId: `tasks.task:${environmentId}:task-1` }),
+    );
+  });
+});
+
 // The test router has no chat route, and a chat is what a quoted task opens beside.
 async function renderRouted(ui: React.ReactNode, path: string) {
   const rootRoute = createRootRoute({ component: Outlet });
@@ -346,7 +418,7 @@ async function renderRouted(ui: React.ReactNode, path: string) {
     history: createMemoryHistory({ initialEntries: [path] }),
   });
   const screen = await render(<RouterProvider router={router} />, { router: false });
-  await expect.element(screen.getByRole("link")).toBeInTheDocument();
+  await expect.element(screen.getByRole("link").first()).toBeInTheDocument();
   return { screen, router, [Symbol.asyncDispose]: () => screen[Symbol.asyncDispose]() };
 }
 

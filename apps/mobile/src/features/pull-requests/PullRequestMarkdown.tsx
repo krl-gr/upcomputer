@@ -30,6 +30,7 @@ import { tryOpenWebLink } from "../../lib/openExternalUrl";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
+import { useOpenTaskLink } from "../tasks/openTask";
 import { markdownImageSources } from "../../lib/markdownImageSources";
 import { markdownReferenceDefinitions } from "../../lib/markdownDocument";
 import { FilePreviewGallery, useFilePreviewGallery } from "../../components/ui/FilePreviewGallery";
@@ -263,7 +264,9 @@ function PullRequestMarkdownContent(props: {
   const changeRequest = useContext(ChangeRequestContext);
   const resolveMediaUrl = (href: string) => resolvePullRequestMediaUrl(href, changeRequest);
   const openPullRequest = useOpenPullRequest();
+  const openTaskLink = useOpenTaskLink();
   const openLink = (href: string) => {
+    if (openTaskLink(href)) return;
     const link = resolveRelativeArtifactLink(href, props.artifactUrl);
     if (link) void tryOpenWebLink(link, "pull-request");
     else void openPullRequest(resolveMediaUrl(href));

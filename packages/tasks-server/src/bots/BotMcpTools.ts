@@ -17,6 +17,7 @@ import {
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { toolFailureCode } from "../mcp/toolFailureCode.ts";
+import { linkedTask } from "../tools/TaskToolReplies.ts";
 import { agentRunModes, broaderRunMode } from "../agents/runModes.ts";
 import { BotService } from "./BotService.ts";
 import { BotToolkit } from "./BotToolDefinitions.ts";
@@ -157,7 +158,11 @@ const handlers = McpToolAccess.toLayer(
               return yield* new TaskError({
                 message: "The task would run in broader modes than this chat.",
               });
-            return yield* bots.assign({ agentId: bot.agent.id, ...input });
+            const { environmentId } = yield* McpInvocationContext;
+            return linkedTask(
+              environmentId,
+              yield* bots.assign({ agentId: bot.agent.id, ...input }),
+            );
           }),
         ),
       ),

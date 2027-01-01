@@ -72,7 +72,7 @@ const taskTool = (spec: (typeof TASK_TOOL_SPECS)[number]) =>
     .addDependency(McpInvocationContext)
     .addDependency(ThreadManagementService);
 
-const TaskToolkit = Toolkit.make(...TASK_TOOL_SPECS.map(taskTool));
+export const TaskToolkit = Toolkit.make(...TASK_TOOL_SPECS.map(taskTool));
 
 /**
  * Reads are open to every caller. Writes need a live calling run or a client

@@ -12,6 +12,7 @@ import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { useOpenArtifactLink } from "../artifacts/openArtifact";
+import { useOpenTaskLink } from "../tasks/openTask";
 import { useThreadBot } from "../bots/botsData";
 import { readAloudController } from "../read-aloud/playback";
 import { ReadAloudButton } from "../read-aloud/ReadAloudButton";
@@ -4125,6 +4126,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     props.environmentId,
     `${props.environmentId}:${props.threadId}`,
   );
+  const openTaskLink = useOpenTaskLink();
   const openMarkdownLink = (
     href: string,
     imageEmbed = false,
@@ -4159,7 +4161,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       navigation.navigate("WorkflowRun", workflowRun);
       return;
     }
-    if (openArtifactLink(href)) return;
+    if (openArtifactLink(href) || openTaskLink(href)) return;
     const media = resolveMarkdownMediaPreview(href, {
       environmentId: props.environmentId,
       threadId: props.threadId,

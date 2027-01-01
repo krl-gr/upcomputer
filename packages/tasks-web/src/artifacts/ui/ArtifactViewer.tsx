@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { MousePointerClickIcon, UserIcon } from "lucide-react";
 import { awayArtifactNotice } from "@t3tools/client-runtime/linked-artifact-notice";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   artifactDataMarkdown,
   type ArtifactPick,
 } from "@t3tools/tasks-client/artifacts/pageMessages";
 import { withGuestInput } from "@t3tools/tasks-client/artifacts/guestLinks";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { artifactMarkdownLink, parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react";
 
@@ -21,6 +23,7 @@ import { errorText } from "../../bots/botData.tsx";
 import { useTasksWebAccess } from "../../environmentApi.ts";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
+import { useOpenTask } from "../../ui/openTask.ts";
 import {
   artifactStore,
   type ScopedArtifact,
@@ -105,6 +108,7 @@ function Viewer(props: {
   const loaded = useArtifactPage(key);
   const page = useLastValue(loaded?.value);
   const { open: openArtifact } = useOpenArtifact();
+  const openTask = useOpenTask();
   const openSourceChat = useOpenSourceChat(artifact, threadRef);
   const toggleArchived = useToggleArchived();
   // An older server reads only plain links.
@@ -153,6 +157,8 @@ function Viewer(props: {
   const followLink = (href: string) => {
     const link = parseArtifactHref(href);
     if (link) return openArtifact({ environmentId, ...link });
+    const task = parseTaskLinkHref(href);
+    if (task) return openTask.open(EnvironmentId.make(task.environmentId), task.taskId);
     openSite(href);
   };
 
