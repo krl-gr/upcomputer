@@ -72,17 +72,4 @@ Projects and the phone open once one agent is ready. Click **Start** then, or **
 
 ## Projects and conversation import
 
-Up.computer scans directories used by Claude Code, Codex, and Pi (turn on Pi under **Add more agents** to include Pi sessions).
-
-- Git repositories active in the last 30 days with at least three conversations are pre-selected (excluding already-added projects). Use **Review all** to customize the selection.
-- Your home directory, the system temporary directory, and `Downloads` are never offered on their own. Add one as a project first, for example `up project add ~`, and it appears in **Review all** with its conversations.
-- Codex chats kept in its scratch folder count toward their Codex project.
-- Conversations active in the last 30 days are imported so you can continue them in Up.computer.
-
-### Import limits
-
-Conversation import is best-effort:
-
-- Keeps the first user prompt and the most recent visible user/assistant messages (up to 200 messages total), omitting tool activity and attachments.
-- Skips malformed/empty sessions, files over 4 GiB, sessions over 32 MiB of kept text/metadata, or sessions with over 100,000 records.
-- Each import pass reads up to 100 conversations and 4 GiB per project. Reopen the Welcome page and select the project in **Review all** to continue importing a larger batch; already-imported conversations are skipped.
+Up.computer scans directories used by Claude Code, Codex, and Pi (turn on Pi under **Add more agents** to include Pi sessions). Git repositories active in the last 30 days with at least three conversations are pre-selected. Use **Review all** to change the selection. For what is imported and the limits, see [Import projects and conversations](./install.md#import-projects-and-conversations).

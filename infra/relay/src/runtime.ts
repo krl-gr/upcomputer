@@ -90,8 +90,8 @@ const layerRelayApi = Layer.mergeAll(
 /**
  * Full relay domain runtime composed from only its external boundaries (`RelayDb`,
  * `RelayConfiguration`, `IdentityProvider`, `HttpClient`, `ManagedEndpointTunnelClient`,
- * `ManagedEndpointDnsClient`, `HookInbox`, `AccountEmails`, and the APNs, FCM and web
- * push queue senders).
+ * `ManagedEndpointDnsClient`, `HookInbox`, `AccountEmails`, `SharedCache`, and the APNs, FCM
+ * and web push queue senders).
  */
 export const layerRelayRuntime = Layer.empty.pipe(
   Layer.provideMerge(MobileRegistrations.layer),

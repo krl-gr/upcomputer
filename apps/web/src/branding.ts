@@ -1,6 +1,7 @@
 import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
-import { UPCOMPUTER_PRODUCT_NAME, UPCOMPUTER_SITE_URL } from "@t3tools/shared/upcomputerIdentity";
+import { releaseChannelOf } from "@t3tools/shared/releaseResource";
 import { formatAppDisplayName, resolveHostedAppChannelLabel } from "./branding.logic";
+import { UPCOMPUTER_PRODUCT_NAME, UPCOMPUTER_SITE_URL } from "@t3tools/shared/upcomputerIdentity";
 
 function readInjectedDesktopAppBranding(): DesktopAppBranding | null {
   if (typeof window === "undefined") {
@@ -26,6 +27,13 @@ export const APP_DISPLAY_NAME =
   injectedDesktopAppBranding?.displayName ??
   formatAppDisplayName({ baseName: APP_BASE_NAME, stageLabel: APP_STAGE_LABEL });
 export const APP_VERSION = import.meta.env.APP_VERSION || "0.0.0";
+// PR previews can't mark themselves in APP_VERSION without breaking the version-skew check against the server.
+export const RELEASE_CHANNEL =
+  import.meta.env.DEV || import.meta.env.VITE_RELEASE_CHANNEL === "dev"
+    ? "dev"
+    : import.meta.env.VITE_RELEASE_CHANNEL === "preview"
+      ? "preview"
+      : releaseChannelOf(APP_VERSION);
 export const DESKTOP_DOWNLOAD_URL = `${UPCOMPUTER_SITE_URL}/download/`;
 // Our download page lists the iPhone (TestFlight) and Android apps.
 export const MOBILE_APP_URL = `${UPCOMPUTER_SITE_URL}/download/`;

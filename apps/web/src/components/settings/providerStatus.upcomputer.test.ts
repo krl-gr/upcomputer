@@ -64,12 +64,16 @@ describe("whether an old provider's row may point at Update all", () => {
 
 describe("a provider's sign-in method", () => {
   // The app check saw "Authenticated · opencode": the bare type is the driver's internal id.
+  const label = (auth: Omit<ServerProvider["auth"], "status">) =>
+    providerAuthLabel({
+      driver: ProviderDriverKind.make("opencode"),
+      auth: { status: "authenticated", ...auth },
+    });
+
   it("shows the provider's own label, never its bare type", () => {
-    expect(providerAuthLabel({ type: "opencode" })).toBeUndefined();
-    expect(providerAuthLabel({ type: "api-key", label: "Grok Build API key" })).toBe(
-      "Grok Build API key",
-    );
-    expect(providerAuthLabel({ type: "customEndpoint" })).toBe("Custom API endpoint");
+    expect(label({ type: "opencode" })).toBeUndefined();
+    expect(label({ type: "api-key", label: "Grok Build API key" })).toBe("Grok Build API key");
+    expect(label({ type: "customEndpoint" })).toBe("Custom API endpoint");
   });
 });
 

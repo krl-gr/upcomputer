@@ -15,7 +15,6 @@ import { cn } from "../../../lib/cn";
 import type { PendingQueuedTask } from "../../../state/pending-new-tasks-model";
 import { useThreadRowMetrics, type ThreadRowItemContent } from "../../threads/thread-list-items";
 import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
-import { useSwipeRowDormant } from "../swipe-row-activation";
 import { ThreadSwipeable } from "../thread-swipe-actions";
 import { NoProjectIcon } from "./NoProjectIcon";
 import { SidebarRowLines } from "./SidebarRowLines";
@@ -52,7 +51,6 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
   const selectedColor = useSelectedRowColor();
-  const dormant = useSwipeRowDormant(props.activationKey);
   const { pendingTask, project } = props;
   const deleteLabel = gt({ context: "verb, thread action" })`Delete`;
   const foreground = props.selected
@@ -175,7 +173,7 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
       ) : null}
       <View collapsable={false}>
         <ThreadSwipeable
-          dormant={dormant}
+          activationKey={props.activationKey}
           threadKey={pendingTask.key}
           backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
           compactActions

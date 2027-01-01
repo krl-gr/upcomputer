@@ -83,7 +83,7 @@ function useSampleChipContent(): ThreadRowItemContent {
   return {
     environmentId: SAMPLE_ENVIRONMENT_ID,
     title,
-    titleClassName: "text-base font-t3-medium text-foreground",
+    titleClassName: "text-base text-foreground",
     project: {
       title: "acme-app",
       projectIcon: { kind: "monogram", text: "AC", color: "blue" },

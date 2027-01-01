@@ -14,10 +14,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { useState, useSyncExternalStore } from "react";
 
-import {
-  readDocumentVisible,
-  subscribeDocumentVisibility,
-} from "../components/chat/ThreadDetailsMachineLoad";
+import { isPageInView, subscribePageInView } from "../lib/documentActivity";
 import { useResourceTelemetry, useResourceTelemetryHistory } from "../lib/resourceTelemetryState";
 import { useProjects, useQuietThreadShells } from "../state/entities";
 import { environmentHostPressureAtom } from "../state/presentation";
@@ -35,8 +32,8 @@ const NO_HOST_RESOURCES_ATOM = Atom.make(AsyncResult.initial<HostResourcesSnapsh
 /** Reads while the page shows and its window is visible, so a hidden page costs the computer nothing. */
 function useLive(connected: boolean): boolean {
   const visible = useSyncExternalStore(
-    subscribeDocumentVisibility,
-    readDocumentVisible,
+    (listener) => subscribePageInView(listener, window),
+    () => isPageInView(window),
     () => true,
   );
   return connected && visible;

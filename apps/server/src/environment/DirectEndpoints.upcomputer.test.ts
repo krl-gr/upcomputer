@@ -97,15 +97,15 @@ describe("direct connections with UpComputer Connect on", () => {
       const { service, listened, updateSettings } = yield* startLinked({ loopbackByDefault: true });
       expect(yield* Queue.take(listened)).toEqual([]);
       const discovery = yield* DirectEndpoints.startDiscovery(service);
-      expect(yield* discovery.settled).toEqual([]);
       expect(yield* Queue.take(listened)).toEqual([]);
 
       // Connected clients hear of each change without subscribing again.
       const reported = yield* Queue.unbounded<ReadonlyArray<unknown>>();
-      yield* discovery.changes.pipe(
+      yield* discovery.updates.pipe(
         Stream.runForEach((endpoints) => Queue.offer(reported, endpoints)),
         Effect.forkScoped,
       );
+      expect(yield* Queue.take(reported)).toEqual([]);
 
       yield* updateSettings({ allowDirectConnections: true });
       expect(yield* Queue.take(listened)).toEqual([TAILNET]);

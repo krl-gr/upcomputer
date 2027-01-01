@@ -150,7 +150,7 @@ See [Voice input](./voice-input.md).
 
 Almost always, its CLI is not installed or not on the `PATH` of the computer that runs Up.computer.
 Sign in on that computer first, for example with `codex login` or `claude auth login`. Still
-missing? Set **Binary path** in that agent's settings under **Settings → Providers**. Version
+missing? Set **Command** in that agent's settings under **Settings → Providers**. Version
 managers often cause this. See [Provider setup](./install.md#providers).
 
 ## How do I give feedback or report a bug?
@@ -160,3 +160,7 @@ report to one problem. Steps to reproduce, your OS and the app version help a lo
 
 Ideas and feature requests are welcome as issues too. For anything private, email
 **support@up.computer**. Report security problems only by email, never in a public issue.
+
+## Open source licenses
+
+Open **Settings → About → Legal → Open source licenses → View licenses**, or **Settings → About → Open source licenses** on mobile. The [MIT license](https://github.com/krl-gr/upcomputer/blob/main/LICENSE) covers the source code.

@@ -250,7 +250,6 @@ function BotRow(props: {
   return (
     <View onTouchStart={drag.onTouchStart}>
       <ThreadSwipeable
-        dormant={false}
         threadKey={`bot:${props.environmentId}:${bot.agent.id}`}
         backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
         compactActions

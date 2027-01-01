@@ -52,7 +52,11 @@ function memoryStorage(entries: Record<string, string> = {}): Storage {
 }
 
 async function loadThemeHook(entries: Record<string, string> = {}) {
-  vi.stubGlobal("window", { localStorage: memoryStorage(entries) });
+  vi.stubGlobal("window", {
+    addEventListener: () => undefined,
+    localStorage: memoryStorage(entries),
+    removeEventListener: () => undefined,
+  });
   return import("./hooks/useTheme");
 }
 

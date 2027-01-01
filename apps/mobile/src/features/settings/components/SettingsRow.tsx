@@ -9,7 +9,7 @@ import { cn } from "../../../lib/cn";
 import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
 import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
 import { SelectedSettingsRowContext, SettingsSidebarContext } from "./SettingsSection";
-import { openSettings, pushSettingsPage } from "../settings-navigation";
+import { openSettings, pushSettingsPage, selectedSettingsRowTarget } from "../settings-navigation";
 import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
 export function SettingsRow(props: {
@@ -52,7 +52,8 @@ export function SettingsRow(props: {
     }
   };
   if (sidebar) {
-    const selected = props.target !== undefined && props.target === sidebar.selected;
+    const selected =
+      props.target !== undefined && props.target === selectedSettingsRowTarget(sidebar.selected);
     const row = (
       <RowPressable
         accessibilityRole="button"

@@ -1,13 +1,6 @@
 # UpComputer Connect troubleshooting
 
-An UpComputer Connect connection passes through four stages:
-
-1. **This device** reaches UpComputer Connect over the internet.
-2. **UpComputer Connect** verifies your sign-in and host link.
-3. **The host's tunnel** (`cloudflared`) forwards the request to the host.
-4. **Up.computer on the host** answers.
-
-When a connection fails, open **Settings → Environments**, select the environment, and choose **Details**—the first failed stage identifies the cause below. On the host itself, run `up connect status` or check **Settings → Sharing & access**.
+When a connection fails, open **Settings → Environments**, select the environment, and choose **Details** (**What went wrong** on mobile). The first failed stage identifies the cause below. On the host itself, run `up connect status` or check **Settings → Sharing & access**.
 
 ## The host's tunnel is offline
 
@@ -32,6 +25,8 @@ The tunnel is up, but Up.computer didn't respond on `127.0.0.1` (crashed, starti
 
 Restart Up.computer on the host (`up service restart` for a background service) and run `up connect status`.
 
+<a id="t3-code-on-the-host-returned-an-error"></a>
+
 ## Up.computer on the host returned an error
 
 The host answered but couldn't complete the request. A full disk on the host is one cause.
@@ -48,16 +43,19 @@ The host's UpComputer Connect address failed DNS, TLS, connection, or timed out.
 
 1. Confirm the host is online and run `up connect status`.
 2. If only the host fails, check DNS/VPN/proxy (stale DNS caches clear in ~30 minutes).
-3. If the address no longer points to this host, re-link it: toggle **UpComputer Connect** off and on in **Settings → Sharing & access**, or run `up connect link` and restart the server.
+3. If the address is missing from public DNS, wait: the host asks UpComputer Connect to publish it again after 5 minutes, and it can take 30 more to appear everywhere.
+4. If the address no longer points to this host, re-link it: toggle **UpComputer Connect** off and on in **Settings → Sharing & access**, or run `up connect link` and restart the server.
 
 <a id="this-device-cant-reach-t3-connect"></a>
 
 ## This device can't reach UpComputer Connect
 
-The issue is on the client device's network:
+If the app says **UpComputer Connect did not answer in time**, UpComputer Connect itself may be slow. Wait a few minutes while Up.computer retries.
+
+If it keeps failing, or the app says **This device can't reach UpComputer Connect**, check the client device's network:
 
 1. Check for captive portals or dead Wi-Fi.
-2. Temporarily disable VPNs, firewalls, ad blockers, or DNS filters (on iPhone, test turning off Wi-Fi **Connectivity Assist**).
+2. Check VPN, firewall and DNS filtering.
 3. Try another network or add a direct Tailscale route ([Reach one machine several ways](./remote-access.md#reach-one-machine-several-ways)).
 
 ## Sign-in, account, or link problems
@@ -96,7 +94,7 @@ After fixing a permanent error, restart the host (`up service restart` or restar
 
 ## Report a problem
 
-Open an issue on [GitHub](https://github.com/krl-gr/upcomputer/issues) with:
+Remove sensitive details before sharing diagnostics in an issue on [GitHub](https://github.com/krl-gr/upcomputer/issues) with:
 
 - **Copy diagnostics** from the environment's **Details**
 - Output of `up connect status` on the host

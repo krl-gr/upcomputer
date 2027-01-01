@@ -6,7 +6,7 @@ import {
 
 type DrivenContents = Pick<
   Electron.WebContents,
-  "isDestroyed" | "getBackgroundThrottling" | "setBackgroundThrottling"
+  "isDestroyed" | "getBackgroundThrottling" | "setBackgroundThrottling" | "mainFrame" | "send"
 >;
 
 type DrivenGuest = DrivenContents &

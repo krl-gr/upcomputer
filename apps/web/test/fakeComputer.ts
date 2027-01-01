@@ -25,7 +25,7 @@ import * as Stream from "effect/Stream";
 
 import { environmentCatalog } from "~/connection/catalog";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
-import { answerRpc } from "./fakeEnvironment";
+import { answerRpc, offlineComputers } from "./fakeEnvironment";
 
 const MB = 1024 ** 2;
 const GB = 1024 ** 3;
@@ -197,6 +197,7 @@ export function reportComputer(processes: ReadonlyArray<FakeProcess>): Disposabl
 /** Saves a second computer, which never answers. Call it once the app is open. */
 export async function saveOfflineComputer(label: string): Promise<AsyncDisposable> {
   const environmentId = EnvironmentId.make(`environment-${label}`);
+  offlineComputers.add(environmentId);
   const saved = { environmentId, connectionId: environmentId, label };
   await runAtomCommand(
     appAtomRegistry,
@@ -214,6 +215,7 @@ export async function saveOfflineComputer(label: string): Promise<AsyncDisposabl
   return {
     [Symbol.asyncDispose]: async () => {
       await runAtomCommand(appAtomRegistry, environmentCatalog.remove, environmentId);
+      offlineComputers.delete(environmentId);
     },
   };
 }

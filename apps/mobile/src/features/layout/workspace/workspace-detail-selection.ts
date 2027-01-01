@@ -1,3 +1,4 @@
+import { sameChangeRequestRoute } from "@t3tools/client-runtime/change-request-routes";
 import type {
   NavigationAction,
   ParamListBase,
@@ -42,21 +43,21 @@ export function selectWorkspaceDetail(
   return { type: SELECT_WORKSPACE_DETAIL, payload: sheet ? { detail, sheet } : { detail } };
 }
 
-const IDENTITY = {
-  Thread: ["environmentId", "threadId"],
-  PullRequest: ["environmentId", "projectId", "repository", "number", "host"],
-  Issue: ["environmentId", "projectId", "tracker", "host", "scope", "issueKey"],
-  Task: ["environmentId", "taskId"],
-  Automation: ["environmentId", "automationId"],
-} as const;
-
 type RouteLike = { readonly name: string; readonly key?: string; readonly params?: object };
 
 function showsDetail(route: RouteLike, detail: WorkspaceDetail) {
   if (route.name !== detail.name) return false;
   const current = route.params as Readonly<Record<string, unknown>> | undefined;
   const target = detail.params as Readonly<Record<string, unknown>> | undefined;
-  return IDENTITY[detail.name].every((key) => current?.[key] === target?.[key]);
+  if (detail.name === "Task")
+    return current?.environmentId === target?.environmentId && current?.taskId === target?.taskId;
+  if (detail.name === "Automation")
+    return (
+      current?.environmentId === target?.environmentId &&
+      current?.automationId === target?.automationId
+    );
+  if (detail.name !== "Thread") return sameChangeRequestRoute(detail.name, current, target);
+  return current?.environmentId === target?.environmentId && current?.threadId === target?.threadId;
 }
 
 // UIKit pops a card by native Back before the router hears of it, so a row tapped meanwhile

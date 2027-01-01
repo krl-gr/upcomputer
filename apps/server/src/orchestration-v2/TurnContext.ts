@@ -149,14 +149,21 @@ export function deliveredTurnContextMarker(input: {
       | "turnContextMarker"
     >
   >;
-  readonly providerTurns: ReadonlyArray<Pick<OrchestrationV2ProviderTurn, "runAttemptId">>;
+  readonly providerTurns: ReadonlyArray<
+    Pick<OrchestrationV2ProviderTurn, "runAttemptId" | "contextDeferred">
+  >;
   readonly turnItems: ReadonlyArray<
     Pick<OrchestrationV2TurnItem, "type" | "runId" | "providerThreadId">
   >;
 }): string | undefined {
   if (input.nativeThreadId === undefined) return undefined;
   const runs = new Map(input.runs.map((run) => [run.id, run]));
-  const accepted = new Set(input.providerTurns.map((turn) => turn.runAttemptId));
+  // A grouped command ran without the context, so its attempt delivered none.
+  const accepted = new Set(
+    input.providerTurns
+      .filter((turn) => turn.contextDeferred !== true)
+      .map((turn) => turn.runAttemptId),
+  );
   let latest:
     | { readonly ordinal: number; readonly attempt: number; readonly marker: string }
     | undefined;

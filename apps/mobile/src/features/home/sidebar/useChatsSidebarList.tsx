@@ -296,7 +296,6 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           rowPermissions.get(thread.environmentId)?.canGroupThreads === true ? threadGroups : null
         }
         grouped={item.item.outline !== undefined}
-        groupColor={item.item.outline?.color}
         groupEnd={item.item.groupEnd === true}
         groupActive={item.item.groupActive === true}
         turnIntoBotOffered={bots !== undefined && canBecomeBotChat(thread, bots)}

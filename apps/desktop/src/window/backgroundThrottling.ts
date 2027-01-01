@@ -1,11 +1,21 @@
 import type * as Electron from "electron";
 
-type ThrottledContents = Pick<Electron.WebContents, "setBackgroundThrottling">;
+import { WINDOW_HIDDEN_STATE_CHANNEL } from "../ipc/channels.ts";
+
+type ThrottledContents = Pick<
+  Electron.WebContents,
+  "setBackgroundThrottling" | "mainFrame" | "send"
+>;
 
 const holds = new WeakMap<ThrottledContents, Set<string>>();
+const toldHidden = new WeakSet<ThrottledContents>();
 
 export const isBackgroundThrottlingHeldOff = (contents: ThrottledContents) =>
   (holds.get(contents)?.size ?? 0) > 0;
+
+/** Reading the state of a crashed page's frame throws. */
+const pageVisibility = ({ mainFrame }: ThrottledContents) =>
+  mainFrame.isDestroyed() ? undefined : mainFrame.visibilityState;
 
 /**
  * Keeps a hidden page running while `reason` needs it. Chromium has one throttling switch per
@@ -21,5 +31,16 @@ export function holdBackgroundThrottlingOff(
   const wasHeld = reasons.size > 0;
   if (held) reasons.add(reason);
   else reasons.delete(reason);
-  if (reasons.size > 0 !== wasHeld) contents.setBackgroundThrottling(wasHeld);
+  const throttled = reasons.size === 0;
+  if (throttled !== wasHeld) return;
+  // An unthrottled page reads as visible, so a hidden one is told first that nobody came back.
+  if (!throttled && pageVisibility(contents) === "hidden") {
+    toldHidden.add(contents);
+    contents.send(WINDOW_HIDDEN_STATE_CHANNEL, true);
+  }
+  contents.setBackgroundThrottling(throttled);
+  // Still visible once throttled: the window came into view during the hold.
+  if (throttled && toldHidden.delete(contents) && pageVisibility(contents) === "visible") {
+    contents.send(WINDOW_HIDDEN_STATE_CHANNEL, false);
+  }
 }

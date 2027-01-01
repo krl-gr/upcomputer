@@ -92,6 +92,11 @@ export interface ProductFlags {
   readonly subagents: boolean;
   /** The left and right buttons beside overflowing right-panel tabs. The wheel scrolls them too. */
   readonly panelTabScrollButtons: boolean;
+  /**
+   * Upstream's year recap, "Wrapped 2026": its page and every entry to it. It compares a user with
+   * figures from upstream's own analytics.
+   */
+  readonly wrapped: boolean;
 }
 
 export type ProductFlag = keyof ProductFlags;
@@ -119,6 +124,7 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   issues: true,
   subagents: true,
   panelTabScrollButtons: true,
+  wrapped: true,
 });
 
 export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
@@ -144,6 +150,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   issues: false,
   subagents: false,
   panelTabScrollButtons: false,
+  wrapped: false,
 });
 
 /**
@@ -424,6 +431,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
   },
   panelTabScrollButtons: {
     capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: [],
+    rightPanelSurfaces: [],
+  },
+  wrapped: {
+    capabilities: ["wrappedHistory"],
     keybindingCommands: [],
     settingsSearchIds: [],
     rightPanelSurfaces: [],

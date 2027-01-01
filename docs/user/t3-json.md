@@ -58,13 +58,7 @@ The first action with `runOnWorktreeCreate` is the setup action: it runs in ever
 
 In the phone app, you can run any action by hand from the thread's **Terminal** menu.
 
-| Field                 | Description                                                                                                                  |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `name`                | Display name of the action.                                                                                                  |
-| `command`             | Shell command run in an Up.computer terminal, in the new worktree or at the project root.                                    |
-| `icon`                | `"play"` (default), `"test"`, `"lint"`, `"configure"`, `"build"`, or `"debug"`.                                              |
-| `runOnWorktreeCreate` | Runs automatically when a new worktree is created. Skipped for agent-initiated worktrees below **Full access**.              |
-| `async`               | For `runOnWorktreeCreate` only: `true` (default) starts the agent immediately; `false` waits for the script to finish first. |
+A project can have one `runOnWorktreeCreate` action. Saving or importing another one in Settings moves the role to it. To run several commands, combine them in one action.
 
 The schema also accepts `stopOnSettle`, `runOnSettle`, `previewUrl` and `autoOpenPreview`, for projects shared with other clients. Up.computer does not use them.
 

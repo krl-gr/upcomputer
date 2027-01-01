@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { canShareWithGuest } from "@t3tools/client-runtime/state/guest-share";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
 import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks";
@@ -19,6 +20,7 @@ import {
   type ShownOrder,
 } from "@t3tools/client-runtime/state/thread-search";
 import { pickTriageEnvironment } from "@t3tools/client-runtime/state/triage-target";
+import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { THREAD_JUMP_KEYBINDING_COMMANDS } from "@t3tools/contracts/keybindings";
@@ -45,6 +47,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Platform } from "nitro-ui-core";
 import {
   ListDataSource,
   List,
@@ -57,7 +60,7 @@ import {
   ViewController,
 } from "nitro-ui-renderer";
 
-import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
+import { m as mNow, type MessageResolver, useMessages } from "../../i18n/messages.ts";
 import {
   activeNavigationRouteAtom,
   canToggleActiveInspector,
@@ -81,7 +84,7 @@ import {
 } from "../../state/threads.ts";
 import { launchingChatsAtom, withLaunchingThreads } from "../../state/threadOutbox.ts";
 import { Icon } from "../../ui/Icon.tsx";
-import { Pressable } from "../../ui/Pressable.tsx";
+import { Pressable, useTouchStart } from "../../ui/Pressable.tsx";
 import { ProjectFavicon } from "../../ui/ProjectFavicon.tsx";
 import { useBottomInset } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
@@ -125,6 +128,7 @@ const ACTION_ICONS: Readonly<Record<string, string>> = {
   environments: "desktopcomputer",
   scheduledTasks: "clock",
   usage: "chart.bar.xaxis",
+  wrapped: "star",
   archive: "archivebox",
   triage: "stethoscope",
   agents: "person.2",
@@ -136,6 +140,7 @@ const ACTION_ICONS: Readonly<Record<string, string>> = {
   moveWorkspace: "folder",
   toggleSidebar: "sidebar.left",
   toggleInspector: "sidebar.right",
+  arrangeThreads: "line.3.horizontal",
 };
 
 const ROW_MIN_HEIGHT = 50;
@@ -298,7 +303,7 @@ function CommandPaletteContent() {
 function OpenCommandPaletteContent() {
   const theme = useTheme();
   const m = useMessages();
-  const projectOrder = useAtomValue(paletteProjectOrderFamily(m));
+  const projectOrder = useAtomValue(projectOrderFamily(m));
   const insets = useSafeArea("left", "right");
   const bottomInset = useBottomInset();
   const query = useAtomValue(queryAtom);
@@ -361,6 +366,7 @@ function OpenCommandPaletteContent() {
     query.startsWith(">") ? "" : query,
     environmentLabels ? { environmentLabels } : {},
   );
+  const touchRecognizers = useTouchStart(search.holdOrder);
 
   const draftEnvironmentId = activeRoute.name === "NewChat" ? (draft?.environmentId ?? null) : null;
   const triageEnvironmentId = pickTriageEnvironment({
@@ -473,6 +479,17 @@ function OpenCommandPaletteContent() {
         searchTerms: ["widget"],
         run: () => openAppLink({ kind: "settings", screen: { name: "HomeWidgets" } }),
       },
+      ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped
+        ? [
+            {
+              key: "wrapped",
+              kind: "action" as const,
+              title: m(msg("Open Wrapped 2026")),
+              searchTerms: ["wrapped", "year", "recap", "review", "stats", "share"],
+              run: () => openAppLink({ kind: "wrapped" }),
+            },
+          ]
+        : []),
       {
         key: "usage",
         kind: "action",
@@ -489,6 +506,13 @@ function OpenCommandPaletteContent() {
       },
     ];
 
+    actions.push({
+      key: "arrangeThreads",
+      kind: "action",
+      title: m(msg("Arrange threads")),
+      searchTerms: ["reorder", "organize", "pin", "group", "sort"],
+      run: () => runCommand("arrangeThreads"),
+    });
     if (canToggleActiveInspector()) {
       actions.push({
         key: "toggleInspector",
@@ -733,6 +757,9 @@ function OpenCommandPaletteContent() {
       item.kind === "thread" && query.trim() && !query.startsWith(">")
         ? threads.find((candidate) => scopedKey(candidate.environmentId, candidate.id) === item.key)
         : undefined;
+    // A message result opens the thread at that message.
+    const messageId = item.fromMessages ? contentMatchByKey.get(item.key)?.messageId : undefined;
+    if (messageId) requestThreadMessageJump(item.key, messageId);
     if (thread && !item.secondary) {
       claimThreadOpen(thread.environmentId, thread.id, Date.now());
     }
@@ -891,19 +918,44 @@ function OpenCommandPaletteContent() {
         style={{ background: theme.variables["--color-sheet-solid"] }}
       >
         <View
-          layout={{
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 6,
-            // Clears the sheet's grabber: the palette has no title bar, like apps/mobile's.
-            marginTop: 18,
-            marginBottom: 10,
-            paddingLeft: 23,
-            paddingRight: 22,
-            minHeight: 38,
-          }}
+          layout={
+            Platform.OS === "android"
+              ? // The model picker's native search field.
+                {
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                  marginTop: 4,
+                  marginBottom: 12,
+                  marginLeft: 16,
+                  marginRight: 16,
+                  paddingLeft: 16,
+                  paddingRight: 16,
+                  height: 48,
+                }
+              : {
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  // Clears the sheet's grabber: the palette has no title bar, like apps/mobile's.
+                  marginTop: 18,
+                  marginBottom: 10,
+                  paddingLeft: 23,
+                  paddingRight: 22,
+                  minHeight: 38,
+                }
+          }
+          style={
+            Platform.OS === "android"
+              ? { background: theme.variables["--color-subtle"], cornerRadius: 24 }
+              : {}
+          }
         >
-          <Icon name="magnifyingglass" size={15} color={theme.muted} />
+          <Icon
+            name="magnifyingglass"
+            size={Platform.OS === "android" ? 20 : 15}
+            color={theme.muted}
+          />
           <TextInput
             ref={inputRef}
             defaultValue={query}
@@ -912,16 +964,18 @@ function OpenCommandPaletteContent() {
               appAtomRegistry.set(queryAtom, change.text);
               appAtomRegistry.set(selectionAtom, null);
             }}
-            layout={{ flex: 1, height: 34 }}
+            layout={{ flex: 1, height: Platform.OS === "android" ? 48 : 34 }}
           />
         </View>
-        <List
-          dataSource={dataSource}
-          renderers={renderers}
-          estimatedItemSize={ROW_MIN_HEIGHT}
-          contentPadding={{ top: 0, bottom: 8, left: 0, right: 0 }}
-          layout={{ flex: 1 }}
-        />
+        <View gestureRecognizers={touchRecognizers} layout={{ flex: 1 }}>
+          <List
+            dataSource={dataSource}
+            renderers={renderers}
+            estimatedItemSize={ROW_MIN_HEIGHT}
+            contentPadding={{ top: 0, bottom: 8, left: 0, right: 0 }}
+            layout={{ flex: 1 }}
+          />
+        </View>
       </View>
     </PaletteHandlersContext.Provider>
   );
@@ -932,7 +986,7 @@ const NO_THREAD_SHELL = Atom.make(null);
 // ranks Recent Threads by recorded opens, so it follows them.
 // Home's project order, from the rows Home lists. Shells change on every agent tick but the order
 // rarely does; the equality check keeps the open palette from rebuilding its items on each tick.
-const paletteProjectOrderFamily = Atom.family((m: MessageResolver) =>
+export const projectOrderFamily = Atom.family((m: MessageResolver) =>
   Atom.make((get) =>
     homeProjectGroupOrder(
       {
@@ -986,8 +1040,10 @@ export function openCommandPalette(): void {
   }
   uikit().presentSheet(
     paletteController,
+    // iOS leads with the search field alone.
+    Platform.OS === "android" ? mNow(msg("Search")) : "",
     "",
-    "",
+    false,
     () => {},
     () => {
       appAtomRegistry.set(commandPaletteOpenAtom, false);

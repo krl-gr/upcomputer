@@ -92,10 +92,8 @@ export function CollapsibleUserMessageBody(props: {
 
   return (
     <View>
-      {/* The clip goes away right after a short message is measured. Android would then flatten this
-          view in the commit after it was created, and React Native (0.89.1 too) can lose track of such a
-          view: a later update of the row crashes the app to a white screen. Fixed there by
-          facebook/react-native@2b60e6335b. */}
+      {/* Measuring unclips this box right after it mounts. Android can then lose a flattened view and
+          crash when it clips again (react/react-native#60018, still in 0.89.1). */}
       <View
         collapsable={false}
         style={clipped ? { maxHeight: FOLDED_HEIGHT, overflow: "scroll" } : undefined}

@@ -47,6 +47,7 @@ function SettingsScreenView(
     | "guardBack"
     | "onClose"
     | "confirm"
+    | "closeAccessibilityLabel"
   > & {
     readonly children: ReactNode;
     readonly workspaceRoot?: boolean;
@@ -85,9 +86,10 @@ function SettingsScreenView(
             search={props.search}
             trailing={props.trailing}
             menus={props.menus}
-            onBack={workspaceRoot ? backToMore : back}
+            onBack={workspaceRoot ? backToMore : props.onClose ? undefined : back}
             guardBack={props.guardBack}
             onClose={props.onClose}
+            closeAccessibilityLabel={props.closeAccessibilityLabel}
             confirm={props.confirm}
             hideBottomBorder
           />

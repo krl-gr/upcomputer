@@ -8,7 +8,7 @@ import { useGT } from "gt-react-native";
 import { use } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { useOmittedThreadTitle } from "../../state/entities";
+import { useOmittedThreadTitle } from "../threads/useLiveThreadLinkLabels";
 import { createNewTaskDraft, waitForComposerDraftsLoaded } from "../../state/use-composer-drafts";
 import { useReturnToComposer } from "../artifacts/returnToComposer";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";

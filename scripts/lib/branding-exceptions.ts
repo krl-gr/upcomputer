@@ -41,6 +41,9 @@ const NPM_PACKAGE =
 const GITHUB_APP =
   "T3's GitHub app sign-in, off without the github_app_client_id flag; it needs our own app, link and icon before anyone turns it on.";
 
+const STATUS_PAGE =
+  "Upstream's status page for its own services. Up.computer does not deploy it, and deploy-status.yml runs only in pingdotgg/t3code.";
+
 const T3_CODE_IMPORT = "The import from T3 Code names the app and the folder it reads from.";
 // Listed one by one, so that new upstream copy in the catalogs is still rebranded.
 const T3_CODE_IMPORT_MESSAGES = [
@@ -299,7 +302,7 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   },
   {
     path: "apps/server/src/vcs/GitVcsDriver.ts",
-    line: /"T3-Head-Moved-At"/,
+    line: /"T3-(?:Head-Moved|Captured)-At"/,
     reason: "A git trailer in stored checkpoints; renaming it loses the ones already written.",
   },
   {
@@ -530,6 +533,45 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
   },
   { path: ".github/actions/build-nitro-android/", reason: NITRO },
+  { path: "infra/status/README.md", reason: STATUS_PAGE },
+  { path: "infra/status/migrations/", reason: STATUS_PAGE },
+  { path: "infra/status/src/", reason: STATUS_PAGE },
+  {
+    path: ".github/workflows/deploy-status.yml",
+    line: /status\.t3\.codes/,
+    reason: STATUS_PAGE,
+  },
+  {
+    path: ".github/scripts/release-version.cjs",
+    line: /name: `T3 Code /,
+    reason: "Names upstream's own GitHub releases; our release.yml does not run it.",
+  },
+  {
+    path: ".github/workflows/release-desktop.yml",
+    line: /T3 Code/,
+    reason: "Upstream's own desktop release, which our release.yml does not call.",
+  },
+  { path: "apps/mobile/deps/README.md", reason: MAINTAINER_DOC },
+  {
+    path: "apps/mobile/plugins/android-baseline-prof.txt",
+    line: /^# T3 Code Android/,
+    reason: "A comment in upstream's startup profile for Android builds; never shown.",
+  },
+  {
+    path: "apps/mobile/modules/t3-native-controls/android/src/main/java/",
+    line: /^(?:package|import) com\.t3tools\./,
+    reason: "Package names of upstream's native Android code.",
+  },
+  {
+    path: "apps/server/src/provider/antigravityAuthSupport.ts",
+    line: /\/\^T3\(\?:CODE\)\?_\//,
+    reason: "Matches the T3CODE_ and T3_ environment variables, whose names stay upstream's.",
+  },
+  {
+    path: "packages/contracts/src/environment.ts",
+    line: /`T3-Keep-Link-Expiry`/,
+    reason: "The name of an HTTP header that linked servers send.",
+  },
   { path: "infra/state-key/alchemy.run.ts", reason: STATE_KEY },
   { path: "apps/mobile-nitro/Modules/", reason: NITRO },
   { path: "apps/mobile-nitro/ios/", reason: NITRO },

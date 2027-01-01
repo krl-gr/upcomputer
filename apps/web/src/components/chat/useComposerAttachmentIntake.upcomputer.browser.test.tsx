@@ -65,6 +65,7 @@ it("removes a referenced image and its references without asking", async () => {
     composerEditorRef: { current: null },
     isRevertingCheckpointRef: { current: false },
     setThreadError: () => {},
+    isPasteAsTextShortcutTaken: () => false,
     countReservedAttachments: () => 0,
     addComposerImage: () => [],
     addComposerImagesToDraft: () => [],

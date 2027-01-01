@@ -62,8 +62,9 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "t3_thread_handoff",
   "t3_thread_force_stop",
   "t3_thread_group",
-  // Called by a linked environment's server during a handoff, not by agents.
+  // Called by a linked environment's server, not by agents.
   "t3_thread_import",
+  "t3_thread_delegation_claims",
   // UpComputer: making, reading and changing an artifact stay listed.
   "artifact_list",
   "artifact_versions",

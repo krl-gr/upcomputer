@@ -233,7 +233,7 @@ function ReadyBotsChecklist({
                 </span>
                 {/* The tick inverts the theme, as the button below does. */}
                 <span className="flex size-5 items-center justify-center [--primary-foreground:var(--background)] [--primary:var(--contrast-foreground)]">
-                  <CheckboxMark checked={checked} variant={checked ? "default" : "contrast"} />
+                  <CheckboxMark checked={checked} />
                 </span>
               </TooltipTrigger>
               <TooltipPopup side="right" sideOffset={16}>

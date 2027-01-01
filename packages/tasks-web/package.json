@@ -3,62 +3,20 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
-    },
-    "./rpc": {
-      "types": "./src/rpc/index.ts",
-      "import": "./src/rpc/index.ts"
-    },
-    "./state": {
-      "types": "./src/state/index.ts",
-      "import": "./src/state/index.ts"
-    },
-    "./feature": {
-      "types": "./src/feature.tsx",
-      "import": "./src/feature.tsx"
-    },
-    "./artifacts": {
-      "types": "./src/artifacts/feature.tsx",
-      "import": "./src/artifacts/feature.tsx"
-    },
-    "./artifactGuest": {
-      "types": "./src/artifacts/guest/ArtifactGuestPage.tsx",
-      "import": "./src/artifacts/guest/ArtifactGuestPage.tsx"
-    },
-    "./artifactSharePalette": {
-      "types": "./src/artifacts/guest/useShareArtifactPaletteItem.tsx",
-      "import": "./src/artifacts/guest/useShareArtifactPaletteItem.tsx"
-    },
-    "./artifactFrame": {
-      "types": "./src/artifacts/ui/ArtifactFrame.tsx",
-      "import": "./src/artifacts/ui/ArtifactFrame.tsx"
-    },
-    "./artifactTabs": {
-      "types": "./src/artifacts/artifactTabs.ts",
-      "import": "./src/artifacts/artifactTabs.ts"
-    },
-    "./artifactLink": {
-      "types": "./src/artifacts/ui/ArtifactLinkChip.tsx",
-      "import": "./src/artifacts/ui/ArtifactLinkChip.tsx"
-    },
-    "./bots": {
-      "types": "./src/bots/Bots.tsx",
-      "import": "./src/bots/Bots.tsx"
-    },
-    "./openTask": {
-      "types": "./src/ui/openTask.ts",
-      "import": "./src/ui/openTask.ts"
-    },
-    "./planner": {
-      "types": "./src/planner/index.ts",
-      "import": "./src/planner/index.ts"
-    },
-    "./workflowUpdates": {
-      "types": "./src/workflowUpdates/index.ts",
-      "import": "./src/workflowUpdates/index.ts"
-    }
+    ".": "./src/index.ts",
+    "./rpc": "./src/rpc/index.ts",
+    "./state": "./src/state/index.ts",
+    "./feature": "./src/feature.tsx",
+    "./artifacts": "./src/artifacts/feature.tsx",
+    "./artifactGuest": "./src/artifacts/guest/ArtifactGuestPage.tsx",
+    "./artifactSharePalette": "./src/artifacts/guest/useShareArtifactPaletteItem.tsx",
+    "./artifactFrame": "./src/artifacts/ui/ArtifactFrame.tsx",
+    "./artifactTabs": "./src/artifacts/artifactTabs.ts",
+    "./artifactLink": "./src/artifacts/ui/ArtifactLinkChip.tsx",
+    "./bots": "./src/bots/Bots.tsx",
+    "./openTask": "./src/ui/openTask.ts",
+    "./planner": "./src/planner/index.ts",
+    "./workflowUpdates": "./src/workflowUpdates/index.ts"
   },
   "scripts": {
     "typecheck": "effect-tsgo tsrs --noEmit",

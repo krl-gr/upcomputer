@@ -66,6 +66,7 @@ const failedSnapshot = async (options: {
       page,
       cdp,
       renderScale: 1,
+      zoomFactor: 1,
       consoleEntries: [],
       networkEntries: [],
       actionTimeline: [],

@@ -24,6 +24,8 @@ repo="krl-gr/upcomputer"
 base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 # `up` prefers the UPCOMPUTER_ names too (packages/shared/src/upcomputerEnv.ts).
 t3_home="${UPCOMPUTER_HOME:-${T3CODE_HOME:-$HOME/.upcomputer}}"
+# A quoted value or a service file leaves `~` for us to expand, as the server does.
+case "$t3_home" in "~" | "~/"*) t3_home="$HOME${t3_home#"~"}" ;; esac
 case "$t3_home" in
   /*) ;;
   *)
@@ -189,17 +191,23 @@ if [ -z "$version" ]; then
     nightly | preview) tag_pattern="v\([0-9][^\"]*-${channel}\.[0-9]*\.[0-9]*\)" ;;
     *) fail "T3CODE_CHANNEL must be stable, nightly, or preview" ;;
   esac
+  # GitHub can return an entire release page on one line. Match fields in API order.
+  first_release_version() {
+    LC_ALL=C tr '{},' '\n\n\n' < "$tmp_index" |
+      LC_ALL=C sed -n "s/^[[:space:]]*\"tag_name\"[[:space:]]*:[[:space:]]*\"${tag_pattern}\"[[:space:]]*$/\1/p" |
+      head -n 1
+  }
   tmp_index="$(mktemp)"
   if [ "$channel" = stable ]; then
     # release.yml marks only plain stable releases latest. This is a github.com
     # page, so it is not cut off by a page of newer nightlies or the API quota.
     fetch "https://github.com/${repo}/releases/latest" "$tmp_index" application/json
-    version="$(sed -n "s/.*\"tag_name\": *\"${tag_pattern}\".*/\1/p" "$tmp_index" | head -n 1)"
+    version="$(first_release_version)"
   else
     page=1
     while [ -z "$version" ] && [ "$page" -le 10 ]; do
       fetch "https://api.github.com/repos/${repo}/releases?per_page=100&page=${page}" "$tmp_index"
-      version="$(sed -n "s/.*\"tag_name\": *\"${tag_pattern}\".*/\1/p" "$tmp_index" | head -n 1)"
+      version="$(first_release_version)"
       grep -q '"tag_name"' "$tmp_index" || break
       page=$((page + 1))
     done
@@ -225,6 +233,43 @@ case "$version" in
   *-nightly.* | *-preview.*) tag="v${version}" ;;
   *) tag="core-v${version}" ;;
 esac
+
+# X.Y.Z-nightly.DATE.N as X.Y.Z.0.DATE.N, and X.Y.Z as X.Y.Z.1.0.0, newer than its own nightlies.
+release_fields() {
+  case "$1" in
+    *-*) printf '%s.0.%s' "${1%%-*}" "${1#*-*.}" ;;
+    *) printf '%s.1.0.0' "$1" ;;
+  esac
+}
+# True when release $1 is newer than $2. Ours also orders nightlies, the default channel.
+# macOS sort may lack -V.
+newer_release() (
+  IFS=.
+  set -- $(release_fields "$1") $(release_fields "$2")
+  while [ "$#" -gt 6 ]; do
+    [ "$1" -eq "$7" ] || { [ "$1" -gt "$7" ]; exit; }
+    shift
+  done
+  exit 1
+)
+# An older `up` cannot open a database the desktop app's newer build has migrated, so the default
+# run keeps the app's `up` command. A chosen version or channel still replaces it.
+if [ -z "${T3CODE_VERSION:-}${T3CODE_CHANNEL:-}" ] &&
+  [ "$(readlink "${bin_dir}/up" 2>/dev/null || true)" = "${t3_home}/bin/up" ]; then
+  # Under `curl | sh` stdin is this script, so the launcher must not read it.
+  desktop_version="$(NO_COLOR=1 "${bin_dir}/up" --version </dev/null 2>/dev/null | sed -n 's/^[a-z0-9]* v\([0-9].*\)$/\1/p')"
+  desktop_release="$(printf '%s\n' "$desktop_version" | sed -n 's/^\([0-9]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}\(-[a-z]\{1,\}\.[0-9]\{1,\}\.[0-9]\{1,\}\)\{0,1\}\)$/\1/p')"
+  if [ -n "$desktop_release" ] && newer_release "$desktop_release" "$version"; then
+    if "$interactive"; then printf '\r\033[2K' >&2; fi
+    printf '  Kept the up command from your desktop app: it runs %s, newer than %s.\n  To replace it anyway, set T3CODE_CHANNEL=nightly and run this again.\n\n' "$desktop_version" "$version" >&2
+    case ":${PATH}:" in
+      *":${bin_dir}:"* | *":${bin_dir}/:"*) ;;
+      *) printf '  %s is not on your PATH yet. Add it in the desktop app under Settings > About > up command.\n\n' "$bin_dir" ;;
+    esac
+    exit 0
+  fi
+fi
+
 stem="t3-${version}-${platform}-${arch}"
 archive="${stem}.tar.gz"
 versions_dir="${t3_home}/runtime/versions"
