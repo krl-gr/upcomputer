@@ -10,11 +10,11 @@ import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchem
 import type { PullRequestDetailView } from "@t3tools/contracts/pullRequest";
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { commands, page, userEvent } from "vite-plus/test/browser";
 import { ToastProvider } from "~/components/ui/toast";
 import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { readPendingWorkspaceDefault } from "~/lib/draftWorkspaceDefaults";
-import { act, render } from "../../../test/render";
+import { act, fakeTimers, render } from "../../../test/render";
 
 const { command, executeQuery, newThread, permissions, prepareThread, reads, shown } = vi.hoisted(
   () => ({
@@ -228,8 +228,11 @@ it("keeps a merge and a review on the head the reader was shown until they load 
       call?.input?.[key] === undefined ? [] : [call.input.expectedHeadSha],
     );
   const merge = async () => {
+    // The armed button disarms after 3s, and a slow runner can take longer to click it again.
+    using _timers = fakeTimers();
     await screen.getByRole("button", { name: "Squash and merge" }).click();
-    await screen.getByRole("button", { name: "Confirm merge?" }).click();
+    await commands.pointerDown();
+    await commands.pointerUp();
   };
   shown.detail = at("shown-head");
   await using screen = await render(panel());
