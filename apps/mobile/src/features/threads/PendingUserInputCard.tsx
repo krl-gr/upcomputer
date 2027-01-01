@@ -31,6 +31,7 @@ import { resolveMarkdownLinkPresentation } from "../../lib/markdownLinks";
 import { SelectableMarkdownText } from "../../native/SelectableMarkdownText";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
+import { useOpenTaskLink } from "../tasks/openTask";
 import {
   fileRoutePathSegments,
   resolveFileLinkPath,
@@ -97,7 +98,9 @@ function QuestionText(props: {
   const markdown = useLiveThreadLinkLabels(props.markdown, props.environmentId);
   const navigation = useNavigation();
   const openPullRequest = useOpenPullRequest();
+  const openTaskLink = useOpenTaskLink();
   const openLink = (href: string) => {
+    if (openTaskLink(href)) return;
     const link = resolveMarkdownLinkPresentation(href);
     if (link.kind !== "file") {
       void openPullRequest(href);

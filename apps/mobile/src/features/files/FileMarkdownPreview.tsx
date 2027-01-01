@@ -46,6 +46,7 @@ import {
   resolveMarkdownFileLinkPath,
   resolveWorkspaceFilePath,
 } from "./filePath";
+import { useOpenTaskLink } from "../tasks/openTask";
 import { SourceFileSurface } from "./SourceFileSurface";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { serverEnvironment } from "../../state/server";
@@ -273,8 +274,9 @@ export function FileMarkdownPreview(props: {
   const onImagePress = (href: string) => {
     openMedia(href, true);
   };
+  const openTaskLink = useOpenTaskLink();
   const onLinkPress = (href: string) => {
-    if (!openMedia(href)) void tryOpenWebLink(href, "markdown-link");
+    if (!openTaskLink(href) && !openMedia(href)) void tryOpenWebLink(href, "markdown-link");
   };
 
   const refreshControl = props.onRefresh ? (
