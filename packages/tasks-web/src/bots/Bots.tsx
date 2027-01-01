@@ -124,6 +124,7 @@ import {
   shownBotOrder,
 } from "./botOrder.ts";
 import { botsInProjectScope } from "./botProjectScope.ts";
+import { BotStatusLabel } from "./BotStatusLabel.tsx";
 import {
   BotAvatar,
   botPage,
@@ -631,7 +632,9 @@ export function BotRow({
   };
   const isRowEvent = (event: ReactMouseEvent | ReactKeyboardEvent) =>
     (event.target as Element).closest("button, input") === null;
-  const nameClassName = twoLine ? BOT_ROW_NAME : sidebarListRowTitleClassName(active);
+  const nameClassName = twoLine
+    ? BOT_ROW_NAME
+    : sidebarListRowTitleClassName(active || status.state === "attention");
   const name =
     renaming !== null ? (
       <input
@@ -749,12 +752,16 @@ export function BotRow({
                         {bot.chatHasTasks ? tasksButton : null}
                         <span
                           className={cn(
-                            "min-w-5 text-end text-xs tabular-nums",
+                            "flex min-w-5 items-center justify-end text-xs tabular-nums",
                             botRowMetaClassName(active),
                             sidebarListRowFadingLabelClassName(tasksMenuOpen),
                           )}
                         >
-                          <BotRowTime environmentId={environmentId} bot={bot} />
+                          {status.label ? (
+                            <BotStatusLabel status={status} />
+                          ) : (
+                            <BotRowTime environmentId={environmentId} bot={bot} />
+                          )}
                         </span>
                         {settingsButton}
                       </span>
@@ -776,6 +783,7 @@ export function BotRow({
                   <>
                     {nameAndStatus}
                     <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
+                      <BotStatusLabel status={status} />
                       <TaskThreadRunCounts
                         environmentId={environmentId}
                         threadId={bot.threadId}

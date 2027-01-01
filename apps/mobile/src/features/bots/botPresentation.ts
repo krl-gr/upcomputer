@@ -28,7 +28,7 @@ export const BOT_STATUS_TONES: { readonly [Kind in BotStatusKind]: BotStatusTone
   },
   waiting: {
     label: msg({ context: "bot status" })`Waiting`,
-    icon: "circle-dashed",
+    icon: "clock",
     tint: "accent-foreground-muted",
     text: "text-foreground-muted",
   },
@@ -66,7 +66,7 @@ export const BOT_STATUS_TONES: { readonly [Kind in BotStatusKind]: BotStatusTone
   },
   failed: {
     label: msg({ context: "bot status" })`Failed`,
-    icon: "alert-circle",
+    icon: "x-circle",
     tint: "accent-danger-foreground",
     text: "text-danger-foreground",
   },
