@@ -106,6 +106,8 @@ import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseWorkflowRunHref } from "@t3tools/shared/workflowRunLinks";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { ArtifactMarkdownLink } from "@t3tools/tasks-web/artifactLink";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
+import { TaskMarkdownLink } from "@t3tools/tasks-web/taskLink";
 import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink, threadLinkOrigins } from "./chat/MarkdownThreadLink";
@@ -1725,6 +1727,8 @@ const CHAT_MARKDOWN_COMPONENTS = {
         <span>{label}</span>
       );
     }
+    const task = href ? parseTaskLinkHref(href) : null;
+    if (task) return <TaskMarkdownLink link={task} label={hastPlainTextDeep(node)} />;
     const threadLink = href ? parseChatThreadLinkHref(href, environmentId) : null;
     if (threadLink) {
       const written = hastPlainTextDeep(node);

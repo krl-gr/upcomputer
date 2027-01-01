@@ -226,7 +226,7 @@ export function bareThreadLinkHref(ref: ScopedThreadRef, hostedAppUrl?: string):
 // markup show as written. A label already written as Markdown is read with `threadLinkLabelText`.
 // Renderers keep escapes inside a drive path literally (`remarkKeepWindowsPaths`), so there
 // characters are written as character references instead.
-const linkLabel = (label: string | undefined) =>
+export const linkLabel = (label: string | undefined) =>
   label
     ?.replace(/\s+/g, " ")
     .trim()

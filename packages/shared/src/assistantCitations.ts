@@ -10,7 +10,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 const CITATION_PROTOCOL = "t3-citation:";
-const CITATION_HREF_PREFIX = `${CITATION_PROTOCOL}//v1/`;
+export const CITATION_HREF_PREFIX = `${CITATION_PROTOCOL}//v1/`;
 // Percent encoding needs up to nine characters per UTF-16 code unit; 1k covers keys and offsets.
 export const MAX_CITATION_HREF_LENGTH =
   9 *
@@ -24,9 +24,9 @@ const CITATION_LINK = new RegExp(
   "g",
 );
 const decodeCitation = Schema.decodeUnknownOption(AssistantCitation);
-const TASK_SOURCE_PATH = "task";
+export const TASK_CITATION_SOURCE = "task";
 
-function encodePathPart(value: string): string {
+export function encodePathPart(value: string): string {
   return encodeURIComponent(value).replace(
     /[!'()*]/g,
     (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
@@ -47,7 +47,7 @@ export function formatAssistantCitationHref(citation: AssistantCitation): string
   const task = isTaskOutputCitation(citation);
   const path = (
     task
-      ? [citation.environmentId, TASK_SOURCE_PATH, citation.taskId]
+      ? [citation.environmentId, TASK_CITATION_SOURCE, citation.taskId]
       : [citation.environmentId, citation.threadId, citation.messageId]
   )
     .map(encodePathPart)
@@ -86,7 +86,7 @@ export function parseAssistantCitationHref(href: string): AssistantCitation | nu
     const requiredKeys = ["text", "start", "end", "prefix", "suffix"];
     const comment = url.searchParams.get("comment");
     const taskTitle = url.searchParams.get("title");
-    if (taskTitle !== null && parts[1] !== TASK_SOURCE_PATH) return null;
+    if (taskTitle !== null && parts[1] !== TASK_CITATION_SOURCE) return null;
     if (
       url.searchParams.size !==
         requiredKeys.length + (comment === null ? 0 : 1) + (taskTitle === null ? 0 : 1) ||

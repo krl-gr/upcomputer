@@ -15,6 +15,7 @@
     "./artifactLink": "./src/artifacts/ui/ArtifactLinkChip.tsx",
     "./bots": "./src/bots/Bots.tsx",
     "./openTask": "./src/ui/openTask.ts",
+    "./taskLink": "./src/ui/TaskMarkdownLink.tsx",
     "./planner": "./src/planner/index.ts",
     "./workflowUpdates": "./src/workflowUpdates/index.ts"
   },
