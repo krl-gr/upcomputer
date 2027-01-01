@@ -104,7 +104,7 @@ function resolveCommentAnchorRect({ source, range, clickedAt }: AssistantCitatio
 const flat = (text: string) => text.replace(/\s+/g, " ");
 
 export const citationCardClassName =
-  "block min-w-0 rounded-lg bg-black/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground! no-underline! wrap-break-word hover:bg-black/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-black/35 dark:hover:bg-black/50";
+  "citation-card block min-w-0 rounded-lg bg-black/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground! no-underline! wrap-break-word hover:bg-black/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-black/35 dark:hover:bg-black/50";
 
 export function CitationCardTitle({ children }: { children: ReactNode }) {
   return (

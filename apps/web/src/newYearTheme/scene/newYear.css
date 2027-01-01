@@ -279,4 +279,13 @@ html:is([data-theme-id="new-year-dusk-dark"], [data-theme-id="new-year-night-tra
 }
 html:is([data-theme-id="new-year-dusk-light"], [data-theme-id="new-year-night-train-light"]) {
   --success-foreground: #0c6a4a;
+
+  /* A quote card is darker than the canvas the muted text is made for. */
+  & .citation-card {
+    --contrast-muted-foreground: color-mix(
+      in srgb,
+      var(--contrast-message-foreground) 75%,
+      var(--message-surface)
+    );
+  }
 }

@@ -75,6 +75,29 @@ html[data-theme-id="upcomputer"] {
   --accent-ink-foreground: var(--app-theme-accent-foreground);
 }
 
+/* A quote card in a sent message (`citationCardClassName`). Its black wash turns grey on a tinted
+ * bubble, so a palette other than ours washes it in the bubble's own hue. A bubble without one
+ * stays neutral. */
+@supports (color: oklch(from white l c h)) {
+  html[data-theme-id]:not([data-theme-id="upcomputer"]) .citation-card {
+    --citation-wash: oklch(from var(--message-surface) calc(l - 0.4) min(c * 6, 0.15) h);
+    background-color: color-mix(in srgb, var(--citation-wash) 14%, transparent);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--citation-wash) 20%, transparent);
+    }
+
+    @variant dark {
+      --citation-wash: oklch(from var(--message-surface) calc(l * 0.4) calc(c * 0.6) h);
+      background-color: color-mix(in srgb, var(--citation-wash) 45%, transparent);
+
+      &:hover {
+        background-color: color-mix(in srgb, var(--citation-wash) 62%, transparent);
+      }
+    }
+  }
+}
+
 /* A field you type in shows its focus in ink. Every click on a field focuses it, so a blue frame
  * there is decoration; buttons, links and switches keep the blue keyboard focus ring. */
 html[data-theme-id="upcomputer"]
