@@ -15,7 +15,7 @@ describe("DesktopUpdates install window", () => {
     ["darwin", true],
     ["linux", true],
   ] as const)("on %s installs with isSilent %s", ([platform, isSilent]) => {
-    const harness = makeHarness({ platform, packageType: "deb\n" });
+    const harness = makeHarness({ platform, packageType: "deb\n", dpkgSearchFinds: true });
     return Effect.scoped(
       Effect.gen(function* () {
         const updates = yield* DesktopUpdates.DesktopUpdates;

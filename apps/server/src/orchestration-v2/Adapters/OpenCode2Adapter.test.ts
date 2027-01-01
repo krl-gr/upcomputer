@@ -4076,7 +4076,8 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         assert.equal(terminal.status, "failed");
         assert.deepInclude(terminal.failure, {
           class: "usage_limit",
-          message: error.message,
+          message:
+            "OpenCode usage limit reached (the usage limit has been reached). Switch to another model or provider to keep working now.",
           code: error.type,
           resetAt: "2026-10-27T15:25:41.000Z",
         });

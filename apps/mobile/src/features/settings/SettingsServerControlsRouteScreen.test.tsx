@@ -281,9 +281,9 @@ describe("SettingsServerControlsRouteScreen", () => {
     const switches = [...container.querySelectorAll('[role="switch"]')].map(
       (button) => button.textContent,
     );
-    expect(switches).toContain("Resume after usage limits");
-    expect(switches).not.toContain("Auto-settle merged threads");
-    expect(switches).not.toContain("Auto-settle inactive threads");
+    expect(switches).toContain("Resume threads");
+    expect(switches).not.toContain("Merged threads");
+    expect(switches).not.toContain("Inactive threads");
   });
 
   it("distinguishes approvals for the same tool in two checkouts on one environment", async () => {

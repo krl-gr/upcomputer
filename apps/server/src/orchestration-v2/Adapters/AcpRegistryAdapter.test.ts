@@ -2604,7 +2604,9 @@ describe("AcpRegistryAdapter", () => {
       assert.deepEqual(terminal.failure, {
         class: "usage_limit",
         code: "-32003",
-        message: "Weekly limit reached",
+        message:
+          "Test Agent usage limit reached (weekly limit reached). Switch to another model or provider to keep working now.",
+        detail: "Weekly limit reached (code -32003)",
         retryable: null,
         resetAt: "2026-10-09T09:00:00.000Z",
       });

@@ -172,7 +172,8 @@ describe("up app", () => {
                 Effect.sync(() => setProcessEnv("TMPDIR", root)),
                 (restore) => Effect.sync(restore),
               );
-              const baseDir = NodePath.join(root, ".t3");
+              // Without an owner the directory is named after the home, so this must be the default one.
+              const baseDir = NodePath.join(root, ".upcomputer");
               const userId = yield* HostProcess.UserId;
               assert(userId !== undefined);
               const expectedUserId =

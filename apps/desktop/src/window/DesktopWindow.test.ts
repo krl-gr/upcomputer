@@ -431,7 +431,7 @@ describe("DesktopWindow", () => {
   });
 
   it("rejects renderer navigations whose origin only serializes as null", () => {
-    for (const applicationUrl of ["t3code://app/", "t3code-dev://app/"]) {
+    for (const applicationUrl of ["t3code://app/", "upcomputer-dev://app/"]) {
       assert.isTrue(
         DesktopWindow.isSameOriginRendererNavigation({
           applicationUrl,
@@ -446,7 +446,7 @@ describe("DesktopWindow", () => {
       "t3code://app:8080/",
       "t3code://user@other/",
       "t3code:app",
-      "t3code-dev://app/",
+      "upcomputer-dev://app/",
       "file:///etc/passwd",
       "data:text/html,<p>hi</p>",
       "javascript:alert(1)",
@@ -676,11 +676,11 @@ describe("DesktopWindow", () => {
         // A reload keeps its page and gets the message; a new window opens at Settings.
         yield* openSettingsWhileLoading;
         assert.equal(fakeWindow.send.mock.calls.length, 2);
-        assert.equal(fakeWindow.loadURL.mock.lastCall?.[0], "t3code-dev://app/");
+        assert.equal(fakeWindow.loadURL.mock.lastCall?.[0], "upcomputer-dev://app/");
         yield* Ref.set(mainWindow, Option.none());
         yield* openSettingsWhileLoading;
         assert.equal(fakeWindow.send.mock.calls.length, 2);
-        assert.equal(fakeWindow.loadURL.mock.lastCall?.[0], "t3code-dev://app/#/settings");
+        assert.equal(fakeWindow.loadURL.mock.lastCall?.[0], "upcomputer-dev://app/#/settings");
       }).pipe(Effect.provide(layer));
     }),
   );

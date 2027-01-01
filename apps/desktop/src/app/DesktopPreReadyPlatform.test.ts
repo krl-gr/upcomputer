@@ -266,7 +266,7 @@ describe("DesktopPreReadyPlatform", () => {
         yield* Layer.build(layerPrimaryLinuxStartup({ XDG_DATA_HOME: "data" }));
         assert.equal(
           renameSyncMock.mock.calls[0]?.[1],
-          "/home/alice/.local/share/applications/com.t3tools.T3Code.desktop",
+          "/home/alice/.local/share/applications/computer.up.upcomputer.desktop",
         );
       }),
     ).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())));

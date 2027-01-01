@@ -286,7 +286,7 @@ describe("scheduled task batched edits", () => {
     const editor = appAtomRegistry.get(scheduledTaskEditorSessionAtom)?.current;
     if (!editor) throw new Error("Missing editor");
     act(() => startScheduledTaskEditor({ ...editor, draft: { ...editor.draft, task: null } }));
-    await act(async () => button("Create task").click());
+    await act(async () => button("Create prompt").click());
     await act(async () => button("Save changes").click());
     expect(mocks.upsert.mock.calls.map(([{ input }]) => input.id)).toEqual([undefined, "task"]);
   });

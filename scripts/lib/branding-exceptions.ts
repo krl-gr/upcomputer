@@ -533,7 +533,9 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
   },
   { path: ".github/actions/build-nitro-android/", reason: NITRO },
-  { path: "infra/status/", reason: STATUS_PAGE },
+  { path: "infra/status/README.md", reason: STATUS_PAGE },
+  { path: "infra/status/migrations/", reason: STATUS_PAGE },
+  { path: "infra/status/src/", reason: STATUS_PAGE },
   {
     path: ".github/workflows/deploy-status.yml",
     line: /status\.t3\.codes/,

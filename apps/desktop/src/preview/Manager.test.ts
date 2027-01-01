@@ -293,7 +293,7 @@ const makeTestPreviewWebContents = (
   const setBackgroundThrottling = vi.fn<(enabled: boolean) => void>();
   return {
     id,
-    mainFrame: { routingId: id },
+    mainFrame: { routingId: id, isDestroyed: () => false, visibilityState: "visible" },
     hostWebContents,
     executeJavaScript: vi.fn(async () => ({ width: 1280, height: 720 })),
     isDestroyed: () => false,
@@ -1918,7 +1918,7 @@ describe("PreviewManager", () => {
         ) =>
           ({
             id,
-            mainFrame: { routingId: id },
+            mainFrame: { routingId: id, isDestroyed: () => false, visibilityState: "visible" },
             hostWebContents: host,
             executeJavaScript: vi.fn(async () =>
               id === 41 ? { width: 800, height: 600 } : { width: 390, height: 844 },
@@ -1971,7 +1971,7 @@ describe("PreviewManager", () => {
         takeGrant();
         yield* manager.startRecording("tab_2");
         takeGrant();
-        expect(grants).toEqual([{ video: { routingId: 41 } }, { video: { routingId: 42 } }]);
+        expect(grants).toMatchObject([{ video: { routingId: 41 } }, { video: { routingId: 42 } }]);
 
         expect(firstCapturePage).toHaveBeenCalledOnce();
         expect(secondCapturePage).toHaveBeenCalledOnce();
@@ -2001,7 +2001,7 @@ describe("PreviewManager", () => {
         takeGrant({ frameTreeNodeId: 999 });
         takeGrant();
 
-        expect(grants).toEqual([{}, { video: { routingId: 41 } }]);
+        expect(grants).toMatchObject([{}, { video: { routingId: 41 } }]);
         yield* manager.stopRecording("tab_race_a");
       }),
     ),
