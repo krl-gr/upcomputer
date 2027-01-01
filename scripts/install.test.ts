@@ -316,7 +316,9 @@ echo 'v1.2.4-nightly.20261226.1'
       const result = await installOver({ script: "install.sh", home, binDir, env });
       expect(await NodeFSP.readFile(link, "utf8"), result.output).toBe(desktop);
       expect(result.code, result.output).toBe(0);
-      expect(result.output).toContain("it runs 1.2.4-nightly.20261226.1, newer than 1.2.4-nightly.20261225.9");
+      expect(result.output).toContain(
+        "it runs 1.2.4-nightly.20261226.1, newer than 1.2.4-nightly.20261225.9",
+      );
 
       const chosen = await installOver({
         script: "install.sh",

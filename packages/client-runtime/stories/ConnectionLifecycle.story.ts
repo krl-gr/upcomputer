@@ -1319,14 +1319,16 @@ describe("Spec: Connection Lifecycle, Routing, Wakeups, and Registry", () => {
       Connection.expectState(box, { phase: "connected", prepared: { httpBaseUrl: RELAY } }),
     ];
 
-    it.effect("moves a session to UpComputer Connect as soon as the LAN is gone, without a reconnect", () =>
-      onLan("network-change-replaces-at-once", [
-        Connection.watchPhases(box),
-        setLanSilent(true),
-        Story.Network.wakeup("network-changed"),
-        ...relayWithin(700),
-        Connection.expectWatchedPhases(box, { all: "connected" }),
-      ]),
+    it.effect(
+      "moves a session to UpComputer Connect as soon as the LAN is gone, without a reconnect",
+      () =>
+        onLan("network-change-replaces-at-once", [
+          Connection.watchPhases(box),
+          setLanSilent(true),
+          Story.Network.wakeup("network-changed"),
+          ...relayWithin(700),
+          Connection.expectWatchedPhases(box, { all: "connected" }),
+        ]),
     );
 
     it.effect("goes straight to the LAN on coming home, not over UpComputer Connect again", () =>

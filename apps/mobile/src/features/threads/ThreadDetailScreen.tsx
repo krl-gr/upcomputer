@@ -162,10 +162,7 @@ import { useAppearancePreferences } from "../settings/appearance/AppearancePrefe
 import { collectProviderUsageLimits } from "@t3tools/shared/usageLimits";
 import type { ComposerEditorHandle } from "../../components/ComposerEditor";
 import type { StatusTone } from "../../components/StatusPill";
-import {
-  getComposerDraftSnapshot,
-  setFreshSessionPending,
-} from "../../state/use-composer-drafts";
+import { getComposerDraftSnapshot, setFreshSessionPending } from "../../state/use-composer-drafts";
 import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import { useFocusComposerWhenShown, usePublishChatQuotes } from "./chatQuotes";
@@ -1407,8 +1404,7 @@ function ThreadDetailBody(
     [questionInFlow],
   );
   // An in-flow question shares the room above it with the floating control.
-  const inFlowControlReserve =
-    questionInFlow && showFloatingStatus ? floatingCoverage : 0;
+  const inFlowControlReserve = questionInFlow && showFloatingStatus ? floatingCoverage : 0;
   // The question card reads the keyboard frame on the UI thread, in the same frame the sticky
   // view translates, so it gets the full height while the keyboard is closed and never crosses
   // the header while the keyboard moves.

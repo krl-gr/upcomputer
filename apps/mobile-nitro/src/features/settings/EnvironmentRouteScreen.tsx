@@ -197,7 +197,9 @@ function Route(props: {
           separated
           {...(isPairedOverConnect(route)
             ? {
-                footer: m(msg("Removed when you sign out of UpComputer Connect or switch accounts.")),
+                footer: m(
+                  msg("Removed when you sign out of UpComputer Connect or switch accounts."),
+                ),
               }
             : {})}
         >
@@ -232,7 +234,9 @@ function Route(props: {
         {canPair ? (
           <GroupedSection
             key="pair"
-            footer={m(msg("Pair directly to keep working on this route when UpComputer Connect is down."))}
+            footer={m(
+              msg("Pair directly to keep working on this route when UpComputer Connect is down."),
+            )}
           >
             <GroupedRow
               icon="link"

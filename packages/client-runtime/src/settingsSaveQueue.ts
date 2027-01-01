@@ -187,7 +187,9 @@ export function saveScopedWrites<
     return result._tag === "Success" &&
       sent !== null &&
       droppedSettingKeys(sent, result.value).length > 0
-      ? { refused: msg("This environment does not support this setting. Update Up.computer on it.") }
+      ? {
+          refused: msg("This environment does not support this setting. Update Up.computer on it."),
+        }
       : result;
   });
 }

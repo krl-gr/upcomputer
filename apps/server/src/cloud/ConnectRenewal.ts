@@ -78,7 +78,8 @@ const make = Effect.gen(function* () {
       const connectApproval = yield* readApproval;
       const age = (yield* DateTime.now).epochMilliseconds - connectApproval.approvedAt;
       if (age >= Duration.toMillis(RENEWAL_LIMIT)) return yield* refuse("approved too long ago");
-      if (!ManagedLimits.allowsConnect(policy)) return yield* refuse("UpComputer Connect is not allowed");
+      if (!ManagedLimits.allowsConnect(policy))
+        return yield* refuse("UpComputer Connect is not allowed");
       // Before anything leaves this machine, so a repeated request can't cause more.
       yield* request.consumeProof;
       if (!(yield* isStillLinked)) return yield* refuse("this machine's tunnel is down");

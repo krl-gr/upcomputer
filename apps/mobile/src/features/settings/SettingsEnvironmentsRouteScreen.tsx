@@ -158,7 +158,10 @@ export function SettingsEnvironmentsRouteScreen() {
             </SettingsSection>
           )}
           {available.length === 0 && listError === null && !loading ? null : (
-            <SettingsSection separated title={gt`On your ${{ product: "UpComputer Connect" }} account`}>
+            <SettingsSection
+              separated
+              title={gt`On your ${{ product: "UpComputer Connect" }} account`}
+            >
               {available.map((entry) => (
                 <AvailableEnvironmentRow
                   key={entry.environment.environmentId}

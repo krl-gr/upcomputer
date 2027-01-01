@@ -6721,9 +6721,10 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               // Longer than OpenCode tries, so that it is not cut short.
               Effect.timeout("1 minute"),
               Effect.catchCause((cause) =>
-                Effect.logWarning("Could not add Up.computer's MCP server to OpenCode.", cause).pipe(
-                  Effect.as(false),
-                ),
+                Effect.logWarning(
+                  "Could not add Up.computer's MCP server to OpenCode.",
+                  cause,
+                ).pipe(Effect.as(false)),
               ),
               Effect.forkIn(sessionScope, { startImmediately: true }),
             ),

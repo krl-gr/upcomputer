@@ -120,8 +120,8 @@ function render() {
 }
 
 async function openSignInPage() {
-  const open = [...container.querySelectorAll("button")].find(
-    (button) => button.textContent?.includes("Open sign-in page"),
+  const open = [...container.querySelectorAll("button")].find((button) =>
+    button.textContent?.includes("Open sign-in page"),
   );
   await act(async () => open?.click());
 }

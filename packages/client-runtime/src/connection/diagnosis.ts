@@ -351,7 +351,9 @@ function steps(
       if (failure?.reason === "timeout") {
         return [
           resolve(msg("Wait a few minutes. Up.computer retries on its own.")),
-          resolve(msg("A VPN, firewall, or ad blocker on this device can block UpComputer Connect.")),
+          resolve(
+            msg("A VPN, firewall, or ad blocker on this device can block UpComputer Connect."),
+          ),
           resolve(msg("Try another network, or add a direct route such as a Tailscale address.")),
         ];
       }

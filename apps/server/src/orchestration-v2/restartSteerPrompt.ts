@@ -161,8 +161,7 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
     const promptTexts = yield* Effect.forEach(promptMessages, (part, index) =>
       promptPartText(providerMessage.threadId, part, promptMessages[index - 1]?.createdBy),
     );
-    const promptText = promptTexts
-      .join("\n\n");
+    const promptText = promptTexts.join("\n\n");
     const promptAttachments = promptMessages.flatMap((part) => part.attachments);
     return {
       promptText,

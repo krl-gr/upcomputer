@@ -2003,7 +2003,8 @@ export function MachinesSlide({ report, vp }: SlideProps) {
                   <div style={{ color: "var(--hg-accent)" }}>
                     {machine.countsOtherTools ? (
                       <T>
-                        <Var>{format.percent(machine.t3Usd / machine.usd, locale)}</Var> in Up.computer
+                        <Var>{format.percent(machine.t3Usd / machine.usd, locale)}</Var> in
+                        Up.computer
                       </T>
                     ) : (
                       <T>Up.computer only</T>

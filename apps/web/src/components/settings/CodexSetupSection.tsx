@@ -625,7 +625,9 @@ function ManagedCodexSetup({
     !handoff && auth?.phase === "waiting" && url ? (
       <div className="flex w-full flex-col items-start gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
-          <T>If sign-in doesn't return to Up.computer, paste the URL from the final localhost page.</T>
+          <T>
+            If sign-in doesn't return to Up.computer, paste the URL from the final localhost page.
+          </T>
         </p>
         <form
           className="flex w-full flex-col gap-2 sm:flex-row sm:items-center"

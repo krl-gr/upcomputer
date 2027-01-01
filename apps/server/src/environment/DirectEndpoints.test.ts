@@ -544,28 +544,28 @@ describe("DirectEndpoints over UpComputer Connect", () => {
         expect(yield* service.resolve()).toEqual([]);
         expect(yield* Queue.take(listened)).toEqual([]);
 
-      // A client that connected before the link hears about each change.
-      const discovery = yield* DirectEndpoints.startDiscovery(service);
-      const seen = yield* Queue.unbounded<ReadonlyArray<ServerDirectEndpoint>>();
-      yield* discovery.updates.pipe(
-        Stream.runForEach((endpoints) => Queue.offer(seen, endpoints)),
-        Effect.forkScoped,
-      );
-      expect(yield* Queue.take(seen)).toEqual([]);
-      expect(yield* Queue.take(listened)).toEqual([]);
+        // A client that connected before the link hears about each change.
+        const discovery = yield* DirectEndpoints.startDiscovery(service);
+        const seen = yield* Queue.unbounded<ReadonlyArray<ServerDirectEndpoint>>();
+        yield* discovery.updates.pipe(
+          Stream.runForEach((endpoints) => Queue.offer(seen, endpoints)),
+          Effect.forkScoped,
+        );
+        expect(yield* Queue.take(seen)).toEqual([]);
+        expect(yield* Queue.take(listened)).toEqual([]);
 
-      // The listeners open with the link, before any device asks for an address.
-      yield* Queue.offer(tunnelWanted, true);
-      expect(yield* Queue.take(listened)).toEqual(["192.168.1.10", "100.101.102.103"]);
-      expect(yield* Queue.take(seen)).toEqual([
-        { kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" },
-      ]);
-      yield* Queue.take(listened);
+        // The listeners open with the link, before any device asks for an address.
+        yield* Queue.offer(tunnelWanted, true);
+        expect(yield* Queue.take(listened)).toEqual(["192.168.1.10", "100.101.102.103"]);
+        expect(yield* Queue.take(seen)).toEqual([
+          { kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" },
+        ]);
+        yield* Queue.take(listened);
 
-      yield* Queue.offer(tunnelWanted, false);
-      expect(yield* Queue.take(listened)).toEqual([]);
-      expect(yield* Queue.take(seen)).toEqual([]);
-    }),
+        yield* Queue.offer(tunnelWanted, false);
+        expect(yield* Queue.take(listened)).toEqual([]);
+        expect(yield* Queue.take(seen)).toEqual([]);
+      }),
   );
 
   effectIt.effect.each([

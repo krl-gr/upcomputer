@@ -312,9 +312,12 @@ export const layer = Layer.effect(
               const answered = yield* offerTurnOffLocalEnvironment().pipe(
                 Effect.as(true),
                 Effect.catch((error) =>
-                  logBackendPoolWarning("failed to turn off local environment for running service", {
-                    error: error.message,
-                  }).pipe(Effect.as(false)),
+                  logBackendPoolWarning(
+                    "failed to turn off local environment for running service",
+                    {
+                      error: error.message,
+                    },
+                  ).pipe(Effect.as(false)),
                 ),
               );
               if (answered) return;

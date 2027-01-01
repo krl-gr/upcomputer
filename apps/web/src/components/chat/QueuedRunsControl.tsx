@@ -11,9 +11,7 @@ import {
   assistantCitationsToPlainText,
   collectAssistantCitations,
 } from "@t3tools/shared/assistantCitations";
-import {
-  collectModelMentionsOutsideCodeBlocks,
-} from "@t3tools/client-runtime/composer-model-mentions";
+import { collectModelMentionsOutsideCodeBlocks } from "@t3tools/client-runtime/composer-model-mentions";
 import { ArtifactMarkdownLink } from "@t3tools/tasks-web/artifactLink";
 import { artifactLinksToPlainText, collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { isSlashCommand } from "@t3tools/shared/composerTrigger";
