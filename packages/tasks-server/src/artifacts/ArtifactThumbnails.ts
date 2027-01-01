@@ -96,7 +96,9 @@ export const make = Effect.gen(function* () {
     const sandbox = error._tag === "PreviewBrowserSandboxError";
     const command = error.setupCommand;
     const setup: ArtifactPreviewSetup | null =
-      command === undefined ? null : { setup: { need: sandbox ? "sandbox" : "libraries", command } };
+      command === undefined
+        ? null
+        : { setup: { need: sandbox ? "sandbox" : "libraries", command } };
     const sandboxBlocked = PreviewBrowserHost.sandboxBlocked.pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(HostProcess.Platform, platform),
