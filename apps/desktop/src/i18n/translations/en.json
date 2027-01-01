@@ -21,7 +21,7 @@
   "7ac6c5e098aabe51": "wslpath timed out waiting for WSL to respond.",
   "4b99117c06a10209": ["Version ", ["version"], ". Logs: ", ["logDir"]],
   "98f22d2462790e6b": "Turn off local environment?",
-  "d477df43f982cd14": "The background service is already running, so Up.computer can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
+  "1e585d9070e11b86": "The background service is already running, so Up.computer can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
   "ef38662af2745542": "Turn off and open",
   "8d0e24a49eef1cd1": "Check the dev server, then try again.",
   "84da4a267b180590": "Build the web app into this folder. The window reloads when index.html appears.",
