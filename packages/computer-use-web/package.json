@@ -3,10 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./feature": {
-      "types": "./src/feature.tsx",
-      "import": "./src/feature.tsx"
-    }
+    "./feature": "./src/feature.tsx"
   },
   "scripts": {
     "typecheck": "effect-tsgo tsrs --noEmit"

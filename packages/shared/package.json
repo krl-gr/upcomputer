@@ -99,26 +99,11 @@
     "./symlink": "./src/symlink.ts",
     "./path": "./src/path.ts",
     "./keybindings": "./src/keybindings.ts",
-    "./productFlags": {
-      "types": "./src/productFlags.ts",
-      "import": "./src/productFlags.ts"
-    },
-    "./upcomputerV1Cutover": {
-      "types": "./src/upcomputerV1Cutover.ts",
-      "import": "./src/upcomputerV1Cutover.ts"
-    },
-    "./upcomputerEnv": {
-      "types": "./src/upcomputerEnv.ts",
-      "import": "./src/upcomputerEnv.ts"
-    },
-    "./errorFingerprint": {
-      "types": "./src/errorFingerprint.ts",
-      "import": "./src/errorFingerprint.ts"
-    },
-    "./upcomputerIdentity": {
-      "types": "./src/upcomputerIdentity.ts",
-      "import": "./src/upcomputerIdentity.ts"
-    },
+    "./productFlags": "./src/productFlags.ts",
+    "./upcomputerV1Cutover": "./src/upcomputerV1Cutover.ts",
+    "./upcomputerEnv": "./src/upcomputerEnv.ts",
+    "./errorFingerprint": "./src/errorFingerprint.ts",
+    "./upcomputerIdentity": "./src/upcomputerIdentity.ts",
     "./keyboardLayout": "./src/keyboardLayout.ts",
     "./keybindingMatching": "./src/keybindingMatching.ts",
     "./threadTranscript": "./src/threadTranscript.ts",
@@ -176,16 +161,10 @@
     "./claudeCompaction": "./src/claudeCompaction.ts",
     "./nodeSqliteClient": "./src/nodeSqliteClient.ts",
     "./orchestrationV2BoundedSnapshot": "./src/orchestrationV2BoundedSnapshot.ts",
-    "./threadHistoryCursor": {
-      "types": "./src/threadHistoryCursor.ts",
-      "import": "./src/threadHistoryCursor.ts"
-    },
+    "./threadHistoryCursor": "./src/threadHistoryCursor.ts",
     "./orchestrationV2DedupedBodies": "./src/orchestrationV2DedupedBodies.ts",
     "./orchestrationV2Timeline": "./src/orchestrationV2Timeline.ts",
-    "./taskAgentRunInterrupt": {
-      "types": "./src/taskAgentRunInterrupt.ts",
-      "import": "./src/taskAgentRunInterrupt.ts"
-    },
+    "./taskAgentRunInterrupt": "./src/taskAgentRunInterrupt.ts",
     "./t3McpToolPresentation": "./src/t3McpToolPresentation.ts",
     "./t3McpToolPresentationCopy": "./src/t3McpToolPresentationCopy.ts",
     "./Array": "./src/Array.ts",
@@ -249,10 +228,7 @@
     "./toolActivityCopy": "./src/toolActivityCopy.ts",
     "./promptLinksCopy": "./src/promptLinksCopy.ts",
     "./paletteSearchCopy": "./src/paletteSearchCopy.ts",
-    "./providerSignIn": {
-      "types": "./src/providerSignIn.ts",
-      "import": "./src/providerSignIn.ts"
-    },
+    "./providerSignIn": "./src/providerSignIn.ts",
     "./markdownTaskEdits": "./src/markdownTaskEdits.ts",
     "./threadFindBlockTags": "./src/threadFindBlockTags.ts",
     "./hostRequest": "./src/hostRequest.ts",

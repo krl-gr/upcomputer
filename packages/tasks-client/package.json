@@ -3,194 +3,53 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./rpc": {
-      "types": "./src/rpc/index.ts",
-      "import": "./src/rpc/index.ts"
-    },
-    "./state/recent": {
-      "types": "./src/state/recent.ts",
-      "import": "./src/state/recent.ts"
-    },
-    "./state/taskPages": {
-      "types": "./src/state/taskPages.ts",
-      "import": "./src/state/taskPages.ts"
-    },
-    "./state/taskPageLoader": {
-      "types": "./src/state/taskPageLoader.ts",
-      "import": "./src/state/taskPageLoader.ts"
-    },
-    "./state/taskLanes": {
-      "types": "./src/state/taskLanes.ts",
-      "import": "./src/state/taskLanes.ts"
-    },
-    "./state/taskListStore": {
-      "types": "./src/state/taskListStore.ts",
-      "import": "./src/state/taskListStore.ts"
-    },
-    "./state/taskListSettingsStore": {
-      "types": "./src/state/taskListSettingsStore.ts",
-      "import": "./src/state/taskListSettingsStore.ts"
-    },
-    "./state/tasksState": {
-      "types": "./src/state/tasksState.ts",
-      "import": "./src/state/tasksState.ts"
-    },
-    "./state/taskStatusCounts": {
-      "types": "./src/state/taskStatusCounts.ts",
-      "import": "./src/state/taskStatusCounts.ts"
-    },
-    "./state/threadRunCounts": {
-      "types": "./src/state/threadRunCounts.ts",
-      "import": "./src/state/threadRunCounts.ts"
-    },
-    "./filterChoice": {
-      "types": "./src/filterChoice.ts",
-      "import": "./src/filterChoice.ts"
-    },
-    "./taskStatusGroups": {
-      "types": "./src/taskStatusGroups.ts",
-      "import": "./src/taskStatusGroups.ts"
-    },
-    "./taskSources": {
-      "types": "./src/taskSources.ts",
-      "import": "./src/taskSources.ts"
-    },
-    "./taskStatusOptions": {
-      "types": "./src/taskStatusOptions.ts",
-      "import": "./src/taskStatusOptions.ts"
-    },
-    "./environmentAccess": {
-      "types": "./src/environmentAccess.ts",
-      "import": "./src/environmentAccess.ts"
-    },
-    "./runs/remoteRun": {
-      "types": "./src/runs/remoteRun.ts",
-      "import": "./src/runs/remoteRun.ts"
-    },
-    "./taskRunStatus": {
-      "types": "./src/taskRunStatus.ts",
-      "import": "./src/taskRunStatus.ts"
-    },
-    "./taskHistory": {
-      "types": "./src/taskHistory.ts",
-      "import": "./src/taskHistory.ts"
-    },
-    "./artifacts/artifactKeys": {
-      "types": "./src/artifacts/artifactKeys.ts",
-      "import": "./src/artifacts/artifactKeys.ts"
-    },
-    "./artifacts/artifactLists": {
-      "types": "./src/artifacts/artifactLists.ts",
-      "import": "./src/artifacts/artifactLists.ts"
-    },
-    "./artifacts/artifactSource": {
-      "types": "./src/artifacts/artifactSource.ts",
-      "import": "./src/artifacts/artifactSource.ts"
-    },
-    "./artifacts/artifactStore": {
-      "types": "./src/artifacts/artifactStore.ts",
-      "import": "./src/artifacts/artifactStore.ts"
-    },
-    "./artifacts/guestLinks": {
-      "types": "./src/artifacts/guestLinks.ts",
-      "import": "./src/artifacts/guestLinks.ts"
-    },
-    "./artifacts/guestSaves": {
-      "types": "./src/artifacts/guestSaves.ts",
-      "import": "./src/artifacts/guestSaves.ts"
-    },
-    "./artifacts/pageMessages": {
-      "types": "./src/artifacts/pageMessages.ts",
-      "import": "./src/artifacts/pageMessages.ts"
-    },
-    "./bots/botList": {
-      "types": "./src/bots/botList.ts",
-      "import": "./src/bots/botList.ts"
-    },
-    "./bots/botOrder": {
-      "types": "./src/bots/botOrder.ts",
-      "import": "./src/bots/botOrder.ts"
-    },
-    "./bots/botPreview": {
-      "types": "./src/bots/botPreview.ts",
-      "import": "./src/bots/botPreview.ts"
-    },
-    "./bots/botStatus": {
-      "types": "./src/bots/botStatus.ts",
-      "import": "./src/bots/botStatus.ts"
-    },
-    "./bots/bots": {
-      "types": "./src/bots/bots.ts",
-      "import": "./src/bots/bots.ts"
-    },
-    "./bots/botAutosave": {
-      "types": "./src/bots/botAutosave.ts",
-      "import": "./src/bots/botAutosave.ts"
-    },
-    "./bots/botForm": {
-      "types": "./src/bots/botForm.ts",
-      "import": "./src/bots/botForm.ts"
-    },
-    "./composerRecipients": {
-      "types": "./src/composerRecipients.ts",
-      "import": "./src/composerRecipients.ts"
-    },
-    "./planner/dates": {
-      "types": "./src/planner/dates.ts",
-      "import": "./src/planner/dates.ts"
-    },
-    "./planner/placement": {
-      "types": "./src/planner/placement.ts",
-      "import": "./src/planner/placement.ts"
-    },
-    "./planner/progress": {
-      "types": "./src/planner/progress.ts",
-      "import": "./src/planner/progress.ts"
-    },
-    "./planner/pendingOps": {
-      "types": "./src/planner/pendingOps.ts",
-      "import": "./src/planner/pendingOps.ts"
-    },
-    "./planner/plannerStore": {
-      "types": "./src/planner/plannerStore.ts",
-      "import": "./src/planner/plannerStore.ts"
-    },
-    "./planner/time": {
-      "types": "./src/planner/time.ts",
-      "import": "./src/planner/time.ts"
-    },
-    "./planner/calendarLayout": {
-      "types": "./src/planner/calendarLayout.ts",
-      "import": "./src/planner/calendarLayout.ts"
-    },
-    "./planner/stackedWeek": {
-      "types": "./src/planner/stackedWeek.ts",
-      "import": "./src/planner/stackedWeek.ts"
-    },
-    "./automations/automationStore": {
-      "types": "./src/automations/automationStore.ts",
-      "import": "./src/automations/automationStore.ts"
-    },
-    "./automations/cronSchedule": {
-      "types": "./src/automations/cronSchedule.ts",
-      "import": "./src/automations/cronSchedule.ts"
-    },
-    "./tags/tagSuggestions": {
-      "types": "./src/tags/tagSuggestions.ts",
-      "import": "./src/tags/tagSuggestions.ts"
-    },
-    "./taskQuoteTarget": {
-      "types": "./src/taskQuoteTarget.ts",
-      "import": "./src/taskQuoteTarget.ts"
-    },
-    "./taskEdits": {
-      "types": "./src/taskEdits.ts",
-      "import": "./src/taskEdits.ts"
-    },
-    "./runs/taskRuns": {
-      "types": "./src/runs/taskRuns.ts",
-      "import": "./src/runs/taskRuns.ts"
-    }
+    "./rpc": "./src/rpc/index.ts",
+    "./state/recent": "./src/state/recent.ts",
+    "./state/taskPages": "./src/state/taskPages.ts",
+    "./state/taskPageLoader": "./src/state/taskPageLoader.ts",
+    "./state/taskLanes": "./src/state/taskLanes.ts",
+    "./state/taskListStore": "./src/state/taskListStore.ts",
+    "./state/taskListSettingsStore": "./src/state/taskListSettingsStore.ts",
+    "./state/tasksState": "./src/state/tasksState.ts",
+    "./state/taskStatusCounts": "./src/state/taskStatusCounts.ts",
+    "./state/threadRunCounts": "./src/state/threadRunCounts.ts",
+    "./filterChoice": "./src/filterChoice.ts",
+    "./taskStatusGroups": "./src/taskStatusGroups.ts",
+    "./taskSources": "./src/taskSources.ts",
+    "./taskStatusOptions": "./src/taskStatusOptions.ts",
+    "./environmentAccess": "./src/environmentAccess.ts",
+    "./runs/remoteRun": "./src/runs/remoteRun.ts",
+    "./taskRunStatus": "./src/taskRunStatus.ts",
+    "./taskHistory": "./src/taskHistory.ts",
+    "./artifacts/artifactKeys": "./src/artifacts/artifactKeys.ts",
+    "./artifacts/artifactLists": "./src/artifacts/artifactLists.ts",
+    "./artifacts/artifactSource": "./src/artifacts/artifactSource.ts",
+    "./artifacts/artifactStore": "./src/artifacts/artifactStore.ts",
+    "./artifacts/guestLinks": "./src/artifacts/guestLinks.ts",
+    "./artifacts/guestSaves": "./src/artifacts/guestSaves.ts",
+    "./artifacts/pageMessages": "./src/artifacts/pageMessages.ts",
+    "./bots/botList": "./src/bots/botList.ts",
+    "./bots/botOrder": "./src/bots/botOrder.ts",
+    "./bots/botPreview": "./src/bots/botPreview.ts",
+    "./bots/botStatus": "./src/bots/botStatus.ts",
+    "./bots/bots": "./src/bots/bots.ts",
+    "./bots/botAutosave": "./src/bots/botAutosave.ts",
+    "./bots/botForm": "./src/bots/botForm.ts",
+    "./composerRecipients": "./src/composerRecipients.ts",
+    "./planner/dates": "./src/planner/dates.ts",
+    "./planner/placement": "./src/planner/placement.ts",
+    "./planner/progress": "./src/planner/progress.ts",
+    "./planner/pendingOps": "./src/planner/pendingOps.ts",
+    "./planner/plannerStore": "./src/planner/plannerStore.ts",
+    "./planner/time": "./src/planner/time.ts",
+    "./planner/calendarLayout": "./src/planner/calendarLayout.ts",
+    "./planner/stackedWeek": "./src/planner/stackedWeek.ts",
+    "./automations/automationStore": "./src/automations/automationStore.ts",
+    "./automations/cronSchedule": "./src/automations/cronSchedule.ts",
+    "./tags/tagSuggestions": "./src/tags/tagSuggestions.ts",
+    "./taskQuoteTarget": "./src/taskQuoteTarget.ts",
+    "./taskEdits": "./src/taskEdits.ts",
+    "./runs/taskRuns": "./src/runs/taskRuns.ts"
   },
   "scripts": {
     "test": "vp test run --config ../../vite.config.ts --dir .",
