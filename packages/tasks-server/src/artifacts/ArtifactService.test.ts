@@ -264,10 +264,9 @@ it.effect("says once why this computer makes no thumbnails, and tries again afte
   Effect.gen(function* () {
     const artifacts = yield* Artifacts.ArtifactService;
     const fileSystem = yield* FileSystem.FileSystem;
-    const error = new PreviewBrowserHost.PreviewBrowserSandboxError({
-      setupCommand: "sudo up browser setup",
-    });
-    const setup = { setup: { need: "sandbox", command: error.setupCommand } } as const;
+    const setupCommand = "sudo up browser setup";
+    const error = new PreviewBrowserHost.PreviewBrowserSandboxError({ setupCommand });
+    const setup = { setup: { need: "sandbox", command: setupCommand } } as const;
     let ready = false;
     let launches = 0;
     // Ubuntu's restriction, and the AppArmor profile the setup command writes.

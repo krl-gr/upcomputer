@@ -64,7 +64,7 @@ const BLOCKED_FOR_MS = 10_000;
 
 /** This computer, not a page, kept the browser from starting. */
 interface Blocked {
-  /** Null when no command helps, as for a server that runs as root. */
+  /** Null when no command helps, as for a server that runs as root or a host policy. */
   readonly setup: ArtifactPreviewSetup | null;
   /** Whether it still holds. Each start that fails can take 20 seconds, so it is not just tried. */
   readonly holds: Effect.Effect<boolean>;
@@ -94,12 +94,9 @@ export const make = Effect.gen(function* () {
     if (error._tag === "PreviewBrowserRootError")
       return { setup: null, holds: Effect.succeed(true) } satisfies Blocked;
     const sandbox = error._tag === "PreviewBrowserSandboxError";
-    const setup = {
-      setup: {
-        need: sandbox ? ("sandbox" as const) : ("libraries" as const),
-        command: error.setupCommand,
-      },
-    };
+    const command = error.setupCommand;
+    const setup: ArtifactPreviewSetup | null =
+      command === undefined ? null : { setup: { need: sandbox ? "sandbox" : "libraries", command } };
     const sandboxBlocked = PreviewBrowserHost.sandboxBlocked.pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
       Effect.provideService(HostProcess.Platform, platform),

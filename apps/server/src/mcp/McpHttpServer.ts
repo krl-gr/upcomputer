@@ -1556,7 +1556,7 @@ export const withToolAnalytics =
                     ),
                     Effect.forkDetach,
                     Effect.andThen(
-                      toolOutcome(result, declared).outcome === "ok"
+                      toolOutcome(result, failure.code).outcome === "ok"
                         ? OwnToolCounts.countSuccess(options.tool.name)
                         : Effect.void,
                     ),

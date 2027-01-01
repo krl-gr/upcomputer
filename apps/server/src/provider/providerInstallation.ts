@@ -39,6 +39,7 @@ const ANTIGRAVITY = ProviderDriverKind.make("antigravity");
 const OPENCODE = ProviderDriverKind.make("opencode");
 const CODEX = ProviderDriverKind.make("codex");
 const CLAUDE = ProviderDriverKind.make("claudeAgent");
+const hasBinaryPath = Schema.is(Schema.Struct({ binaryPath: Schema.String }));
 const decodeCodexSettings = Schema.decodeUnknownEffect(CodexSettings);
 const decodeAntigravitySettings = Schema.decodeUnknownEffect(AntigravitySettings);
 const decodeClaudeSettings = Schema.decodeUnknownEffect(ClaudeSettings);
@@ -281,7 +282,7 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
           instanceId,
           operation,
           detail:
-            "This instance uses a custom executable. Clear its binary path to install OpenCode in Up.computer.",
+            "This provider runs a custom executable. Clear Command in its settings to install OpenCode in Up.computer.",
         });
       }
       return openCodeInstallation;

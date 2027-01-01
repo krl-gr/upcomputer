@@ -193,7 +193,7 @@ it("counts a prompted mid-turn or chained continuation as delivering the note", 
     pendingRestartCancelledBackgroundWork({
       runs: [cut, cutAgain, later],
       providerTurns: cutTurns,
-      compactionMessageIds: () => new Set(),
+      commandMessageIds: () => new Set(),
       run: later,
       attempts: [],
     }),

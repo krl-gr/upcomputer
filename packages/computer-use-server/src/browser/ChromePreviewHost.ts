@@ -704,6 +704,7 @@ export function createChromePreviewHost(options: ChromePreviewHostOptions): Chro
       page: tab.page,
       cdp: await cdpSession(tab),
       renderScale: "display",
+      zoomFactor: 1,
       fullScreenshot: input?.fullScreenshot,
       consoleEntries: tab.consoleEntries,
       networkEntries: tab.networkEntries,

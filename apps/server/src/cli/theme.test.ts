@@ -62,7 +62,7 @@ const writeSettings = (baseDir: string, settings: Record<string, unknown>) => {
 describe("up theme", () => {
   it.effect("accepts the Up.computer theme", () =>
     Effect.gen(function* () {
-      const baseDir = makeBaseDir();
+      const baseDir = yield* makeBaseDir;
       yield* runCli(["theme", "set", "upcomputer", "--base-dir", baseDir]);
       assert.equal(readSettings(baseDir).defaultTheme, "upcomputer");
     }),
