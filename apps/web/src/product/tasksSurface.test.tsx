@@ -44,6 +44,7 @@ const dom = await vi.hoisted(async () => {
       observers.delete(this.callback);
     }
   } as unknown as typeof ResizeObserver;
+  window.ResizeObserver = globalThis.ResizeObserver;
   window.Element.prototype.getAnimations ??= () => [];
   window.Element.prototype.scrollIntoView ??= () => {};
   // Media queries see a narrow window.

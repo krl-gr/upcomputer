@@ -33,6 +33,7 @@ await vi.hoisted(async () => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver;
+  window.ResizeObserver = globalThis.ResizeObserver;
   Object.defineProperty(window.document, "fonts", {
     configurable: true,
     value: { addEventListener: () => undefined, removeEventListener: () => undefined },
