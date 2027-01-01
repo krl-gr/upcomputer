@@ -8,3 +8,10 @@ export const BOT_MESSAGE_PREVIEWS_KEY = "upcomputer:sidebar:bot-message-previews
 export function useBotMessagePreviews() {
   return useLocalStorage(BOT_MESSAGE_PREVIEWS_KEY, false, Schema.Boolean);
 }
+
+export const BOT_STATUS_WORDS_KEY = "upcomputer:sidebar:bot-status-words";
+
+/** Whether bot rows name their status, per device. On until turned off. */
+export function useBotStatusWords() {
+  return useLocalStorage(BOT_STATUS_WORDS_KEY, true, Schema.Boolean);
+}

@@ -7,12 +7,14 @@ import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { keepsBotOrder, moveKey } from "@t3tools/tasks-client/bots/botOrder";
 import { botPreviewText } from "@t3tools/tasks-client/bots/botPreview";
+import type { BotStatusKind } from "@t3tools/tasks-client/bots/botStatus";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { use } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import { UpIcon } from "../../components/up-icons/UpIcon";
 import { AppText as Text } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
 import { Menu } from "../../components/ui/Menu";
@@ -22,7 +24,7 @@ import { cn } from "../../lib/cn";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useThreadShells } from "../../state/entities";
-import { botMessagePreviewsAtom } from "../../state/preferences";
+import { botMessagePreviewsAtom, botStatusWordsAtom } from "../../state/preferences";
 import { useEnvironmentsWithScope } from "../../state/session";
 import { useWorkspaceState } from "../../state/workspace";
 import { SidebarGroupHeader } from "../home/sidebar/SidebarGroupHeader";
@@ -41,8 +43,8 @@ const errorMessage = (cause: unknown) => (cause instanceof Error ? cause.message
 
 /**
  * The desktop sidebar's Bots group in the Chats list: its header with New bot, and the bots of
- * the computers Chats shows, one line each (the character showing its state, the name, the run
- * counts), or two with message previews on, each opening its chat. Hold a bot and move it to
+ * the computers Chats shows, one line each (the character showing its state, the name, the
+ * status, the run counts), or two with message previews on, each opening its chat. Hold a bot and move it to
  * change the order its computer keeps.
  */
 export function BotsSection(props: {
@@ -345,6 +347,20 @@ function BotRow(props: {
   );
 }
 
+/** The status as an icon and its name; the row's accessibility label reads it out. */
+function BotStatusLabel({ kind }: { readonly kind: BotStatusKind }) {
+  const messages = useMessages();
+  const tone = BOT_STATUS_TONES[kind];
+  return (
+    <View className="shrink-0 flex-row items-center gap-1">
+      <UpIcon name={tone.icon} size={14} tintColorClassName={tone.tint} />
+      <Text className={cn("text-sm", tone.text)} numberOfLines={1}>
+        {messages(tone.label)}
+      </Text>
+    </View>
+  );
+}
+
 function BotRowContent(props: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
@@ -356,6 +372,7 @@ function BotRowContent(props: {
   const lastMessage = useLastMessageText(bot);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
   const state = status === null ? "idle" : BOT_CHARACTER_STATES[status.kind];
+  const namedStatus = useAtomValue(botStatusWordsAtom) === true ? status : null;
   if (props.twoLine)
     return (
       <>
@@ -370,7 +387,9 @@ function BotRowContent(props: {
             >
               {bot.agent.name}
             </Text>
-            {at === null ? null : (
+            {namedStatus !== null ? (
+              <BotStatusLabel kind={namedStatus.kind} />
+            ) : at === null ? null : (
               <Text className="shrink-0 text-sm tabular-nums text-foreground-tertiary">
                 <RelativeTime timestamp={at} />
               </Text>
@@ -397,6 +416,7 @@ function BotRowContent(props: {
       <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
         {bot.agent.name}
       </Text>
+      {namedStatus === null ? null : <BotStatusLabel kind={namedStatus.kind} />}
       {runCounts.length > 0 ? <ThreadRunCountNumbers counts={runCounts} /> : null}
     </>
   );

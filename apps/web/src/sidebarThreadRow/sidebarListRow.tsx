@@ -54,6 +54,13 @@ export function sidebarListRowFadingLabelClassName(pinned: boolean) {
   return pinned ? "opacity-0" : FADE_WHEN_REVEALED;
 }
 
+/** For a label too wide to hold its room under the action button: it leaves the row instead. */
+export function sidebarListRowYieldingLabelClassName(pinned: boolean) {
+  return pinned
+    ? "hidden"
+    : "group-any-hover/sidebar-row:hidden group-focus-visible/sidebar-row:hidden group-has-[:focus-visible]/sidebar-row:hidden";
+}
+
 /** The action button at the row's end; `pinned` keeps it shown, as while its menu is open. */
 export function sidebarListRowActionClassName(pinned: boolean) {
   return cn(
@@ -78,18 +85,25 @@ export function sidebarListRowExtraActionClassName(pinned: boolean) {
 /**
  * The row's end: its labels (time, task runs) and the action button hover or
  * keyboard focus reveals over them. A fading label hides under the button; any
- * other label (task runs) stays, and the block moves left to make room.
+ * other label (task runs) stays, and the block moves left to make room. With `shrinks`, a
+ * label that can truncate gives way to the title's minimum width.
  */
 export function SidebarListRowEnd(props: {
   readonly pinned: boolean;
+  readonly shrinks?: boolean;
   readonly children: ReactNode;
   readonly action: ReactNode;
 }) {
   return (
-    <span className="relative ml-auto flex h-6 shrink-0 items-center">
+    <span
+      className={cn(
+        "relative ml-auto flex h-6 items-center",
+        props.shrinks ? "min-w-0" : "shrink-0",
+      )}
+    >
       <span
         className={cn(
-          "inline-flex items-center gap-1 text-sm tabular-nums text-secondary-label",
+          "inline-flex min-w-0 items-center gap-1 text-sm tabular-nums text-secondary-label",
           props.pinned ? "pr-6" : MAKE_ROOM_WHEN_REVEALED,
         )}
       >
