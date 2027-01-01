@@ -1061,11 +1061,11 @@ describe("MessagesTimeline work rows", () => {
         optimisticMessages: [],
       }),
     );
-    await click(screen.button(/Retrying provider/));
+    await click(screen.button(/Retrying \(/));
     // The group toggle has the same name; only the detail row, mounted after layout, has aria-controls.
     const details = await vi.waitFor(() => {
       const row = screen
-        .buttons(/Retrying provider/)
+        .buttons(/Retrying \(/)
         .find((button) => button.hasAttribute("aria-controls"));
       expect(row).toBeDefined();
       return row!;
