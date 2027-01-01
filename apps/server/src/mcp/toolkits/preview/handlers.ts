@@ -236,7 +236,7 @@ const handlers = {
       ...operationInput,
       ...(save === true ? { fullScreenshot: true } : {}),
       ...(includeImage === true || save === true ? {} : { pixelsRequired: false }),
-      ...(save === true && includeImage !== true ? { pageDetailsRequired: false } : {}),
+      // UpComputer: saving returns the same page details as well, so it does not turn them off.
     });
   }),
   preview_act: McpToolAccess.actsAsCaller(({ action, ...input }) =>
