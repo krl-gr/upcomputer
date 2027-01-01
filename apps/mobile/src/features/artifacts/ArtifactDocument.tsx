@@ -1,16 +1,12 @@
 import { LegendList } from "@legendapp/list/react-native";
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
-import {
-  LARGE_MARKDOWN_CHUNK_MAX_CHARS,
-  splitMarkdown,
-  withMarkdownDefinitions,
-} from "@t3tools/shared/markdownChunks";
+import { withMarkdownDefinitions } from "@t3tools/shared/markdownChunks";
 import { use } from "react";
 import { Platform, View } from "react-native";
 
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
-import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
+import { useMarkdownPreviewStyles, useMarkdownSplit } from "../files/FileMarkdownPreview";
 import { SourceFileSurface } from "../files/SourceFileSurface";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
 import type { ArtifactPageInsets } from "./ArtifactPageView";
@@ -25,9 +21,9 @@ export function ArtifactDocument(props: {
   const { insets } = props;
   const leaveComposer = use(BotChatPanelContext)?.leaveComposer;
   const styles = useMarkdownPreviewStyles();
-  // Only chunks near the viewport mount, so only they pay for the native parse.
-  const { chunks, definitions } = splitMarkdown(props.markdown);
-  if (chunks.some((chunk) => chunk.text.length > LARGE_MARKDOWN_CHUNK_MAX_CHARS))
+  // Only pieces near the viewport mount, so only they pay for the native parse.
+  const { pieces, definitions, tooLarge } = useMarkdownSplit(props.markdown);
+  if (tooLarge)
     return (
       <View className="flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <SourceFileSurface contents={props.markdown} path="artifact.md" headerInsetTop={0} />
@@ -47,12 +43,13 @@ export function ArtifactDocument(props: {
       scrollIndicatorInsets={{ top: insets.top, bottom: insets.bottom }}
       automaticallyAdjustsScrollIndicatorInsets={false}
       alwaysBounceVertical
-      data={chunks}
-      keyExtractor={(_chunk, index) => String(index)}
+      data={pieces}
+      extraData={definitions}
+      keyExtractor={(_piece, index) => String(index)}
       estimatedItemSize={
         (styles.nativeTextStyle.lineHeight *
-          chunks.reduce((lines, chunk) => lines + chunk.lines, 0)) /
-        Math.max(1, chunks.length)
+          pieces.reduce((lines, piece) => lines + piece.lines, 0)) /
+        Math.max(1, pieces.length)
       }
       recycleItems={false}
       contentContainerStyle={{

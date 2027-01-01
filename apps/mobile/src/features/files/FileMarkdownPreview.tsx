@@ -95,7 +95,7 @@ export function useMarkdownPreviewStyles(): MarkdownPreviewStyles {
 const SPLIT_SLICE_MS = 24;
 
 /** The file's pieces so far. Splitting megabytes takes seconds here, so later ones follow in slices. */
-function useMarkdownSplit(markdown: string) {
+export function useMarkdownSplit(markdown: string) {
   const [current, setCurrent] = useState(() => ({
     markdown,
     split: splitMarkdown(markdown, { budgetMs: SPLIT_SLICE_MS }),

@@ -1,6 +1,6 @@
 import { useServerConfigs } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
-import { canUpdateEnvironmentProvider } from "../settings/environment-maintenance";
+import { canUpdateProvider, isProviderUpdateActive } from "@t3tools/client-runtime/provider-update";
 import {
   computerOutages,
   providerUpdates,
@@ -20,7 +20,10 @@ export function useNotifications() {
       providers: configs.get(environment.environmentId)?.providers ?? [],
     }));
   return {
-    updates: providerUpdates(kept, canUpdateEnvironmentProvider),
+    updates: providerUpdates(
+      kept,
+      (provider) => canUpdateProvider(provider) && !isProviderUpdateActive(provider),
+    ),
     outages: computerOutages(kept),
   };
 }

@@ -141,6 +141,8 @@ export function goToCitedMessage(
   current: ScopedThreadRef,
   citation: AssistantCitation,
 ): void {
+  // UpComputer: a quote of a task's output names no message.
+  if (!("threadId" in citation)) return;
   const key = scopedThreadKey(citation);
   requestThreadMessageJump(key, citation.messageId);
   if (key === scopedThreadKey(current)) return;

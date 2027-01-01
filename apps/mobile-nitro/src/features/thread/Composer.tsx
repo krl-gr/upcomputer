@@ -1869,9 +1869,7 @@ export const Composer = memo(function Composer(props: {
           if (change) replaceDraft(change.next, change.caret);
         },
         canChangeComment: (comment) => withComment(comment) !== null,
-        onOpenThread: (target) => {
-          if ("threadId" in target) goToCitedMessage(navigation, props.threadRef, target);
-        },
+        onOpenThread: (target) => goToCitedMessage(navigation, props.threadRef, target),
       });
       return;
     }

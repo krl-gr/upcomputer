@@ -16,7 +16,7 @@ import { Keyboard, Pressable, View, type ViewInstance } from "react-native";
 
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { SymbolView } from "../../components/ui/AppSymbol";
-import { AppText as Text, AppTextInput, PLAIN_INPUT_LINE_STYLE } from "../../components/ui/AppText";
+import { AppText as Text, AppTextInput } from "../../components/ui/AppText";
 import { ROW_TONE_CLASS_NAMES } from "../../components/ui/ListRowLayout";
 import { useNowSecondMs } from "../../lib/clock";
 import { cn } from "../../lib/cn";
@@ -127,11 +127,7 @@ function Name({ presentation, access, saving, onSubmitName }: HeaderProps) {
         onPress={() => startRenaming(environmentId)}
         className="mx-4 min-h-[46px] justify-center px-3 active:opacity-70"
       >
-        <Text
-          className={cn(NAME_CLASS_NAME, renaming && "opacity-0")}
-          style={PLAIN_INPUT_LINE_STYLE}
-          numberOfLines={1}
-        >
+        <Text className={cn(NAME_CLASS_NAME, renaming && "opacity-0")} numberOfLines={1}>
           {label}
         </Text>
       </Pressable>
@@ -171,7 +167,6 @@ function NameField(props: {
         NAME_CLASS_NAME,
         "absolute inset-y-0 left-4 right-4 min-h-0 rounded-[14px] border-0 bg-grouped-card px-3 py-0",
       )}
-      style={PLAIN_INPUT_LINE_STYLE}
     />
   );
 }

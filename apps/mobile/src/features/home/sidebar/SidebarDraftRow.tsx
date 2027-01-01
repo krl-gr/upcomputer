@@ -21,7 +21,6 @@ import { useBranches } from "../../../state/queries";
 import { useThreadRowMetrics, type ThreadRowItemContent } from "../../threads/thread-list-items";
 import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
 import { useNewTaskProjectDefaults } from "../../threads/use-new-task-project-defaults";
-import { useSwipeRowDormant } from "../swipe-row-activation";
 import { ThreadSwipeable } from "../thread-swipe-actions";
 import { NoProjectIcon } from "./NoProjectIcon";
 import { SidebarRowLines } from "./SidebarRowLines";
@@ -61,7 +60,6 @@ export const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
   const selectedColor = useSelectedRowColor();
-  const dormant = useSwipeRowDormant(props.activationKey);
   const { draft, project } = props;
   const showsBranch = sidebarRowLayoutHasItem(props.rowLayout, "branch");
   const projectCwd = project?.workspaceRoot || null;
@@ -185,7 +183,7 @@ export const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   return (
     <View collapsable={false}>
       <ThreadSwipeable
-        dormant={dormant}
+        activationKey={props.activationKey}
         threadKey={draft.key}
         backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
         compactActions
