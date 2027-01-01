@@ -6344,6 +6344,8 @@
   "18040c4f55f3b533": "Version",
   "d9a4f31c3eaa5b1a": "Aperçu des messages des bots",
   "8ccfd1a9d5d40583": "Donnez à chaque bot de Discussions une deuxième ligne avec son dernier message et ses exécutions de tâches.",
+  "34e7144151117d02": "Statut en toutes lettres sur les lignes des bots",
+  "34ba94d2abdfb600": "Indiquez à côté du nom de chaque bot de Discussions ce qu’il fait, par exemple En cours ou Terminé.",
   "89607fc089432360": ["Vider le cache de ", ["environment"], " ?"],
   "439396cf73bd66d6": "Cela supprime les fils hors ligne, les métadonnées du serveur et les branches en cache de cet environnement. La connexion enregistrée et les identifiants restent intacts.",
   "8c213eeb0e2cd68e": "Vider le cache",

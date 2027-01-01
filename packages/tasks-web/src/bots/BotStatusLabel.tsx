@@ -33,8 +33,17 @@ const ICONS: {
   draft: null,
 };
 
-/** A bot's status as an icon and its name, in a thread row's status hue; the row already speaks it. */
-export function BotStatusLabel({ status }: { readonly status: BotStatus }) {
+/**
+ * A bot's status as an icon and its name, in a thread row's status hue; the row already speaks
+ * it. A long name is cut short, so the bot's own name keeps its room.
+ */
+export function BotStatusLabel({
+  status,
+  className,
+}: {
+  readonly status: BotStatus;
+  readonly className?: string;
+}) {
   const m = useMessages();
   if (status.label === null) return null;
   const Icon = ICONS[status.label.kind];
@@ -43,12 +52,13 @@ export function BotStatusLabel({ status }: { readonly status: BotStatus }) {
       aria-hidden
       data-bot-status={status.label.kind}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 text-xs whitespace-nowrap",
+        "inline-flex min-w-0 items-center gap-1 text-xs",
         status.label.className,
+        className,
       )}
     >
       {Icon ? <Icon className="size-3.5 shrink-0" /> : null}
-      {m(status.label.label)}
+      <span className="truncate">{m(status.label.label)}</span>
     </span>
   );
 }

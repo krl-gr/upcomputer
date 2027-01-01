@@ -6266,6 +6266,8 @@
   "18040c4f55f3b533": "Versão",
   "d9a4f31c3eaa5b1a": "Prévia das mensagens dos bots",
   "8ccfd1a9d5d40583": "Dê a cada bot em Chats uma segunda linha com a última mensagem e as execuções de tarefas.",
+  "34e7144151117d02": "Status por escrito nas linhas dos bots",
+  "34ba94d2abdfb600": "Mostre ao lado do nome de cada bot em Chats o que ele está fazendo, como Trabalhando ou Concluído.",
   "89607fc089432360": ["Limpar o cache de ", ["environment"], "?"],
   "439396cf73bd66d6": "Isso remove as threads offline, os metadados do servidor e os branches em cache deste ambiente. A conexão salva e as credenciais permanecem intactas.",
   "8c213eeb0e2cd68e": "Limpar cache",

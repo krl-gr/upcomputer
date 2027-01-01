@@ -443,6 +443,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("sidebar bots rows two lines last message preview messenger")],
   },
   {
+    id: "bot-status-words",
+    title: msg("Status words on bot rows"),
+    to: "/settings/appearance",
+    searchTerms: [
+      msg("sidebar bots rows status label working completed waiting needs you show hide"),
+    ],
+  },
+  {
     id: "sidebar-planner",
     title: msg("Planner in the sidebar"),
     to: "/settings/appearance",

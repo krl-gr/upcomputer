@@ -24,7 +24,7 @@ import { cn } from "../../lib/cn";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useThreadShells } from "../../state/entities";
-import { botMessagePreviewsAtom } from "../../state/preferences";
+import { botMessagePreviewsAtom, botStatusWordsAtom } from "../../state/preferences";
 import { useEnvironmentsWithScope } from "../../state/session";
 import { useWorkspaceState } from "../../state/workspace";
 import { SidebarGroupHeader } from "../home/sidebar/SidebarGroupHeader";
@@ -372,6 +372,7 @@ function BotRowContent(props: {
   const lastMessage = useLastMessageText(bot);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
   const state = status === null ? "idle" : BOT_CHARACTER_STATES[status.kind];
+  const namedStatus = useAtomValue(botStatusWordsAtom) === true ? status : null;
   if (props.twoLine)
     return (
       <>
@@ -386,8 +387,8 @@ function BotRowContent(props: {
             >
               {bot.agent.name}
             </Text>
-            {status !== null ? (
-              <BotStatusLabel kind={status.kind} />
+            {namedStatus !== null ? (
+              <BotStatusLabel kind={namedStatus.kind} />
             ) : at === null ? null : (
               <Text className="shrink-0 text-sm tabular-nums text-foreground-tertiary">
                 <RelativeTime timestamp={at} />
@@ -415,7 +416,7 @@ function BotRowContent(props: {
       <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
         {bot.agent.name}
       </Text>
-      {status === null ? null : <BotStatusLabel kind={status.kind} />}
+      {namedStatus === null ? null : <BotStatusLabel kind={namedStatus.kind} />}
       {runCounts.length > 0 ? <ThreadRunCountNumbers counts={runCounts} /> : null}
     </>
   );
