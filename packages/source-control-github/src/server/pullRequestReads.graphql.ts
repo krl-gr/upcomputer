@@ -752,32 +752,6 @@ export const PullRequestMergeRules = Schema.Struct({
 })
 export interface PullRequestMergeRules extends Schema.Struct.Type<typeof PullRequestMergeRules.fields> {}
 
-/**
- * `fragment PullRequestPreviewFields on PullRequest`
- *
- * A repository pull request.
- */
-export const PullRequestPreviewFields = Schema.Struct({
-  /** Identifies the pull request number. */
-  number: Shared.Int,
-  /** Identifies the pull request title. */
-  title: Schema.String,
-  /** The HTTP URL for this pull request. */
-  url: Shared.URI,
-  /** Identifies the state of the pull request. */
-  state: GraphQL.enumLiterals(Shared.PullRequestState.literals),
-  /** Identifies if the pull request is a draft. */
-  isDraft: Schema.Boolean,
-  /** Identifies the date and time when the object was created. */
-  createdAt: Shared.DateTime,
-  /** The actor who authored the comment. */
-  author: Schema.NullOr(Schema.Union([
-    MergedByUser,
-    ActorOther
-  ]))
-})
-export interface PullRequestPreviewFields extends Schema.Struct.Type<typeof PullRequestPreviewFields.fields> {}
-
 /** Represents the rollup for both the check runs and status for a commit. */
 export const PotentialMergeCommitStatusCheckRollupStatusCheckRollup = Schema.Struct({
   /** The combined status for the commit. */
@@ -886,6 +860,32 @@ export const HeadChecks = Schema.Struct({
   commits: HeadChecksCommitsPullRequestCommitConnection
 })
 export interface HeadChecks extends Schema.Struct.Type<typeof HeadChecks.fields> {}
+
+/**
+ * `fragment PullRequestPreviewFields on PullRequest`
+ *
+ * A repository pull request.
+ */
+export const PullRequestPreviewFields = Schema.Struct({
+  /** Identifies the pull request number. */
+  number: Shared.Int,
+  /** Identifies the pull request title. */
+  title: Schema.String,
+  /** The HTTP URL for this pull request. */
+  url: Shared.URI,
+  /** Identifies the state of the pull request. */
+  state: GraphQL.enumLiterals(Shared.PullRequestState.literals),
+  /** Identifies if the pull request is a draft. */
+  isDraft: Schema.Boolean,
+  /** Identifies the date and time when the object was created. */
+  createdAt: Shared.DateTime,
+  /** The actor who authored the comment. */
+  author: Schema.NullOr(Schema.Union([
+    MergedByUser,
+    ActorOther
+  ]))
+})
+export interface PullRequestPreviewFields extends Schema.Struct.Type<typeof PullRequestPreviewFields.fields> {}
 
 /** The connection type for Commit. */
 export const CommitConnection = Schema.Struct({
