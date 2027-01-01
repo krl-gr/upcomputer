@@ -6316,6 +6316,8 @@
   "18040c4f55f3b533": "Versión",
   "d9a4f31c3eaa5b1a": "Vista previa de mensajes de los bots",
   "8ccfd1a9d5d40583": "Da a cada bot de Chats una segunda línea con su último mensaje y sus ejecuciones de tareas.",
+  "34e7144151117d02": "Palabras de estado en las filas de bots",
+  "34ba94d2abdfb600": "Indica junto al nombre de cada bot de Chats qué está haciendo, como Trabajando o Completado.",
   "89607fc089432360": ["¿Borrar la caché de ", ["environment"], "?"],
   "439396cf73bd66d6": "Esto quita los hilos sin conexión, los metadatos del servidor y las ramas en caché de este entorno. La conexión guardada y las credenciales se mantienen.",
   "8c213eeb0e2cd68e": "Borrar caché",

@@ -5859,6 +5859,8 @@
   "18040c4f55f3b533": "Version",
   "d9a4f31c3eaa5b1a": "Bot message previews",
   "8ccfd1a9d5d40583": "Give each bot in Chats a second line with its last message and task runs.",
+  "34e7144151117d02": "Status words on bot rows",
+  "34ba94d2abdfb600": "Say what each bot in Chats is doing, such as Working or Completed, next to its name.",
   "89607fc089432360": ["Clear cache for ", ["environment"], "?"],
   "439396cf73bd66d6": "This removes offline threads, server metadata, and cached branches for this environment. The saved connection and credentials stay intact.",
   "8c213eeb0e2cd68e": "Clear Cache",

@@ -6452,6 +6452,8 @@
   "18040c4f55f3b533": "Version",
   "d9a4f31c3eaa5b1a": "Nachrichtenvorschau der Bots",
   "8ccfd1a9d5d40583": "Gib jedem Bot in Chats eine zweite Zeile mit seiner letzten Nachricht und seinen Aufgabenläufen.",
+  "34e7144151117d02": "Statuswörter in Bot-Zeilen",
+  "34ba94d2abdfb600": "Zeige neben dem Namen jedes Bots in Chats, was er gerade macht, zum Beispiel „Arbeitet“ oder „Abgeschlossen“.",
   "89607fc089432360": ["Cache für ", ["environment"], " leeren?"],
   "439396cf73bd66d6": "Dadurch werden Offline-Threads, Server-Metadaten und zwischengespeicherte Branches dieser Umgebung entfernt. Die gespeicherte Verbindung und die Anmeldedaten bleiben erhalten.",
   "8c213eeb0e2cd68e": "Cache leeren",

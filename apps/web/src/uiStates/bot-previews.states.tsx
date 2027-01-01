@@ -6,13 +6,13 @@ import { expect, it, vi } from "vite-plus/test";
 
 import { SIDEBAR_COMPACT_WIDTH } from "../adaptiveSidebar/sidebarWidthMode";
 import { SidebarMenu, SidebarMenuItem, SidebarProvider } from "../components/ui/sidebar";
-import { BOT_MESSAGE_PREVIEWS_KEY } from "../product/botRowLayout";
+import { BOT_MESSAGE_PREVIEWS_KEY, BOT_STATUS_WORDS_KEY } from "../product/botRowLayout";
 import { SIDEBAR_MENU_SCOPE } from "../sidebarMetrics/sidebarMetrics";
 import { ENVIRONMENT_ID, HOUR, MINUTE, bot, iso } from "./sidebarRowFixtures";
 import { noop, waitForImages } from "./sidebarRowStates";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
-/* The sidebar's bot rows with message previews on and off, full and as the icon column. */
+/* The sidebar's bot rows with message previews and status words on and off, full and as the icon column. */
 
 // Data sources, not UI: bot chat shells and the Tasks server's run counts, as in bots-order.
 vi.mock("../state/entities", async (importOriginal) => {
@@ -120,7 +120,7 @@ function Rows(props: { readonly compact: boolean; readonly active?: Bot }) {
   );
 }
 
-const states = (previews: boolean): ReadonlyArray<UiState> =>
+const states = (previews: boolean, statusWords: boolean): ReadonlyArray<UiState> =>
   [
     { name: "at rest", compact: false },
     { name: "Planner open", compact: false, active: PLANNER },
@@ -129,7 +129,11 @@ const states = (previews: boolean): ReadonlyArray<UiState> =>
     name,
     setup: () => {
       localStorage.setItem(BOT_MESSAGE_PREVIEWS_KEY, JSON.stringify(previews));
-      return () => localStorage.removeItem(BOT_MESSAGE_PREVIEWS_KEY);
+      localStorage.setItem(BOT_STATUS_WORDS_KEY, JSON.stringify(statusWords));
+      return () => {
+        localStorage.removeItem(BOT_MESSAGE_PREVIEWS_KEY);
+        localStorage.removeItem(BOT_STATUS_WORDS_KEY);
+      };
     },
     render: () => <Rows {...rows} />,
     settle: async (cell) => {
@@ -142,7 +146,9 @@ const states = (previews: boolean): ReadonlyArray<UiState> =>
 
 it("bot-previews", async () => {
   await captureUiStateSheet("bot-previews", [
-    { title: "Message previews on", states: states(true) },
-    { title: "Message previews off", states: states(false) },
+    { title: "Message previews on", states: states(true, true) },
+    { title: "Message previews off", states: states(false, true) },
+    { title: "Message previews on, status words off", states: states(true, false).slice(0, 1) },
+    { title: "Message previews off, status words off", states: states(false, false).slice(0, 1) },
   ]);
 });

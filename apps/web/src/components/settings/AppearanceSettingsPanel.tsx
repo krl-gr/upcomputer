@@ -42,6 +42,7 @@ import { ThreadListSettingsRow } from "../../sidebarThreadRow/ThreadListSettings
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { RightPanelSurfacesSettingsSection } from "../../product/RightPanelSurfacesSettingsSection";
 import { BotMessagePreviewsRow } from "../../product/BotMessagePreviewsRow";
+import { BotStatusWordsRow } from "../../product/BotStatusWordsRow";
 import { SidebarPlannerSettingsSection } from "../../product/SidebarPlannerSettingsSection";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 import { showsUpComputerComposerContextRow } from "../../composerContextRow/composerContextRowSurface";
@@ -415,6 +416,7 @@ export function AppearanceSettingsPanel() {
         <ThreadDetailsItemsRow />
         <SidebarRowLayoutRow />
         <BotMessagePreviewsRow />
+        <BotStatusWordsRow />
         <SettingsRow
           {...searchableSetting("effort-display")}
           description={gt`Show reasoning effort in the composer as its name, such as High, or as bars.`}

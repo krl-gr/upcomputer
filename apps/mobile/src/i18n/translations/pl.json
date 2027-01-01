@@ -6763,6 +6763,8 @@
   "18040c4f55f3b533": "Wersja",
   "d9a4f31c3eaa5b1a": "Podgląd wiadomości botów",
   "8ccfd1a9d5d40583": "Dodaj każdemu botowi w Czatach drugi wiersz z ostatnią wiadomością i uruchomieniami zadań.",
+  "34e7144151117d02": "Status słowami w wierszach botów",
+  "34ba94d2abdfb600": "Pokazuj obok nazwy każdego bota w Czatach, co robi, na przykład Pracuje lub Ukończone.",
   "89607fc089432360": ["Wyczyścić pamięć podręczną ", ["environment"], "?"],
   "439396cf73bd66d6": "Usuwa to wątki offline, metadane serwera i zapisane w pamięci podręcznej gałęzie dla tego środowiska. Zachowane połączenie i dane uwierzytelniające pozostają nienaruszone.",
   "8c213eeb0e2cd68e": "Wyczyść pamięć podręczną",

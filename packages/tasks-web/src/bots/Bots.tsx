@@ -62,7 +62,10 @@ import {
   SidebarSectionHeader,
   SidebarSectionHeaderAction,
 } from "../../../../apps/web/src/sidebarProjects/SidebarSectionHeader.tsx";
-import { useBotMessagePreviews } from "../../../../apps/web/src/product/botRowLayout.ts";
+import {
+  useBotMessagePreviews,
+  useBotStatusWords,
+} from "../../../../apps/web/src/product/botRowLayout.ts";
 import {
   SIDEBAR_BOT_FACE_SLOT,
   SIDEBAR_BOT_ROW_FACE_SLOT,
@@ -588,6 +591,7 @@ export function BotRow({
   const detail = m(status.detail);
   const dragging = useContext(BotDragging);
   const [twoLine] = useBotMessagePreviews();
+  const [statusWords] = useBotStatusWords();
   const compact = useSidebarCompact();
   const canRename = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && !compact;
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
@@ -634,7 +638,7 @@ export function BotRow({
     (event.target as Element).closest("button, input") === null;
   const nameClassName = twoLine
     ? BOT_ROW_NAME
-    : sidebarListRowTitleClassName(active || status.state === "attention");
+    : sidebarListRowTitleClassName(active || (statusWords && status.state === "attention"));
   const name =
     renaming !== null ? (
       <input
@@ -757,7 +761,7 @@ export function BotRow({
                             sidebarListRowFadingLabelClassName(tasksMenuOpen),
                           )}
                         >
-                          {status.label ? (
+                          {statusWords && status.label ? (
                             <BotStatusLabel status={status} />
                           ) : (
                             <BotRowTime environmentId={environmentId} bot={bot} />
@@ -783,7 +787,7 @@ export function BotRow({
                   <>
                     {nameAndStatus}
                     <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
-                      <BotStatusLabel status={status} />
+                      {statusWords ? <BotStatusLabel status={status} /> : null}
                       <TaskThreadRunCounts
                         environmentId={environmentId}
                         threadId={bot.threadId}

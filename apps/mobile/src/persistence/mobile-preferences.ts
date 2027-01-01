@@ -194,6 +194,8 @@ export interface Preferences {
   readonly threadRowLayoutSetAt?: string;
   /** Unset means off; on, a bot's row takes a second line for its chat's last message. */
   readonly botMessagePreviews?: boolean;
+  /** Unset means on; off, a bot's row does not name its status. */
+  readonly botStatusWords?: boolean;
   readonly sidebarThreadGroupTint?: boolean;
   readonly workingShelfEnabled?: boolean;
   readonly boringSidebarEnabled?: boolean;
@@ -316,6 +318,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     threadRowLayout?: Readonly<Record<string, ReadonlyArray<string>>>;
     threadRowLayoutSetAt?: string;
     botMessagePreviews?: boolean;
+    botStatusWords?: boolean;
     sidebarThreadGroupTint?: boolean;
     workingShelfEnabled?: boolean;
     boringSidebarEnabled?: boolean;
@@ -529,6 +532,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.botMessagePreviews === "boolean") {
     preferences.botMessagePreviews = parsed.botMessagePreviews;
+  }
+  if (typeof parsed.botStatusWords === "boolean") {
+    preferences.botStatusWords = parsed.botStatusWords;
   }
   if (typeof parsed.sidebarThreadGroupTint === "boolean") {
     preferences.sidebarThreadGroupTint = parsed.sidebarThreadGroupTint;
