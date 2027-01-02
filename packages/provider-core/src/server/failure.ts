@@ -298,6 +298,7 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
             detail: undefined,
             known: true,
           };
+        case "CursorCompactionKeptModelError":
         case "AcpModelSelectionError":
         case "ClaudeAppendSystemPromptFileError":
         case "ClaudeAppendSystemPromptMissingValueError":
@@ -308,10 +309,12 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         case "ClaudeConversationNotFoundError":
         case "CursorModelUnavailableError":
         case "CursorSandboxUnavailableError":
+        case "CursorSignInRejectedError":
         case "CopilotSdkError":
         case "CodexGoalObjectiveTooLongError":
         case "CodexAppServerUnresponsiveError":
         case "CodexAppServerRetiredError":
+        case "CodexStoppedCompactionError":
         case "ProviderSetupError":
         case "ProviderAdapterThreadInUseError":
         case "ProviderCompactionUnsupportedError":
@@ -335,6 +338,17 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
           ) {
             return {
               message: `Codex rejected the goal: ${rejection}.`,
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
+            };
+          }
+          // Only a compaction lets this request fail; elsewhere its failure is logged.
+          if (record.method === "thread/settings/update") {
+            return {
+              message:
+                "Codex could not switch this thread to the selected model, so nothing was compacted. Try again or choose another model.",
               code: undefined,
               retryable: undefined,
               detail: undefined,

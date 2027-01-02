@@ -456,14 +456,10 @@ export function createAccessSettingWriter(app: {
     ReturnType<typeof createCloudLinkCommands>,
     "link" | "unlink" | "updatePreferences"
   >;
-  readonly updateSettings: AtomCommand<
-    {
-      readonly environmentId: EnvironmentId;
-      readonly input: { readonly patch: ServerSettingsPatch };
-    },
-    unknown,
-    unknown
-  >;
+  readonly saveSettings: (
+    environmentId: EnvironmentId,
+    patch: ServerSettingsPatch,
+  ) => Promise<AtomCommandResult<unknown, unknown>>;
   readonly refreshRelayEnvironments: AtomCommand<void, unknown, unknown>;
   readonly onTunnelsChanged: () => void;
 }) {
@@ -526,15 +522,7 @@ export function createAccessSettingWriter(app: {
     const blocked = on ? target?.blocked.on : target?.blocked.off;
     if (blocked != null) return { refused: blocked };
     if (isServerSetting(id)) {
-      return runAtomCommand(
-        registry,
-        app.updateSettings,
-        {
-          environmentId,
-          input: { patch: { [SERVER_SETTING[id]]: on } },
-        },
-        quiet,
-      );
+      return app.saveSettings(environmentId, { [SERVER_SETTING[id]]: on });
     }
     const { link, relayProviderKind } = current;
     if (link === null) {

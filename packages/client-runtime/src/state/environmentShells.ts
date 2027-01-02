@@ -1324,8 +1324,13 @@ export const makeEnvironmentShellState = Effect.fn("EnvironmentShellState.make")
         const omission = {
           ...(omitIdleSubagents ? { omitIdleSubagents: true as const } : {}),
           // Task views here read an omitted task-agent thread through its family.
+          // Rows cached without omitOlderDelegatedTasks hold more, never less, so they still resume.
           ...(omitOlderSettled
-            ? { omitOlderSettled: true as const, omitIdleHidden: true as const }
+            ? {
+                omitOlderSettled: true as const,
+                omitIdleHidden: true as const,
+                omitOlderDelegatedTasks: true as const,
+              }
             : {}),
           compactShell: true as const,
           compactIds: true as const,

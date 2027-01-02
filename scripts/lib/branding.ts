@@ -140,6 +140,7 @@ const ENGLISH_ARTICLE_RULE: CopyRule = {
 export const COPY_RULES: ReadonlyArray<CopyRule> = [
   REMOTE_COMMAND_RULE,
   CLI_COMMAND_RULE,
+  { pattern: /\bT3 Captains\b/g, replacement: "Captains" },
   { pattern: /\bT3 Code\b/g, replacement: "Up.computer" },
   { pattern: /\ba T3 thread\b/g, replacement: "an Up.computer thread" },
   // Plain words for where a provider's CLI runs, as in "run `muse login` on this T3 server host".

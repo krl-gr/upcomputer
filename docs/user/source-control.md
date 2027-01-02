@@ -37,7 +37,7 @@ On web and desktop enable **Settings → Appearance → Thread details → Git a
 
 ## Start, clone, or publish a project
 
-Choose **Add Project** to select a host or paste a Git URL. **New project** initializes a repository under `~/.upcomputer/projects`. For a local repo without a remote, **Git actions → Publish Repository** adds `origin` and pushes your commits.
+Choose **Add Project** to select a host or paste a Git URL. **New project** initializes a repository in the existing folder set in **Settings → Threads → Projects folder**, or under `~/.upcomputer/projects` when that is empty. For a local repo without a remote, **Git actions → Publish Repository** adds `origin` and pushes your commits.
 
 ## Review turn changes
 

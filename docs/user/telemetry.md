@@ -154,7 +154,8 @@ version, the agent and its model are sent with it. File paths, usernames, hostna
 and secret-like strings are removed before the report is saved, and each report goes out on its own
 under a one-off random ID, not linked to your installation. With usage data
 [turned off](#turn-it-off), no report is sent, not even one you approve. To see the reports kept on
-your computer, run `up feedback list [--json]`.
+your computer, run `up feedback list [--json]`. Saving a report deletes local copies older than 90
+days.
 
 ## Surveys
 

@@ -221,7 +221,7 @@ function WholeSidebar(props: {
                 searchInputRef={{ current: null }}
                 searchQuery=""
                 onSearchQueryChange={noop}
-                onSearchFocus={noop}
+                onSearchClick={noop}
                 onSearchKeyDown={noop}
                 isSearching={false}
                 searchResultKeys={[]}

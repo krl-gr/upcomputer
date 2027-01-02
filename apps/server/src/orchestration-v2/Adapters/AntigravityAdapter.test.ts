@@ -444,6 +444,7 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
   const promptCallbacks = yield* Queue.unbounded<void>();
   const inactivityChecks = yield* Queue.unbounded<"done" | "rearm" | "retired">();
   const parkedPollerAsleep = yield* Latch.make(false);
+  const transcriptFollowerAsleep = yield* Latch.make(false);
   const controllers: Array<FakeAcpRuntimeController> = [];
   let spawnCount = 0;
 
@@ -535,6 +536,8 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           onPromptInactivityCheck: (outcome) => Queue.offer(inactivityChecks, outcome),
           onParkedSubagentPollSleep: (asleep) =>
             Effect.asVoid(asleep ? parkedPollerAsleep.open : parkedPollerAsleep.close),
+          onSubagentTranscriptPollSleep: (asleep) =>
+            Effect.asVoid(asleep ? transcriptFollowerAsleep.open : transcriptFollowerAsleep.close),
         },
       })
     : yield* makeAntigravityAdapter(adapterOptions);
@@ -577,6 +580,8 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     promptSettledWithBackgroundWork,
     promptCallbacks,
     inactivityChecks,
+    /** Await this before a change only the follower's next read should see, then advance the clock. */
+    transcriptFollowerAsleep: transcriptFollowerAsleep.await,
     /** Runs the parked-subagent poller's next read; advancing during a real file read would skip it. */
     pollParkedSubagents: Effect.andThen(parkedPollerAsleep.await, TestClock.adjust("3 seconds")),
     continuation: { createdBy: "agent" as const, creationSource: "provider" as const },
@@ -3332,6 +3337,7 @@ describe("AntigravityAdapter work after the prompt ends", () => {
             e.turnItem.text === "Second.",
         );
         yield* Queue.clear(agy.scheduledFinalizes);
+        yield* agy.transcriptFollowerAsleep;
         yield* profile.writeMembers("worker-1", "mentions");
         yield* TestClock.adjust("5 seconds");
         assert.equal(yield* Queue.take(agy.scheduledFinalizes), "3000 millis");

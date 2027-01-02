@@ -97,6 +97,7 @@ export type T3McpToolSummaryAction =
   | "html-render"
   | "send-to-user"
   | "provider-sign-in"
+  | "status-update"
   | "feedback"
   | "tool-search";
 
@@ -422,6 +423,11 @@ const T3_MCP_TOOL_DEFINITIONS = {
   t3_thread_search: tool(["Search", "Searching", "Searched", "thread content"], "thread-search"),
   t3_thread_transfers: tool(["Read", "Reading", "Read", "thread transfers"], "thread-transfers"),
   t3_thread_organize: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
+  t3_captain_thread: tool(["Take over", "Taking over", "Took over", "a thread"], "thread-organize"),
+  t3_captain_thread_give_back: tool(
+    ["Give back", "Giving back", "Gave back", "a thread"],
+    "thread-organize",
+  ),
   t3_thread_group: tool(["Organize", "Organizing", "Organized", "a thread"], "thread-organize"),
   t3_thread_update: tool(
     ["Update", "Updating", "Updated", "Up.computer thread metadata"],
@@ -476,6 +482,10 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Update", "Updating", "Updated", "Up.computer thread metadata"],
     "thread-update",
   ),
+  t3_thread_captain_claim: tool(
+    ["Update", "Updating", "Updated", "Up.computer thread metadata"],
+    "thread-update",
+  ),
   t3_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),
   t3_project_read: tool(["Read", "Reading", "Read", "a project"], "project-read"),
   t3_project_create: tool(["Register", "Registering", "Registered", "a project"], "project-create"),
@@ -495,6 +505,8 @@ const T3_MCP_TOOL_DEFINITIONS = {
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
   provider_sign_in: tool(["Start", "Starting", "Started", "a sign-in"], "provider-sign-in"),
+  message_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
+  user_status_update: tool(["Update", "Updating", "Updated", "its status"], "status-update"),
   t3_feedback: tool(["Write", "Writing", "Wrote", "Up.computer feedback"], "feedback"),
   tool_search: tool(["Search", "Searching", "Searched", "Up.computer tools"], "tool-search"),
 } satisfies Record<string, T3McpToolDefinition>;
@@ -578,6 +590,7 @@ const asSummaryInput = (input: unknown): SummaryInput | undefined =>
 /** Action tools present each call as the single-purpose tool its action replaced. */
 const ACTION_TOOLS: Readonly<Record<string, (action: string) => string | undefined>> = {
   preview_act: (action) => `preview_${action}`,
+  t3_captain_thread: (action) => `t3_captain_thread_${action}`,
   t3_queue: (action) => `t3_queue_${action}`,
   t3_pending_request: (action) => `t3_pending_request_${action}`,
   t3_thread_transfer: (action) =>
@@ -608,7 +621,8 @@ export function resolveT3McpToolDefinition(
   }
   if (
     name === "schedule_task" &&
-    (fields?.scheduledTaskId ?? asSummaryInput(fields?.args)?.scheduledTaskId) != null
+    ((fields?.scheduledTaskId ?? asSummaryInput(fields?.args)?.scheduledTaskId) != null ||
+      (fields?.truncated === true && fields.scheduledTaskUpdate === true))
   ) {
     return T3_MCP_TOOLS.update_scheduled_task!;
   }

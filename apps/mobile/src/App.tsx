@@ -20,7 +20,6 @@ import {
   type NavigationState,
 } from "@react-navigation/native";
 import * as Function from "effect/Function";
-import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { ProjectChipIconRasterizer } from "./native/ProjectChipIconImages";
@@ -77,12 +76,12 @@ import { OverlayPortalHost } from "./components/ui/OverlayPortal";
 import { useControlTheme } from "./components/ui/useControlTheme";
 import { preloadWelcomeArt } from "./components/ui/WelcomeIntro";
 import {
+  APP_LINK_PREFIXES,
   consumeInitialAppURL,
   restoreDraftLinkState,
   shouldHandleAppLink,
   takeCachedAndroidNotificationPath,
 } from "./lib/appLinking";
-import { UPCOMPUTER_APP_LINK_PREFIXES } from "./lib/upcomputerAppSchemes";
 import { consumeAndroidLaunchIntent } from "./native/androidLaunchIntent";
 import { consumeIosLaunchURL } from "./native/iosLaunchURL";
 import { hasCloudPublicConfig } from "./features/cloud/publicConfig";
@@ -205,7 +204,7 @@ async function readInitialURL(): Promise<string | null> {
 }
 
 const appLinking = {
-  prefixes: [Linking.createURL("/"), ...UPCOMPUTER_APP_LINK_PREFIXES, DEFAULT_HOSTED_APP_URL],
+  prefixes: [Linking.createURL("/"), ...APP_LINK_PREFIXES],
   config: { initialRouteName: "Home" },
   filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
   ...(Platform.OS === "android" && {

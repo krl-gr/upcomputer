@@ -311,6 +311,7 @@ describe("task output", () => {
           prefix: "",
           suffix: "",
         }}
+        threadRef={chatRef}
         leading
         trailing
       />

@@ -1,3 +1,7 @@
+import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
+import * as Clock from "effect/Clock";
+import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import { isCursorAgentSdkRunnerError } from "./CursorAgentSdk.ts";
 import { cursorRunFailure, cursorSdkErrorReason } from "./runFailure.ts";
 
@@ -56,3 +60,21 @@ export function cursorTurnFailure(input: {
     ...(kind === "rate" ? { rateLimited: true } : {}),
   };
 }
+
+/**
+ * When spent quota refills, read once after a usage limit. Cursor's windows share one reset and
+ * Cursor already refused this turn, so any spent window counts. Weekly plans can report
+ * `apiPercentUsed: 0` beside a spent allowance, which the account-wide check reads as room left.
+ */
+export const cursorUsageLimitResetAt = Effect.fnUntraced(function* (
+  readUsageLimits: Effect.Effect<ServerProviderUsageLimits>,
+) {
+  const limits = yield* readUsageLimits.pipe(Effect.timeoutOption("5 seconds"));
+  const now = yield* Clock.currentTimeMillis;
+  return Option.getOrUndefined(limits)?.windows.find(
+    (window) =>
+      window.usedPercent >= 100 &&
+      window.resetsAt !== undefined &&
+      Date.parse(window.resetsAt) > now,
+  )?.resetsAt;
+});

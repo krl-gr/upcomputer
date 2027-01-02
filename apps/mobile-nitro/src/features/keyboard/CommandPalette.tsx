@@ -65,6 +65,7 @@ import {
   activeNavigationRouteAtom,
   canToggleActiveInspector,
   canToggleActiveSidebar,
+  openActiveTabDetail,
   openAppLink,
   openNewChatWithDraft,
   openTabDetail,
@@ -178,6 +179,7 @@ function PaletteRowView(props: PaletteListRow["item"]) {
   const { item, index, selected, detail } = props;
   const fg = theme.foreground;
   const muted = theme.muted;
+  const m = useMessages();
 
   return (
     <View layout={{ paddingLeft: 8, paddingRight: 8 }}>
@@ -242,6 +244,11 @@ function PaletteRowView(props: PaletteListRow["item"]) {
             </View>
           ) : null}
         </View>
+        {item.offline ? (
+          <Text fontSize={14} color={muted}>
+            {m(msg({ context: "connection status" })`Offline`)}
+          </Text>
+        ) : null}
         {index < 9 ? (
           <Text fontSize={14} color={muted} textAlign="end" layout={{ minWidth: 32 }}>
             {`⌘${index + 1}`}
@@ -570,6 +577,7 @@ function OpenCommandPaletteContent() {
       actions.unshift({
         key: "newThread",
         kind: "action",
+        offline: activeProject.offline,
         title: m(msg`New thread in ${{ project: activeProject.title }}`),
         searchTerms: ["new task", "chat", "create"],
         run: () => {
@@ -604,7 +612,7 @@ function OpenCommandPaletteContent() {
           kind: "action",
           title: m(msg("Share with guest")),
           searchTerms: ["share", "guest", "invite", "link", "teammate"],
-          run: () => openTabDetail("Chats", "ThreadGuestShare", activeThreadRef),
+          run: () => openActiveTabDetail("ThreadGuestShare", activeThreadRef),
         });
       }
       if (
@@ -619,7 +627,7 @@ function OpenCommandPaletteContent() {
           title: m(msg("Move to project…")),
           searchTerms: ["move", "project", "workspace", "folder"],
           run: () =>
-            openTabDetail("Chats", "ThreadWorkspace", { ...activeThreadRef, mode: "project" }),
+            openActiveTabDetail("ThreadWorkspace", { ...activeThreadRef, mode: "project" }),
         });
       }
     }
@@ -632,6 +640,7 @@ function OpenCommandPaletteContent() {
           key: `project:${scopedKey(project.environmentId, project.id)}`,
           kind: "project",
           project,
+          offline: project.offline,
           title: project.title,
           detail: m(
             msg`New thread · ${{ environment: labelByEnvironmentId.get(project.environmentId) ?? project.environmentId }}`,
@@ -841,6 +850,7 @@ function OpenCommandPaletteContent() {
             left.data.item.title === right.data.item.title &&
             left.data.index === right.data.index &&
             left.data.selected === right.data.selected &&
+            left.data.item.offline === right.data.item.offline &&
             left.data.detail === right.data.detail,
         },
       }),

@@ -633,6 +633,20 @@ function AdaptiveWorkspaceLayoutContent(
   const projects = useProjects();
   const compactAndroidSettings =
     Platform.OS === "android" && androidSettingsOpen && !layout.usesSplitView;
+  // Memoized for the same reason as the derivations above: screens read these insets.
+  const contentInsets = useMemo(
+    () =>
+      compactAndroidSettings && !floatingTabsEnabled
+        ? { ...safeAreaInsets, bottom: 0 }
+        : compactAndroidSettings
+          ? // Up.computer: its pages end above the floating tabs, as the main tabs do.
+            {
+              ...safeAreaInsets,
+              bottom: floatingTabsClearance(safeAreaInsets, fabSize),
+            }
+          : safeAreaInsets,
+    [compactAndroidSettings, fabSize, floatingTabsEnabled, safeAreaInsets],
+  );
   // Reads the open page when pressed, so the layout context doesn't change on every navigation.
   const handleStartNewTask = () => {
     const state = rootStackState(navigation);
@@ -1129,17 +1143,7 @@ function AdaptiveWorkspaceLayoutContent(
               {/* Compact Settings keeps the bottom navigation under all of its pages. */}
               <PageSafeArea
                 window={compactAndroidSettings && floatingTabsEnabled ? safeAreaInsets : null}
-                value={
-                  compactAndroidSettings && !floatingTabsEnabled
-                    ? { ...safeAreaInsets, bottom: 0 }
-                    : compactAndroidSettings
-                      ? // Up.computer: its pages end above the floating tabs, as the main tabs do.
-                        {
-                          ...safeAreaInsets,
-                          bottom: floatingTabsClearance(safeAreaInsets, fabSize),
-                        }
-                      : safeAreaInsets
-                }
+                value={contentInsets}
               >
                 <AndroidHomeFabLayout
                   disabled={!(compactAndroidSettings || (layout.usesSplitView && workspacePage))}

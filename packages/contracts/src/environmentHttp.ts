@@ -700,6 +700,7 @@ export const EnvironmentOrchestrationShellSnapshotQuery = Schema.Struct({
   omitOlderSettled: Schema.optionalKey(Schema.String),
   /** As `omitIdleHidden` on the shell subscription. */
   omitIdleHidden: Schema.optionalKey(Schema.String),
+  omitOlderDelegatedTasks: Schema.optionalKey(Schema.String),
   /**
    * The cursor of rows the client holds, loaded with the same omissions. The server answers
    * `resumable` instead of a snapshot when the socket can replay from it.

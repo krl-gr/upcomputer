@@ -59,6 +59,8 @@ export { openSpeechStream } from "./stream.ts";
 export {
   /** @public */
   VoiceTranscriptionError,
+  keepUnlessRefused,
+  voiceConnectionLost,
   /** @public */
   throwIfVoiceTranscriptionAborted,
   type PreparedVoiceTranscription,

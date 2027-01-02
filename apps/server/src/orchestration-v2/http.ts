@@ -99,6 +99,7 @@ export const layer = HttpApiBuilder.group(
         readonly omitIdleSubagents: boolean;
         readonly omitOlderSettled: boolean;
         readonly omitIdleHidden: boolean;
+        readonly omitOlderDelegatedTasks: boolean;
         readonly compactShell: boolean;
         readonly compactIds: boolean;
       }) {
@@ -131,6 +132,7 @@ export const layer = HttpApiBuilder.group(
       readonly omitIdleSubagents?: string;
       readonly omitOlderSettled?: string;
       readonly omitIdleHidden?: string;
+      readonly omitOlderDelegatedTasks?: string;
       readonly resumeFrom?: string;
       readonly eventLogId?: string;
       readonly compactShell?: string;
@@ -146,6 +148,7 @@ export const layer = HttpApiBuilder.group(
           omitIdleSubagents: query.omitIdleSubagents === "1",
           omitOlderSettled: query.omitOlderSettled === "1",
           omitIdleHidden: query.omitIdleHidden === "1",
+          omitOlderDelegatedTasks: query.omitOlderDelegatedTasks === "1",
           compactShell: query.compactShell === "1",
           compactIds: query.compactIds === "1",
         }),

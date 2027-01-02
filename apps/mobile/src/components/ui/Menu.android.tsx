@@ -6,8 +6,9 @@ import { isHeldPress } from "../../lib/heldPress";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import type { MenuProps } from "./Menu.types";
 import { trackedPress } from "../../features/observability/uiAnalytics";
+import { ownedMenu } from "./ownedMenu";
 
-export function Menu(props: MenuProps) {
+function MenuContent(props: MenuProps) {
   const onPressAction = trackedPress("menuitem", props.track, props.onPressAction);
   if (props.shouldOpenOnLongPress && isValidElement(props.children)) {
     const child = props.children as ReactElement<
@@ -55,3 +56,5 @@ export function Menu(props: MenuProps) {
     </AndroidAnchoredMenu>
   );
 }
+
+export const Menu = ownedMenu(MenuContent);

@@ -223,7 +223,6 @@ describe("hidden upstream features in the web app", () => {
       { id: "automatic-pull", title: "Automatically pull" },
       { id: "source-control-writing-style", title: "Commit and pull request writing" },
       { id: "follow-change-request-templates", title: "Follow pull request templates" },
-      { id: "fold-background-updates", title: "Fold background updates" },
       { id: "source-control-writer-model", title: "Source control writer model" },
     ]);
     expect(search("copy thread link")).toEqual([
@@ -335,7 +334,7 @@ function renderSidebarHeader() {
         searchInputRef={{ current: null }}
         searchQuery=""
         onSearchQueryChange={() => undefined}
-        onSearchFocus={() => undefined}
+        onSearchClick={() => undefined}
         onSearchKeyDown={() => undefined}
         isSearching={false}
         searchResultKeys={[]}

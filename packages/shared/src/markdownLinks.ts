@@ -561,7 +561,10 @@ export function literalFileLinkLabel(
       label += child.value;
       continue;
     }
-    if (child.type !== "inlineMath" && !(child.type === "element" && child.tagName === "svg")) {
+    if (
+      (child.type as string) !== "inlineMath" &&
+      !(child.type === "element" && child.tagName === "svg")
+    ) {
       return null;
     }
     const start = child.position?.start.offset;
@@ -1312,6 +1315,15 @@ export function inlineCodeRanges(text: string): ReadonlyMap<number, number> {
   const visitCode = (start: number, end: number) => ranges.set(start, end);
   visitLinkTails(markdown, undefined, visitCode, linkScanSource(markdown, true));
   return ranges;
+}
+
+/** Where each inline image starts, leaving out escaped ones and those in code. */
+export function markdownImageStarts(text: string): ReadonlySet<number> {
+  const starts = new Set<number>();
+  visitLinkTails(normalizeLoneCarriageReturns(text), (_href, _from, _to, start, image) => {
+    if (image) starts.add(start);
+  });
+  return starts;
 }
 
 /** Blank code blocks, code spans and HTML block comments, keeping every offset. */

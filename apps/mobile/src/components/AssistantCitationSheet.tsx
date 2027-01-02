@@ -4,6 +4,8 @@ import {
   type AssistantCitation,
   isTaskOutputCitation,
 } from "@t3tools/contracts/assistantCitations";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { citationFromViewedThread } from "@t3tools/client-runtime/citation-source";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -18,6 +20,8 @@ import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
 import { requestThreadMessageJump } from "@t3tools/client-runtime/thread-message-jump";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
+import { appAtomRegistry } from "../state/atom-registry";
+import { environmentThreadDetails } from "../state/threads";
 import { AppText as Text, AppTextInput as TextInput } from "./ui/AppText";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
@@ -47,6 +51,8 @@ function contextAfter({ suffix }: AssistantCitation) {
 export function AssistantCitationSheet(props: {
   readonly citation: AssistantCitation;
   readonly onShown?: () => void;
+  /** The thread the quote shows in. */
+  readonly threadRef?: ScopedThreadRef | null;
   readonly onClose: () => void;
   readonly onRemove?: () => void;
   readonly onCommentChange?: (comment: string) => void;
@@ -79,8 +85,20 @@ export function AssistantCitationSheet(props: {
       });
       return;
     }
-    requestThreadMessageJump(scopedThreadKey(citation), citation.messageId);
-    openLinkedThread(citation);
+    const threadRef = props.threadRef ?? null;
+    const target = citationFromViewedThread(
+      citation,
+      threadRef,
+      threadRef === null
+        ? []
+        : (appAtomRegistry.get(environmentThreadDetails.quietThreadAtom(threadRef))?.projection
+            .visibleTurnItems ?? []),
+    );
+    const key = scopedThreadKey(target);
+    requestThreadMessageJump(key, target.messageId);
+    if (threadRef === null || key !== scopedThreadKey(threadRef)) {
+      openLinkedThread(target);
+    }
   };
   return (
     // The sheet covers a bot chat's floating controls, so it keeps the card other sheets have.
