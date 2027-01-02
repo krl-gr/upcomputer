@@ -61,7 +61,6 @@ import {
   CLAUDE_QUERY_ENDED_BEFORE_TURN_DETAIL,
 } from "./Adapters/ClaudeAdapterSupport.ts";
 import { withTurnStartLeases, withTurnStartReservation } from "../workspace/workspaceLease.ts";
-import { projectFolders } from "../workspace/WorkspaceFolders.ts";
 import { deliveredTurnContextMarker, turnContextFor } from "./TurnContext.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import type * as ProjectService from "../project/ProjectService.ts";

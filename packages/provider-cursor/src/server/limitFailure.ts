@@ -1,5 +1,4 @@
 import type { ServerProviderUsageLimits } from "@t3tools/contracts/providerUsageLimits";
-import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

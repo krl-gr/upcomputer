@@ -175,7 +175,6 @@ import type { StatusTone } from "../../components/StatusPill";
 import {
   getComposerDraftSnapshot,
   setFreshSessionPending,
-  insertComposerCitation,
   updateComposerDraftSettings,
   useComposerDraftSettings,
 } from "../../state/use-composer-drafts";

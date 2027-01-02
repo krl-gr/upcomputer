@@ -4,7 +4,6 @@ import {
   ungrouped,
   useSetThreadGroups,
 } from "../components/ThreadGroupDialog";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   scopedThreadKey,
   scopeProjectRef,
