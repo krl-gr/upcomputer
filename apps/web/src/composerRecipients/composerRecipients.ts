@@ -17,6 +17,7 @@ import { type ComposerThreadTarget, useComposerDraftStore } from "../composerDra
 import { filterTerminalContextsWithText } from "../lib/terminalContext";
 import { activeWebProduct } from "../product/activeWebProduct";
 import type { ExperimentalWebComposerRecipient } from "../product/WebFeature";
+import { useQuietThreadShellSelector } from "../state/entities";
 import {
   type ComposerRecipientMessage,
   matchComposerRecipients,
@@ -155,15 +156,21 @@ const NO_BANNER_ITEMS: ReadonlyArray<ComposerBannerStackItem> = [];
 /**
  * The composer line that says, before sending, that the message goes to a recipient instead of
  * the open chat. `enabled` is false where a send never reroutes, such as while answering a
- * question.
+ * question. The answer comes back only to a chat the server has: a draft's own thread exists
+ * there once its first ordinary message went out.
  */
 export function useComposerRecipientBanner(
   environmentId: EnvironmentId,
   threadId: ThreadId | null,
   prompt: string,
   enabled: boolean,
+  isDraftRoute: boolean,
 ): ReadonlyArray<ComposerBannerStackItem> {
   const gt = useGT();
+  const draftIsOnServer = useQuietThreadShellSelector(
+    isDraftRoute && threadId !== null ? { environmentId, threadId } : null,
+    (shell) => shell !== null,
+  );
   const recipients = useProductComposerRecipients(environmentId, threadId);
   const message = enabled ? parseComposerRecipientMessage(prompt, recipients) : null;
   if (message === null) return NO_BANNER_ITEMS;
@@ -176,7 +183,10 @@ export function useComposerRecipientBanner(
       title: gt({
         context: "composer notice: the message being written will be sent to this bot",
       })`Goes to ${{ name: message.recipient.name }}`,
-      description: gt`The answer comes here`,
+      description:
+        isDraftRoute && !draftIsOnServer
+          ? gt`It answers in its own chat`
+          : gt`The answer comes here`,
     },
   ];
 }

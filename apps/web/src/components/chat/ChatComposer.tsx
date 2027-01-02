@@ -3843,6 +3843,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     activeThreadId,
     prompt,
     !activePendingProgress && !isEditingQueuedMessage,
+    routeKind === "draft",
   );
   // A send waits for compressing images, so they count as attached.
   const holdsNoAttachedContext =
