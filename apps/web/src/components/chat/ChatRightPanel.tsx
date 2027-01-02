@@ -1,7 +1,10 @@
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { useState } from "react";
 import { previewRuntimeTabId } from "../../browser/previewRuntimeTabId";
 import { usePreviewPanelInlineSize } from "../../hooks/usePreviewPanelInlineSize";
 import { useProductTabMenu } from "../../product/ProductSlots";
+import { useOwnerWindow } from "../../lib/ownerWindow";
+import { requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { useThreadPreviewState } from "../../previewStateStore";
 import { RightPanelSheet } from "../RightPanelSheet";
 import { RightPanelTabs, type RightPanelTabsProps } from "../RightPanelTabs";
@@ -26,6 +29,8 @@ type ChatRightPanelProps = Omit<
   readonly onCloseSheet: () => void;
 };
 
+const PANEL_TERMINAL_INPUT = '[data-terminal-owner="right-panel"] [data-active-terminal] textarea';
+
 /**
  * The right panel, inline beside the chat column or as a sheet on narrow
  * layouts. Resize drag width and browser preview session state live here rather
@@ -47,6 +52,21 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
     container: workspaceLayoutElement,
     widthStorageKey,
   });
+  const { document } = useOwnerWindow();
+  // Read while rendering the switch to the sheet: by the time this component's effects clean up,
+  // React has removed the inline panel and its terminal has lost focus.
+  const [layout, setLayout] = useState({ sheet, terminalHadFocus: false });
+  if (layout.sheet !== sheet) {
+    const terminalHadFocus =
+      sheet && Boolean(document.activeElement?.matches(PANEL_TERMINAL_INPUT));
+    setLayout({ sheet, terminalHadFocus });
+  }
+  // The sheet would focus its first control, Close Terminal.
+  const returnFocusToTerminal = () => {
+    setLayout({ sheet, terminalHadFocus: false });
+    requestWorkspaceFocus({ area: "panel", selector: PANEL_TERMINAL_INPUT }, document);
+    return false;
+  };
   const previewState = useThreadPreviewState(threadRef);
   const featureTabMenu = useProductTabMenu(threadRef);
   const resolvePreviewRuntimeTabId = (tabId: string) =>
@@ -68,6 +88,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   return (
     <RightPanelSheet
       animationDurationMs={sheetAnimationDurationMs}
+      initialFocus={layout.terminalHadFocus ? returnFocusToTerminal : undefined}
       open={tabs.open === true}
       onClose={onCloseSheet}
     >

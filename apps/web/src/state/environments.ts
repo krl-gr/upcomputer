@@ -22,6 +22,7 @@ import {
 import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
 import { relayEnvironmentDiscovery } from "./relay";
 import {
+  environmentsWithInstanceBadgeAtom,
   providerUpdateCandidatesByEnvironmentAtom,
   providersByEnvironmentIgnoringCheckedAtAtom,
   uncheckedProvidersByEnvironmentAtom,
@@ -73,6 +74,10 @@ export function useEnvironmentProviders() {
 /** Provider statuses across environments, ignoring checkedAt-only refreshes. */
 export function useEnvironmentProvidersIgnoringCheckedAt() {
   return useAtomValue(providersByEnvironmentIgnoringCheckedAtAtom);
+}
+
+export function useEnvironmentsWithInstanceBadge() {
+  return useAtomValue(environmentsWithInstanceBadgeAtom);
 }
 
 /** One-click provider update targets per environment, ignoring checkedAt-only refreshes. */

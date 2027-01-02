@@ -126,6 +126,14 @@ export function wantsOrchestrationInstructions(
   return config !== undefined && config.orchestrationInstructions !== false;
 }
 
+/**
+ * A captain only talks and coordinates. Its brief is all it hears from T3 Code, so adapters leave
+ * the general instructions out, and the agent's own tools too where the provider can.
+ */
+export const isCaptainSession = (
+  session: Pick<McpProviderSessionConfig, "capabilities"> | undefined,
+): boolean => session?.capabilities?.has("captain") === true;
+
 export function withAgentDeviceEnvironment(
   base: NodeJS.ProcessEnv,
   config: Pick<McpProviderSessionConfig, "agentDeviceEnvironment"> | undefined,

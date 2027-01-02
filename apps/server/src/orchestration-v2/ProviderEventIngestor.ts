@@ -803,13 +803,28 @@ export const layer: Layer.Layer<
               )
                 return [];
               const now = yield* DateTime.now;
+              // The adapter knows its thread as the turn started. A captain can have moved it since.
+              const parent =
+                existing === null &&
+                offered.lineage.relationshipToParent === "subagent" &&
+                offered.lineage.parentThreadId !== null
+                  ? yield* projections.findThread(offered.lineage.parentThreadId)
+                  : null;
               return [
                 yield* makeDomainEvent(input, {
                   type: existing === null ? "thread.created" : "thread.metadata-updated",
                   threadId: offered.id,
                   payload:
                     existing === null
-                      ? offered
+                      ? parent === null
+                        ? offered
+                        : {
+                            ...offered,
+                            lineage: {
+                              ...offered.lineage,
+                              rootThreadId: parent.lineage.rootThreadId,
+                            },
+                          }
                       : {
                           ...existing,
                           title: offered.title,
@@ -821,7 +836,7 @@ export const layer: Layer.Layer<
               ];
             }
             case "thread_model_selection.updated": {
-              const { instanceId, modelChange, changes } = input.event;
+              const { instanceId, modelChange, onlyForModel, changes } = input.event;
               const thread = yield* projections.getThread(input.event.threadId).pipe(
                 Effect.catchTags({
                   ProjectionStoreThreadNotFoundError: () => Effect.succeed(null),
@@ -829,6 +844,7 @@ export const layer: Layer.Layer<
               );
               const current = thread?.modelSelection;
               if (thread === null || current?.instanceId !== instanceId) return [];
+              if (onlyForModel !== undefined && onlyForModel !== current.model) return [];
               const model = modelChange?.from === current.model ? modelChange.to : current.model;
               let changed = model !== current.model;
               const options = current.options?.map((option) => {
@@ -1156,7 +1172,9 @@ export const layer: Layer.Layer<
           function* (input) {
             const compareAtCommit =
               input.event.type === "node.updated" &&
-              input.event.node.kind === "tool_call" &&
+              (input.event.node.kind === "tool_call" ||
+                input.event.node.kind === "reasoning" ||
+                input.event.node.kind === "assistant_message") &&
               input.commandId === undefined &&
               input.writeIfRunCurrent === undefined &&
               input.writeIfProviderThreadOwner === undefined;
@@ -1168,7 +1186,13 @@ export const layer: Layer.Layer<
               input.event.type === "turn.terminal" ||
               input.event.type === "provider_turn.updated" ||
               (input.event.type === "runtime_request.updated" &&
-                input.event.runtimeRequest.kind === "user_input");
+                input.event.runtimeRequest.kind === "user_input") ||
+              (input.event.type === "node.updated" &&
+                input.event.node.kind === "user_input_request" &&
+                input.event.node.status === "cancelled") ||
+              (input.event.type === "turn_item.updated" &&
+                input.event.turnItem.type === "user_input_request" &&
+                input.event.turnItem.status === "cancelled");
             const mapWriteError = (cause: unknown) =>
               new ProviderEventPublishError({
                 providerSessionId: input.providerSessionId,

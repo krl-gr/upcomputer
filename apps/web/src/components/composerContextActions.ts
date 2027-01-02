@@ -1,9 +1,12 @@
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { createContext, type MouseEvent } from "react";
 
 export interface ComposerContextActions {
   environmentId: EnvironmentId | null;
   threadId?: ThreadId | null | undefined;
+  /** The thread the composer writes to. */
+  threadRef: ScopedThreadRef | null;
   cwd?: string | undefined;
   projectId?: ProjectId | undefined;
   expandImage: (imageId: string) => void;
@@ -16,6 +19,7 @@ export interface ComposerContextActions {
 
 export const ComposerContextActionsContext = createContext<ComposerContextActions>({
   environmentId: null,
+  threadRef: null,
   expandImage: () => {},
   expandVideo: () => {},
   openFile: () => {},

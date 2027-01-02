@@ -32,6 +32,7 @@ const DOT_CLASS_NAMES = {
 export function ProviderInstanceRow({
   instance,
   provider,
+  badgeText,
   projectOverride,
   isUpdateDispatching,
   canUpdateAll,
@@ -41,6 +42,7 @@ export function ProviderInstanceRow({
 }: {
   readonly instance: ProviderInstanceConfig;
   readonly provider: ServerProvider | undefined;
+  readonly badgeText: string | undefined;
   readonly projectOverride: Pick<ProjectOverrideControl, "effectiveEnabled" | "mixed"> | undefined;
   readonly isUpdateDispatching: boolean;
   readonly canUpdateAll: boolean;
@@ -84,7 +86,7 @@ export function ProviderInstanceRow({
     >
       {/* As wide as an icon with its initials badge, so every name starts at the same place. */}
       <span className={cn("flex w-8 shrink-0 justify-center", !enabled && "opacity-50")}>
-        <ProviderTitleIcon instance={instance} />
+        <ProviderTitleIcon instance={instance} badgeText={badgeText} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">

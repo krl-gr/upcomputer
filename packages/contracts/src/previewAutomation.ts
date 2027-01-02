@@ -435,6 +435,7 @@ export const PreviewAutomationScrollInput = Schema.Struct({
   deltaY: Schema.optional(Schema.Finite),
   selector: Schema.optional(LegacySelector),
   locator: Schema.optional(Locator),
+  timeoutMs: OptionalTimeoutMs,
 }).check(
   Schema.makeFilter((input) => {
     if (input.selector !== undefined && input.locator !== undefined) {

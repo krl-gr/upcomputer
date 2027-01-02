@@ -1,7 +1,4 @@
-import type { AssetResource } from "@t3tools/contracts/assets";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ProjectReadFileError } from "@t3tools/contracts/project";
-import { mediaFileReference } from "@t3tools/client-runtime/media-reference";
 import { isHostPath, workspaceRelativeFilePath } from "@t3tools/shared/path";
 import { mSource, msg } from "gt-react";
 
@@ -52,7 +49,6 @@ export function shouldShowFileExplorer(input: {
   }
   return input.explorerOpen || input.relativePath === null;
 }
-
 /**
  * The server only signs `workspace-file` assets below the workspace root, so a
  * file opened from outside it, such as an absolute link in the thread, goes

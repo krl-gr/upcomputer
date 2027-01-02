@@ -117,15 +117,45 @@ export function resolveSidebarProjectScopeKey(input: {
   return group?.projectKey ?? (input.canClearMissingScope ? null : input.key);
 }
 
-export function resolveSidebarProjectScopeKeys(input: {
+interface SidebarProjectScopeInput {
   readonly groups: ReadonlyArray<SidebarProjectSnapshot>;
   readonly keys: ReadonlyArray<string>;
   readonly settings?: ProjectGroupingSettings;
   readonly canClearMissingScope?: boolean;
-}): string[] {
-  return [
-    ...new Set(input.keys.flatMap((key) => resolveSidebarProjectScopeKey({ ...input, key }) ?? [])),
-  ];
+}
+
+/** Resolves each of `keys` to its current group key without rescanning every group per key. */
+export function createSidebarProjectScopeKeyResolver(
+  input: SidebarProjectScopeInput,
+): (key: string) => string | null {
+  // The sidebar resolves on every render, so the usual zero or one key skips the index.
+  const known =
+    input.keys.length > 1 ? new Set(input.groups.map((group) => group.projectKey)) : null;
+  const scratchGroups = known ? input.groups.filter((group) => group.isScratch) : input.groups;
+  return (key) => {
+    if (known ? known.has(key) : input.groups.some((group) => group.projectKey === key)) return key;
+    const matched =
+      scratchGroups.find(
+        (group) =>
+          group.isScratch &&
+          resolveScratchProjectScopeKey(key, group.memberProjects, input.settings) ===
+            group.projectKey,
+      ) ??
+      // UpComputer: a project just added is selected by its ref (`selectAddedProjectInSidebar`).
+      input.groups.find((group) =>
+        group.memberProjectRefs.some((ref) => scopedProjectKey(ref) === key),
+      );
+    return matched?.projectKey ?? (input.canClearMissingScope ? null : key);
+  };
+}
+
+function resolveProjectScopeKeySet(input: SidebarProjectScopeInput): Set<string> {
+  const resolveKey = createSidebarProjectScopeKeyResolver(input);
+  return new Set(input.keys.flatMap((key) => resolveKey(key) ?? []));
+}
+
+export function resolveSidebarProjectScopeKeys(input: SidebarProjectScopeInput): string[] {
+  return [...resolveProjectScopeKeySet(input)];
 }
 
 export function filterSidebarProjectScopeKeysByEnvironment(input: {
@@ -144,23 +174,22 @@ export function filterSidebarProjectScopeKeysByEnvironment(input: {
       )
       .map((group) => group.projectKey),
   );
-  return input.keys.filter(
-    (key) => !hidden.has(resolveSidebarProjectScopeKey({ ...input, key }) ?? key),
-  );
+  const resolveKey = createSidebarProjectScopeKeyResolver(input);
+  return input.keys.filter((key) => !hidden.has(resolveKey(key) ?? key));
 }
 
-export function resolveSidebarProjectScope(
-  input: Parameters<typeof resolveSidebarProjectScopeKeys>[0],
-) {
-  const projectScopeKeys = resolveSidebarProjectScopeKeys(input).filter(
-    (key) => !input.groups.some((group) => group.projectKey === key && group.archived),
-  );
+export function resolveSidebarProjectScope(input: SidebarProjectScopeInput) {
+  const selected = resolveProjectScopeKeySet(input);
+  if (selected.size > 0) {
+    for (const group of input.groups) {
+      if (group.archived) selected.delete(group.projectKey);
+    }
+  }
+  const projectScopeKeys = [...selected];
   const projectGroups =
-    projectScopeKeys.length === 0
+    selected.size === 0
       ? []
-      : pickableProjectGroups(input.groups).filter((group) =>
-          projectScopeKeys.includes(group.projectKey),
-        );
+      : pickableProjectGroups(input.groups.filter((group) => selected.has(group.projectKey)));
   const scopedProjectKeys =
     projectGroups.length === 0
       ? null
@@ -291,6 +320,7 @@ export function buildSidebarProjectSnapshots(
       remoteEnvironmentLabels,
       pinned: group.pinned,
       archived: group.archived,
+      offline: group.offline,
     };
   });
 }

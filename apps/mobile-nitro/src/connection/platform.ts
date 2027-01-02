@@ -146,7 +146,12 @@ const layerCapabilities = Layer.succeedContext(
         }
         const token = yield* session.readClerkToken().pipe(
           Effect.mapError(
-            (error) => new ConnectionTransientError({ reason: "network", detail: error.message }),
+            (error) =>
+              new ConnectionTransientError({
+                reason: "network",
+                detail: error.message,
+                hop: "relay",
+              }),
           ),
           Effect.timeoutOrElse({
             duration: CLERK_TOKEN_TIMEOUT,
@@ -157,6 +162,7 @@ const layerCapabilities = Layer.succeedContext(
                   detail: mNow(
                     msg`The ${{ product: "UpComputer Connect" }} session is unavailable.`,
                   ),
+                  hop: "relay",
                 }),
               ),
           }),

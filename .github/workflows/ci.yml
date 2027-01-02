@@ -633,6 +633,36 @@ jobs:
           sparse-checkout: |
             /*
             !/.repos/
+            !/apps/web/*
+            /apps/web/package.json
+            /apps/web/deps/
+            !/apps/server/*
+            /apps/server/package.json
+            !/apps/desktop/*
+            /apps/desktop/package.json
+            !/apps/mobile-nitro/*
+            /apps/mobile-nitro/package.json
+            /apps/mobile-nitro/Modules/
+            !/apps/mobile-nitro/Modules/*/*
+            /apps/mobile-nitro/Modules/*/package.json
+            !/apps/marketing/*
+            /apps/marketing/package.json
+            !/apps/docs/*
+            /apps/docs/package.json
+            !/apps/mobile/src/
+            !/apps/mobile/assets/
+            !/apps/mobile/modules/t3-terminal/Vendor/
+            !/apps/mobile/modules/t3-highlights/Vendor/
+            !/apps/mobile/modules/t3-zstd/Vendor/
+            !/packages/client-runtime/*
+            /packages/client-runtime/package.json
+            !/assets/dev/
+            !/assets/nightly/
+            !/docs/
+            !/evals/*
+            /evals/package.json
+            !/infra/relay/*
+            /infra/relay/package.json
           sparse-checkout-cone-mode: false
 
       - name: Setup Vite+

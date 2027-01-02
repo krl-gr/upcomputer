@@ -5,6 +5,7 @@ import * as Option from "effect/Option";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
 
 import { desktopDownloadPage } from "@t3tools/shared/cliRelease";
 import * as Electron from "electron";
@@ -82,6 +83,19 @@ const runMainContentsCommand = Effect.fn("desktop.menu.runMainContentsCommand")(
   yield* desktopWindow.runMainContentsCommand(command);
 });
 
+const installFromMenu = Effect.fn("desktop.menu.install")(function* (version: string) {
+  const updates = yield* DesktopUpdates.DesktopUpdates;
+  // A successful install quits the app. The updater can emit an error even before the call returns.
+  const { changes } = yield* updates.subscribe;
+  const result = yield* updates.installPrepared(version);
+  if (!result.accepted || result.completed || result.failed) return result;
+
+  const failure = yield* changes.pipe(
+    Stream.filter((state) => state.errorContext === "install"),
+    Stream.runHead,
+  );
+  return Option.isSome(failure) ? { ...result, failed: true, state: failure.value } : result;
+}, Effect.scoped);
 const checkForUpdatesFromMenu = Effect.fn("desktop.menu.checkForUpdates")(function* (
   checkLock: Semaphore.Semaphore,
 ) {
@@ -119,7 +133,16 @@ const checkForUpdatesFromMenu = Effect.fn("desktop.menu.checkForUpdates")(functi
     });
     if (response !== 0) return;
     if (version === null) return yield* updates.install.pipe(Effect.asVoid);
-    const result = yield* updates.installPrepared(version);
+    const result = yield* installFromMenu(version);
+    if (result.failed) {
+      yield* electronDialog.showMessageBox({
+        type: "error",
+        message:
+          result.state.message ?? m(msg("An unknown error occurred. Please try again later.")),
+        buttons: [m(msg("OK"))],
+      });
+      return;
+    }
     if (result.accepted || result.state.downloadedVersion === version) return;
     updateState = result.state;
   }

@@ -29,6 +29,7 @@ import { isEditableFocused } from "../lib/editableFocus";
 import { isKeyForDialog } from "../lib/openModal";
 import { isPreviewFocused } from "../lib/previewFocus";
 import { isTerminalFocused } from "../lib/terminalFocus";
+import { registerMobileSidebar } from "../mobileSidebar";
 import { isModelPickerOpen } from "../modelPickerVisibility";
 import { navigateHistory } from "../navigationHistory";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
@@ -68,6 +69,7 @@ import {
   THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
 } from "./threadSidebarWidth";
 import {
+  isMobileViewport,
   Sidebar,
   SidebarProvider,
   SidebarRail,
@@ -283,8 +285,7 @@ function registerThreadUndoCommands(
               ...readRoutePanelsOpen(router),
               // A hidden sidebar hides the notice, so text fields keep their own undo.
               editableFocus:
-                isEditableFocused(event.target) &&
-                !(readSidebarVisible() && threadUndoClaimsShortcut()),
+                isEditableFocused(event.target) && !threadUndoClaimsShortcut(readSidebarVisible()),
               modelPickerOpen: isModelPickerOpen(),
             }),
           },
@@ -314,13 +315,25 @@ function registerThreadUndoCommands(
 }
 
 /** Keyboard and menu commands that live as long as the app shell. */
-export function registerAppShellCommands(router: AnyRouter, shellElement: Element): () => void {
+export function registerAppShellCommands(
+  router: AnyRouter,
+  shellElement: Element,
+  setOpenMobile?: (open: boolean) => void,
+): () => void {
   // The provider mirrors the visibility it renders onto its wrapper, so the
   // committed state is readable when a key arrives.
   const readSidebarVisible = () =>
     shellElement.closest('[data-slot="sidebar-wrapper"]')?.getAttribute("data-sidebar-state") ===
     "expanded";
   const disposers = [
+    ...(setOpenMobile
+      ? [
+          registerMobileSidebar({
+            isOpen: () => isMobileViewport() && readSidebarVisible(),
+            close: () => setOpenMobile(false),
+          }),
+        ]
+      : []),
     registerThreadUndoCommands(router, () => threadUndoNoticeOnScreen(readSidebarVisible)),
     registerNavigationHistoryCommands(router),
     registerWorkspaceFocusCommands(router),
@@ -342,7 +355,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   // Wrapped fills the window under the dialogs, where this control would sit on top of it.
   const wrappedOpen = useLocation({ select: (location) => location.pathname === "/wrapped" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar: toggleOpen, isMobile } = useSidebar();
+  const { toggleSidebar: toggleOpen, isMobile, setOpenMobile } = useSidebar();
   const toggleSidebar = useSidebarToggle(toggleOpen);
   useCloseMobileSidebarOnNavigate();
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
@@ -405,7 +418,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   // once so re-renders never re-register them.
   const [appShellCommandsRef] = useState(
     () => (node: HTMLDivElement | null) =>
-      node === null ? undefined : registerAppShellCommands(router, node),
+      node === null ? undefined : registerAppShellCommands(router, node, setOpenMobile),
   );
 
   return (

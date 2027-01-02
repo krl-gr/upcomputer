@@ -15,6 +15,7 @@ import { perfProbe } from "../../features/development/perf-probe-hooks";
 import type { MenuProps } from "./Menu.types";
 import { trackedPress } from "../../features/observability/uiAnalytics";
 import { longPressMenuTrigger } from "./menuTriggerAnalytics";
+import { ownedMenu } from "./ownedMenu";
 
 const ThemedMenuView = withUniwind(
   function NativeMenuView({
@@ -44,7 +45,7 @@ const ThemedMenuView = withUniwind(
   },
 );
 
-export function Menu(props: MenuProps) {
+function MenuContent(props: MenuProps) {
   const { themeAppearance } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
   const menuPress = useRef({ isPreparing: false, isOpen: false, suppressPress: false });
@@ -126,3 +127,5 @@ export function Menu(props: MenuProps) {
     </ThemedMenuView>
   );
 }
+
+export const Menu = ownedMenu(MenuContent);
