@@ -2293,6 +2293,7 @@ export default function ChatView(props: ChatViewProps) {
       }),
     );
   const threadDetailsEnabled = settings.threadDetailsEnabled;
+  const threadDetailsCardEnabled = threadDetailsEnabled || activeCaptain !== null;
   const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
   const providerSubagentModelSlug = selectedProviderEntry
@@ -3719,7 +3720,7 @@ export default function ChatView(props: ChatViewProps) {
         openThreadFind(activeThreadKey);
       },
       "threadPanel.toggle": () => {
-        if (!threadDetailsEnabled) return false;
+        if (!threadDetailsCardEnabled) return false;
         toggleThreadPanelStable();
       },
       "composer.cycleHost": ({ event }) => {
@@ -4515,7 +4516,7 @@ export default function ChatView(props: ChatViewProps) {
     onToggleRightPanel: toggleRightPanelStable,
   } satisfies PanelLayoutControlsProps;
   const threadDetailsTogglePlacement = resolveThreadDetailsTogglePlacement({
-    enabled: threadDetailsEnabled,
+    enabled: threadDetailsCardEnabled,
     rightPanelOwnsTitleBar: inlineRightPanelOwnsTitleBar,
   });
   const rightPanelMaximizeShortcutLabel = shortcutLabelForCommand(

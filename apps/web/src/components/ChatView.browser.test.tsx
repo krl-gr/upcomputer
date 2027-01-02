@@ -2561,3 +2561,25 @@ it("a captain's thread search can still be closed once a nested thread ends and 
   await find.click();
   await expect.element(list.getByRole("searchbox")).not.toBeInTheDocument();
 });
+
+it("a captain's thread list can still be toggled when thread details is turned off", async () => {
+  const captain = { ...threadWithHistory("captain-details-off", 1), captain: true as const };
+  const child = {
+    ...threadWithHistory("child-details-off", 1),
+    providerSubagentOf: captain.id,
+  };
+  using _environment = installFakeEnvironment([captain, child]);
+  await page.viewport(1600, 900);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${captain.id}`, () =>
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+      threadDetailsEnabled: false,
+    }),
+  );
+  const toggle = page.getByRole("button", { name: "Toggle thread details panel" });
+  await expect.element(toggle).toBeVisible();
+  await toggle.click();
+  const list = page.getByTestId("captain-threads");
+  await expect.element(list.getByText("Thread child-details-off")).toBeVisible();
+});
