@@ -853,7 +853,7 @@ describe("CursorAdapter", () => {
       assert.deepEqual(openedModels, ["composer-2.5", "composer-2", "closed composer-2.5"]);
       const keptModel =
         'Compaction used "composer-2", not "composer-2.5", because a background shell was still running. Once the shell ends, send /compact again.';
-      const tooLarge = makeProviderFailure({ message: "HTTP 413" });
+      const tooLarge = makeProviderFailure({ message: "HTTP 413", driver: "cursor" });
       assert.equal(kept.failure?.message, `${keptModel} ${tooLarge.message}`);
       assert.equal(kept.failure?.retryable, false);
 

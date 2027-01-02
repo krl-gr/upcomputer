@@ -3585,35 +3585,35 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         sshMessage: "git@example.invalid: Permission denied (publickey).",
         expectedReason: "authentication_failed" as const,
         expectedText:
-          "Git could not authenticate with the remote. Check Git credentials or SSH access on the server, then retry. (authentication_failed)",
+          "Git couldn't sign in to the remote. Check your Git credentials or SSH key on this computer, then try again.",
       },
       {
         label: "a refused key among several methods",
         sshMessage: "git@example.invalid: Permission denied (publickey,password).",
         expectedReason: "authentication_failed" as const,
         expectedText:
-          "Git could not authenticate with the remote. Check Git credentials or SSH access on the server, then retry. (authentication_failed)",
+          "Git couldn't sign in to the remote. Check your Git credentials or SSH key on this computer, then try again.",
       },
       {
         label: "a refused keyboard-interactive attempt",
         sshMessage: "git@example.invalid: Permission denied (keyboard-interactive).",
         expectedReason: "authentication_failed" as const,
         expectedText:
-          "Git could not authenticate with the remote. Check Git credentials or SSH access on the server, then retry. (authentication_failed)",
+          "Git couldn't sign in to the remote. Check your Git credentials or SSH key on this computer, then try again.",
       },
       {
         label: "a rejected password",
         sshMessage: "Permission denied, please try again.",
         expectedReason: "authentication_failed" as const,
         expectedText:
-          "Git could not authenticate with the remote. Check Git credentials or SSH access on the server, then retry. (authentication_failed)",
+          "Git couldn't sign in to the remote. Check your Git credentials or SSH key on this computer, then try again.",
       },
       {
         label: "an untrusted host key",
         sshMessage: "Host key verification failed.",
         expectedReason: "host_key_unverified" as const,
         expectedText:
-          "Git could not verify the remote host's SSH key. Connect with ssh on the server to check the key, then retry. (host_key_unverified)",
+          "This computer doesn't trust the Git host yet. Connect to it once with ssh in a terminal, then try again.",
       },
     ])(
       "names $label rather than an unreachable remote",
@@ -10796,7 +10796,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           if (Result.isFailure(result))
             assert.match(
               result.failure.message,
-              /failed to delete '.+': EACCES: permission denied, rename '.+\/build\/out\.txt'$/,
+              /failed to delete '.+': EACCES: permission denied, rename '.+\/build\/out\.txt'\.?$/,
             );
           assert.deepEqual(NodeFS.readdirSync(worktreePath).toSorted(), before);
           assert.deepEqual(

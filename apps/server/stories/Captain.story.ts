@@ -46,7 +46,7 @@ describe("Spec: Captains", () => {
       Story.when(Thread.queue(captain, "hold the android build")),
       Story.call(Provider.steerTurn, {
         threadId: captain,
-        text: /^hold the android build\n\n\[T3 Code: you are the captain; never do work yourself\. The user sees only `message_user`\. Call it before any other tool/,
+        text: /^hold the android build\n\n\[Up\.computer: you are the captain; never do work yourself\. The user sees only `message_user`\. Call it before any other tool/,
       }),
       Story.succeed(Provider.steerTurn),
       Story.emit(Provider.steerUpdated(captain, { status: "completed" })),
@@ -80,7 +80,7 @@ describe("Spec: Captains", () => {
         assert.isNull(shell?.pendingRuntimeRequest ?? null);
       }),
       Story.when(Thread.send(captain, "thanks")),
-      Story.turnStarts(captain, /^thanks\n\n\[T3 Code: You are no longer a captain/),
+      Story.turnStarts(captain, /^thanks\n\n\[Up\.computer: You are no longer a captain/),
       Story.emit(Provider.turnCompleted(captain)),
       Story.when(Thread.send(captain, "bye")),
       Story.turnStarts(captain, "bye"),
@@ -158,7 +158,7 @@ describe("Spec: Captains", () => {
         asks(false),
         Story.turnStarts(
           captain,
-          /^Which store first\?\nAndroid\n\n\[T3 Code: you are the captain/,
+          /^Which store first\?\nAndroid\n\n\[Up\.computer: you are the captain/,
         ),
 
         Story.when(Thread.askUser(captain, "Announce it now?", [])),
@@ -296,7 +296,7 @@ describe("Spec: Captains", () => {
   it.effect("starts no captain while the lab is off", () =>
     Story.make({ name: "captain-off" })(
       Story.when(Thread.create(captain, { captain: true })),
-      Story.rejected("OrchestratorDispatchError", /T3 Captains is off/),
+      Story.rejected("OrchestratorDispatchError", /Captains is off/),
     ),
   );
 
