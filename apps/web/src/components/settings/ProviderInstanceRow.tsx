@@ -36,6 +36,7 @@ export function ProviderInstanceRow({
   isUpdateDispatching,
   canUpdateAll,
   selected,
+  scrollToSelected,
   onSelect,
 }: {
   readonly instance: ProviderInstanceConfig;
@@ -44,6 +45,8 @@ export function ProviderInstanceRow({
   readonly isUpdateDispatching: boolean;
   readonly canUpdateAll: boolean;
   readonly selected: boolean;
+  /** UpComputer: false for the default pick, so the list keeps "Connect your agents" in sight. */
+  readonly scrollToSelected: boolean;
   readonly onSelect: () => void;
 }) {
   const m = useMessages();
@@ -68,7 +71,7 @@ export function ProviderInstanceRow({
 
   return (
     <button
-      ref={selected ? scrollIntoList : undefined}
+      ref={selected && scrollToSelected ? scrollIntoList : undefined}
       type="button"
       aria-current={selected ? "true" : undefined}
       onClick={onSelect}
