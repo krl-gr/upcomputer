@@ -705,6 +705,7 @@ export function EnvironmentProviderSettings({
         }
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
         selected={row.instanceId === openRow?.instanceId}
+        scrollToSelected={openInstanceId !== undefined}
         onSelect={() => onOpenInstance(row.instanceId)}
       />
     );
@@ -818,11 +819,10 @@ export function EnvironmentProviderSettings({
                   aria-label={gt`Providers`}
                   className="flex w-max gap-0.5 p-1.5 @min-[48rem]/providers:w-full @min-[48rem]/providers:contain-inline-size @min-[48rem]/providers:flex-col"
                 >
-                  {rows.map(renderRow)}
                   {connectAgentsAvailable ? (
                     <Link
                       to="/welcome"
-                      className="flex w-56 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @min-[48rem]/providers:w-full"
+                      className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg py-2 pr-3 pl-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring @min-[48rem]/providers:w-full"
                     >
                       <span className="flex w-8 shrink-0 justify-center">
                         <BotIcon className="size-4" />
@@ -830,6 +830,7 @@ export function EnvironmentProviderSettings({
                       {gt`Connect your agents`}
                     </Link>
                   ) : null}
+                  {rows.map(renderRow)}
                 </nav>
               </ScrollArea>
             </div>
