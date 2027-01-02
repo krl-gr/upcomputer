@@ -99,7 +99,8 @@ export const layer: Layer.Layer<TurnItemPositionStoreV2, never, SqlClient.SqlCli
     >();
     const prepare: TurnItemPositionStoreV2Shape["prepare"] = Effect.fnUntraced(
       function* (input) {
-        const { threadId, turnItemId, runId, placement, moveToEnd, keepExisting } = input;
+        const { threadId, turnItemId, runId, afterLatestRun, placement, moveToEnd, keepExisting } =
+          input;
         const undo = yield* Undo;
         const items =
           positions.get(threadId) ??
@@ -109,13 +110,18 @@ export const layer: Layer.Layer<TurnItemPositionStoreV2, never, SqlClient.SqlCli
         ranges.set(threadId, thread);
         const run =
           input.runOrdinal ??
-          (runId === null && placement !== "newest_run"
+          (runId === null && placement !== "newest_run" && !afterLatestRun
             ? 0
             : (yield* sql<{
                 ordinal: number | null;
               }>`SELECT MAX(ordinal) AS ordinal FROM orchestration_v2_projection_runs
-              WHERE thread_id = ${threadId} AND ${placement === "newest_run" ? sql`status <> 'queued'` : sql`run_id = ${runId}`}`)[0]
-                ?.ordinal);
+              WHERE thread_id = ${threadId}${
+                placement === "newest_run"
+                  ? sql` AND status <> 'queued'`
+                  : runId === null && afterLatestRun
+                    ? sql``
+                    : sql` AND run_id = ${runId}`
+              }`)[0]?.ordinal);
         const base = (run ?? 0) * 1_000_000;
         // An in-memory reservation can be newer than the row. Recheck after every yield.
         const reserved = items.get(turnItemId);
