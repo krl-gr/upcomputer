@@ -323,7 +323,7 @@ export function CloudEnvironmentRows(props: {
       ) : discoveryState === "error" ? null : discoveryState === "offline" ? (
         <Card padding={20}>
           <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-            {m(msg`Could not load ${{ product: "T3 Connect" }} environments`)}
+            {m(msg`Could not load ${{ product: "UpComputer Connect" }} environments`)}
           </Text>
           <Text fontSize={14} color={theme.secondary}>
             {m(msg("You appear to be offline."))}

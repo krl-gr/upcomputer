@@ -572,6 +572,11 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Names upstream's own GitHub releases; our release.yml does not run it.",
   },
   {
+    path: ".github/scripts/cli-patches.mjs",
+    line: /github\.com\/pingdotgg\/t3code\/releases\/download/,
+    reason: "Upstream's CLI release patch builder; our release.yml does not run it.",
+  },
+  {
     path: ".github/workflows/release-desktop.yml",
     line: /T3 Code/,
     reason: "Upstream's own desktop release, which our release.yml does not call.",

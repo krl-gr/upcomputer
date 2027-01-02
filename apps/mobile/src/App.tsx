@@ -82,7 +82,6 @@ import {
   shouldHandleAppLink,
   takeCachedAndroidNotificationPath,
 } from "./lib/appLinking";
-import { UPCOMPUTER_APP_LINK_PREFIXES } from "./lib/upcomputerAppSchemes";
 import { consumeAndroidLaunchIntent } from "./native/androidLaunchIntent";
 import { consumeIosLaunchURL } from "./native/iosLaunchURL";
 import { hasCloudPublicConfig } from "./features/cloud/publicConfig";
@@ -205,7 +204,7 @@ async function readInitialURL(): Promise<string | null> {
 }
 
 const appLinking = {
-  prefixes: [Linking.createURL("/"), ...UPCOMPUTER_APP_LINK_PREFIXES, DEFAULT_HOSTED_APP_URL],
+  prefixes: [Linking.createURL("/"), ...APP_LINK_PREFIXES],
   config: { initialRouteName: "Home" },
   filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
   ...(Platform.OS === "android" && {

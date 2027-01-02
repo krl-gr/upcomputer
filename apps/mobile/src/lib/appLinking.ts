@@ -1,13 +1,9 @@
 import type { NavigationState, PartialState } from "@react-navigation/native";
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
+import { UPCOMPUTER_APP_LINK_PREFIXES } from "./upcomputerAppSchemes";
 
 /** The URL prefixes of app links, besides the one this build's own scheme gives. */
-export const APP_LINK_PREFIXES = [
-  "t3code://",
-  "t3code-dev://",
-  "t3code-preview://",
-  DEFAULT_HOSTED_APP_URL,
-];
+export const APP_LINK_PREFIXES = [...UPCOMPUTER_APP_LINK_PREFIXES, DEFAULT_HOSTED_APP_URL];
 
 /** The path of a link to the thread screen. */
 export const THREAD_LINK_PATH = "threads/:environmentId?/:threadId?";

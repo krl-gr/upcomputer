@@ -190,7 +190,7 @@ const NOT_VISIBLE_REASON =
 
 // An open without `open: true` is not awaited, and clients with automatic previews off ignore it.
 const REVEAL_UNCONFIRMED_REASON =
-  "T3 Code asked the user's app to show this tab but did not wait for it. It may still be opening, so read preview_status again to check. The user may also have automatic previews turned off. If it stays hidden and the user wants to see it, call preview_open with this tabId and open true.";
+  "Up.computer asked the user's app to show this tab but did not wait for it. It may still be opening, so read preview_status again to check. The user may also have automatic previews turned off. If it stays hidden and the user wants to see it, call preview_open with this tabId and open true.";
 
 const DESKTOP_MISSED_WARNING =
   "The desktop app did not take this tab, usually because no Up.computer window is open. It runs in Up.computer's separate headless browser, which does not share the desktop app's sign-ins or cookies, and some sites refuse to sign in there. If the page needs the user's accounts, ask them to open the Up.computer window, then open the page again in a new tab (reuseExistingTab false).";

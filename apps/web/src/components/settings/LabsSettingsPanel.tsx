@@ -160,7 +160,7 @@ function CaptainsRow() {
           settingKeys={["captainsEnabled"]}
           checked={settings.captainsEnabled}
           onCheckedChange={(checked) => updateSettings({ captainsEnabled: Boolean(checked) })}
-          aria-label={gt`T3 Captains`}
+          aria-label={gt`Captains`}
         />
       }
     />

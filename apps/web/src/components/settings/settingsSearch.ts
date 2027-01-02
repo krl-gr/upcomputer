@@ -698,7 +698,7 @@ const SETTINGS_ROWS = [
   },
   {
     id: "captains",
-    title: msg("T3 Captains"),
+    title: msg("Captains"),
     to: "/settings/labs",
     scope: "environment-defaults",
     hiddenOnly: true,

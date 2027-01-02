@@ -426,15 +426,16 @@ describe("ResourceMonitorBinary", () => {
       archive: "app.asar",
       pathLayer: NodePath.layerPosix,
       platform: "linux" as const,
-      moduleDir: "/opt/T3 Code/resources/app.asar/apps/server/dist",
-      expected: "/opt/T3 Code/resources/resource-monitor/t3-resource-monitor",
+      moduleDir: "/opt/Up.computer/resources/app.asar/apps/server/dist",
+      expected: "/opt/Up.computer/resources/resource-monitor/t3-resource-monitor",
     },
     {
       archive: "server.asar",
       pathLayer: NodePath.layerWin32,
       platform: "win32" as const,
-      moduleDir: "C:\\Program Files\\T3 Code\\resources\\server.asar\\apps\\server\\dist",
-      expected: "C:\\Program Files\\T3 Code\\resources\\resource-monitor\\t3-resource-monitor.exe",
+      moduleDir: "C:\\Program Files\\Up.computer\\resources\\server.asar\\apps\\server\\dist",
+      expected:
+        "C:\\Program Files\\Up.computer\\resources\\resource-monitor\\t3-resource-monitor.exe",
     },
   ])("resolves the desktop binary beside $archive without a configured path", (row) =>
     Effect.gen(function* () {

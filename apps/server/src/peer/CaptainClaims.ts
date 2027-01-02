@@ -101,7 +101,7 @@ const make = Effect.gen(function* () {
     environmentId: hereId,
     requestNamespace: "captain-claim",
     thread: undefined,
-    client: { sessionId: "captain-claim", label: "T3 Code", access: "full-access" },
+    client: { sessionId: "captain-claim", label: "Up.computer", access: "full-access" },
     capabilities: new Set(["orchestration"]),
     issuedAt: 0,
   };
@@ -200,7 +200,7 @@ const make = Effect.gen(function* () {
     if (peer.capabilities.captainClaims !== true) {
       return yield* moveError(
         "incompatible",
-        `Update T3 Code on ${link.label} to move its threads to a captain on another machine.`,
+        `Update Up.computer on ${link.label} to move its threads to a captain on another machine.`,
       );
     }
     return link;

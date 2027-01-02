@@ -5736,7 +5736,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     return yield* new OrchestratorDispatchError({
       commandId: command.commandId,
       commandType: command.type,
-      cause: "T3 Captains is off on this machine.",
+      cause: "Captains is off on this machine.",
     });
   });
 

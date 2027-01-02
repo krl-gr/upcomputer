@@ -98,7 +98,7 @@ describe("scoped settings writer", () => {
         failed: [
           {
             label: server.label,
-            message: "This environment does not support this setting. Update T3 Code on it.",
+            message: "This environment does not support this setting. Update Up.computer on it.",
           },
         ],
       });
@@ -108,7 +108,7 @@ describe("scoped settings writer", () => {
         reviewGuidesEnabled: true,
       });
       expect(single._tag === "Failure" && squashAtomCommandFailure(single)).toMatchObject({
-        message: "This environment does not support this setting. Update T3 Code on it.",
+        message: "This environment does not support this setting. Update Up.computer on it.",
       });
     });
 
@@ -120,7 +120,7 @@ describe("scoped settings writer", () => {
       };
       const { failed } = await outcome(newerServer, true);
       expect(failed).toHaveLength(1);
-      expect(failed[0]!.message).not.toContain("Update T3 Code on it");
+      expect(failed[0]!.message).not.toContain("Update Up.computer on it");
     });
 
     it("accepts a write that matches what the environment already had", async () => {

@@ -1068,7 +1068,7 @@ const CLAUDE_REPLACEMENT_REASONS = {
   plan: "switching Plan mode on or off",
   permissions: "a change of permission mode",
   account: "a change of GitHub account",
-  connection: "reconnecting Claude to T3 Code's tools",
+  connection: "reconnecting Claude to Up.computer's tools",
   tools: "a change to MCP servers or skills",
   restart: "restarting Claude for this message",
 };

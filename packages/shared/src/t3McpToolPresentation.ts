@@ -483,7 +483,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "thread-update",
   ),
   t3_thread_captain_claim: tool(
-    ["Update", "Updating", "Updated", "T3 thread metadata"],
+    ["Update", "Updating", "Updated", "Up.computer thread metadata"],
     "thread-update",
   ),
   t3_project_list: tool(["List", "Listing", "Listed", "projects"], "project-list"),

@@ -315,7 +315,7 @@ function AccountSection({ state }: { readonly state: CloudEnvironmentDiscoverySt
     if (message === null) return;
     const traceId = error?.traceId;
     const choice = await showAlert(
-      m(msg`Could not load ${{ product: "T3 Connect" }} environments`),
+      m(msg`Could not load ${{ product: "UpComputer Connect" }} environments`),
       message,
       [
         { title: m(msg("Close")), style: "cancel" },
@@ -328,7 +328,7 @@ function AccountSection({ state }: { readonly state: CloudEnvironmentDiscoverySt
     } else if (choice === 2 && traceId) copyText(traceId);
   };
   return (
-    <GroupedSection separated title={m(msg`On your ${{ product: "T3 Connect" }} account`)}>
+    <GroupedSection separated title={m(msg`On your ${{ product: "UpComputer Connect" }} account`)}>
       {available.map((entry) => (
         <AvailableRow key={entry.environment.environmentId} entry={entry} />
       ))}

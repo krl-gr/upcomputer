@@ -339,8 +339,8 @@ export function createScopedSettingsWriter(options: {
       if (droppedSettingKeys(write, result.value).length === 0) return null;
       // A newer server drops keys it retired, so only an older one is fixed by updating it.
       return write.serverVersion !== undefined && options.isServerCurrent?.(write.serverVersion)
-        ? m(msg("This setting no longer exists in the T3 Code version this environment runs."))
-        : m(msg("This environment does not support this setting. Update T3 Code on it."));
+        ? m(msg("This setting no longer exists in the Up.computer version this environment runs."))
+        : m(msg("This environment does not support this setting. Update Up.computer on it."));
     }
     const error = isAtomCommandInterrupted(result) ? undefined : Cause.squash(result.cause);
     return error instanceof Error
