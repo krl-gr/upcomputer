@@ -207,15 +207,40 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   },
   {
     path: "apps/server/src/policy/policyTemplates.ts",
-    line: /com\.t3tools\.t3code/,
+    line: /com\.t3tools\.t3code|(?:ref|name)="T3Code"|T3Tools\.Policies\.T3Code|^\s*\["T3Code", "Up\.computer"\],$/,
     reason: MANAGED_POLICY,
   },
   {
     path: "packages/shared/src/managedPolicyFile.ts",
-    line: /com\.t3tools\.t3code/,
+    line: /com\.t3tools\.t3code|\bT3Code\/policy\.json"|\bT3Code\\\\policy\.json"|Policies\\\\T3Tools\\\\T3Code"/,
     reason: MANAGED_POLICY,
   },
-  { path: "docs/user/managed-policy.md", line: /com\.t3tools\.t3code/, reason: MANAGED_POLICY },
+  {
+    path: "docs/user/managed-policy.md",
+    line: /com\.t3tools\.t3code|Policies\\T3Tools\\T3Code/,
+    reason: MANAGED_POLICY,
+  },
+  {
+    path: "apps/server/src/cloud/bootService.ts",
+    line: /^ {2}if \(unitPath === path\.join\(logPath, "\.\.\/\.\.\/T3Code"/,
+    reason: "Finds the macOS service log of a nightly that still wrote to upstream's folder.",
+  },
+  {
+    path: "apps/desktop/src/snapShot/KdeSnapShot.ts",
+    line: /^const MARKER = "X-T3Code-Capture-Helper=true";$/,
+    reason: "Marks the KDE helper file the app wrote, so it only replaces or removes its own.",
+  },
+  {
+    path: "apps/mobile/.swiftlint.yml",
+    line: /^ {2}- ios\/T3Code$/,
+    reason: MOBILE_TOOLING,
+  },
+  {
+    path: "apps/mobile/plugins/withIosCocoaPodsUuidCache.cjs",
+    line: /Pod::UI\.puts "T3Code: /,
+    reason:
+      "A line in the iOS build log, which no user sees; changing it changes the native fingerprint.",
+  },
   {
     path: "apps/desktop/src/snapShot/",
     line: /"com\.t3tools\.[\w.]+"/,

@@ -76,7 +76,7 @@ describe("RemoteRequestHeaders", () => {
       });
       assert.deepEqual(headers, {
         ...otherHeaders,
-        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 T3Code/0.1.18",
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Up.computer/0.1.18",
       });
     }
   });

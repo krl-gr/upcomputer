@@ -1,3 +1,4 @@
+import { UPCOMPUTER_PRODUCT_NAME } from "@t3tools/shared/upcomputerIdentity";
 import * as NetAddress from "effect/net/NetAddress";
 import * as Result from "effect/Result";
 import type * as Electron from "electron";
@@ -87,7 +88,10 @@ function withClerkUserAgent(
     Object.entries(requestHeaders).map(([name, value]) => [
       name,
       name.toLowerCase() === "user-agent"
-        ? value.replace(/^(Mozilla\/5\.0 \([^)]*\)) .*$/, `$1 Gecko/20100101 T3Code/${appVersion}`)
+        ? value.replace(
+            /^(Mozilla\/5\.0 \([^)]*\)) .*$/,
+            `$1 Gecko/20100101 ${UPCOMPUTER_PRODUCT_NAME}/${appVersion}`,
+          )
         : value,
     ]),
   );
