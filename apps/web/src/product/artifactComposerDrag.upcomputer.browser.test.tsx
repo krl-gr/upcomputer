@@ -75,7 +75,9 @@ it("sends artifacts dragged from the gallery, the list and a tab as links agents
   const dragOverPage = async () => {
     await tabButton.hover();
     await commands.pointerDown();
+    // A drag starts on the second move in a row away from the press.
     await tabButton.hover({ position: { x: 4, y: 2 }, force: true });
+    await tabButton.hover({ position: { x: 6, y: 2 }, force: true });
     await openPage.hover({ position: { x: 60, y: 200 }, force: true });
     await openPage.hover({ position: { x: 40, y: 300 }, force: true });
     const { top } = openPage.element().getBoundingClientRect();

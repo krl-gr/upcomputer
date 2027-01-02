@@ -2,6 +2,8 @@ import "vite-plus/test/config";
 import * as NodeURL from "node:url";
 import { defineConfig } from "vite-plus";
 
+import { testWorkerLimit } from "../shared/src/testing/workerLimit.ts";
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -16,6 +18,8 @@ export default defineConfig({
     },
   },
   test: {
+    // One run of several packages refuses projects with different worker limits.
+    ...testWorkerLimit(),
     environment: "node",
     include: ["src/**/*.test.ts"],
     setupFiles: ["./src/testing/initializeI18n.ts"],

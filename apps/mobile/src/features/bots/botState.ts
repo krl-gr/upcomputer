@@ -177,8 +177,11 @@ export function matchMentionBots(
   return matchComposerRecipients(mentionable(bots, threadId), query).map(({ bot }) => bot);
 }
 
-/** The other bots this thread's `@Name` could mean, since bot names need not be unique. */
-export const botsSharingName = (bot: Bot, bots: ReadonlyArray<Bot>, threadId: ThreadId) =>
+/**
+ * The other bots this thread's `@Name` could mean, since bot names need not be unique; without
+ * a thread, the other bots any chat's could.
+ */
+export const botsSharingName = (bot: Bot, bots: ReadonlyArray<Bot>, threadId: ThreadId | null) =>
   addressableBots(bots, threadId).filter(
     (other) =>
       other.agent.id !== bot.agent.id &&
@@ -187,29 +190,28 @@ export const botsSharingName = (bot: Bot, bots: ReadonlyArray<Bot>, threadId: Th
 
 /**
  * What the composer writes for a bot picked from the `@` menu: its name, or its id when another
- * bot here shares the name, so the message reaches the bot that was picked.
+ * bot shares the name, so whichever chat gets the message can tell which bot was picked.
  */
-export const botMentionText = (bot: Bot, bots: ReadonlyArray<Bot>, threadId: ThreadId) =>
+export const botMentionText = (bot: Bot, bots: ReadonlyArray<Bot>) =>
   composerRecipientMention(
-    botsSharingName(bot, bots, threadId).length > 0 ? bot.agent.id : bot.agent.name,
+    botsSharingName(bot, bots, null).length > 0 ? bot.agent.id : bot.agent.name,
   );
 
-const mentionsById = (draft: string, bot: Bot) => {
-  const text = draft.normalize("NFC");
-  return [bot.agent.id, `"${bot.agent.id}"`].some((key) => text.includes(`@${key}`));
+const opensWithId = (draft: string, bot: Bot) => {
+  const text = draft.trimStart();
+  return [bot.agent.id, `"${bot.agent.id}"`].some((key) => text.startsWith(`@${key}`));
 };
 
 export type BotMentionMessage =
   | { readonly kind: "send"; readonly bot: Bot; readonly text: string }
   | { readonly kind: "empty"; readonly bot: Bot }
   | { readonly kind: "attachments"; readonly bot: Bot }
-  | { readonly kind: "several"; readonly bots: ReadonlyArray<Bot> }
   /** A typed `@Name` that more than one bot answers to. */
   | { readonly kind: "ambiguous"; readonly bot: Bot };
 
 /**
  * Where a draft goes: to the bot whose `@Name` opens it, as on the desktop, or to this thread
- * (null). A message to a bot is text only and names one bot.
+ * (null), however many bots it names later. A message to a bot is text only.
  */
 export function botMentionMessage(input: {
   readonly draft: string;
@@ -222,13 +224,8 @@ export function botMentionMessage(input: {
     mentionable(input.bots, input.threadId),
   );
   if (message === null) return null;
-  if ("recipients" in message)
-    return { kind: "several", bots: message.recipients.map(({ bot }) => bot) };
   const { bot } = message.recipient;
-  if (
-    botsSharingName(bot, input.bots, input.threadId).length > 0 &&
-    !mentionsById(input.draft, bot)
-  )
+  if (botsSharingName(bot, input.bots, input.threadId).length > 0 && !opensWithId(input.draft, bot))
     return { kind: "ambiguous", bot };
   if (input.hasAttachments) return { kind: "attachments", bot };
   if (message.text === "") return { kind: "empty", bot };

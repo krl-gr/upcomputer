@@ -55,10 +55,10 @@ fixed choice, such as which editor you open. They cover:
 - **Tools:** opening a terminal, a preview, a device or an editor.
 - **Code:** creating a worktree, committing or pushing, cloning or publishing a repository, signing in
   to a code host, and linking, watching, reviewing, commenting on or acting on a pull request.
-- **Sharing:** sharing a chat with a guest, a guest joining or writing, and closing the share.
+- **Sharing:** sharing a chat with a guest, a guest joining or writing, and closing the share. The same for an artifact, with keeping or discarding what the guest did.
 - **Other:** saving or running a scheduled task and changing a keyboard shortcut.
 
-They never say which chat, file, repository, pull request or guest it was.
+They never say which chat, file, artifact, repository, pull request or guest it was.
 
 When you connect a phone or another device, events say that a pairing code was shown, what kind of
 device used it, and whether pairing worked, with a reason from a fixed list when it did not. They
@@ -120,6 +120,21 @@ the Settings switch, which then shows as off and cannot be changed.
 A browser opened from an Up.computer server sends relay traces only while connected and allowed by
 that server. The hosted web app sends relay traces when configured.
 
+## Phone app diagnostics
+
+The phone apps have their own switches in **Settings → About → Diagnostics**, both on by default. A
+computer's **Share usage data** switch does not change them.
+
+- **Send crash reports**: when the app crashes or hits an error, it sends the error message, the
+  stack trace, the app version, and the device model and OS version. Each launch also sends startup
+  timings. Reports carry a random ID for this install.
+- **Send connection traces**: when the app connects through UpComputer Connect, it sends how long
+  each step took, any error type, an ID for this app session, and the app version.
+
+[Phone alerts](./remote-access.md#mobile-notifications) are separate too. **Settings → Sharing &
+access → Publish agent activity** on a host shares project and thread titles, models and status with
+the relay.
+
 ## Agent feedback
 
 Agents can report Up.computer bugs or missing capabilities. Choose how in
@@ -139,7 +154,8 @@ version, the agent and its model are sent with it. File paths, usernames, hostna
 and secret-like strings are removed before the report is saved, and each report goes out on its own
 under a one-off random ID, not linked to your installation. With usage data
 [turned off](#turn-it-off), no report is sent, not even one you approve. To see the reports kept on
-your computer, run `up feedback list [--json]`.
+your computer, run `up feedback list [--json]`. Saving a report deletes local copies older than 90
+days.
 
 ## Surveys
 

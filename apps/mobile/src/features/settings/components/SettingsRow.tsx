@@ -9,7 +9,7 @@ import { cn } from "../../../lib/cn";
 import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
 import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
 import { SelectedSettingsRowContext, SettingsSidebarContext } from "./SettingsSection";
-import { openSettings, pushSettingsPage } from "../settings-navigation";
+import { openSettings, pushSettingsPage, selectedSettingsRowTarget } from "../settings-navigation";
 import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
 export function SettingsRow(props: {
@@ -17,6 +17,8 @@ export function SettingsRow(props: {
   readonly icon: ComponentProps<typeof ListRow>["icon"];
   readonly label: string;
   readonly value?: string;
+  /** One line under the label, such as which environment can't change. */
+  readonly note?: string | undefined;
   readonly valuePosition?: "below" | "trailing";
   readonly target?: SettingsPageTarget;
   readonly fullScreenTarget?: SettingsLegalDocumentTarget;
@@ -36,7 +38,8 @@ export function SettingsRow(props: {
   const content = {
     icon: props.icon,
     label: props.label,
-    description: valueBelow ? props.value : undefined,
+    description: props.note ?? (valueBelow ? props.value : undefined),
+    oneLine: props.note !== undefined,
     detail: valueBelow ? undefined : props.value,
     disabled: props.disabled,
   };
@@ -52,7 +55,8 @@ export function SettingsRow(props: {
     }
   };
   if (sidebar) {
-    const selected = props.target !== undefined && props.target === sidebar.selected;
+    const selected =
+      props.target !== undefined && props.target === selectedSettingsRowTarget(sidebar.selected);
     const row = (
       <RowPressable
         accessibilityRole="button"

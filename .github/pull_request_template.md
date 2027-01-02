@@ -17,7 +17,9 @@ we may close it without merging it, or never review it.
 
 ## Why
 
-<!-- Explain the problem being solved and why this approach is the right one. -->
+<!-- Explain how this fixes the problem. If it spans components or clients,
+explain why those changes are needed for the same fix. Split independent fixes.
+If anything now waits, restarts or changes by default, say that first, with numbers. -->
 
 ## UI Changes
 

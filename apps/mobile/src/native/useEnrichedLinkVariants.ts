@@ -1,3 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
+import { appLinkIcon } from "@t3tools/client-runtime/app-links";
+import { assetEnvironment } from "../state/assets";
 import { modelChipIcon } from "../lib/contextChipIconSource";
 import { useMemo } from "react";
 import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
@@ -6,6 +9,7 @@ import { Image } from "react-native";
 import type { LinkPillContent, MarkdownStyle } from "react-native-enriched-markdown";
 import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
 import type { MessageResolver } from "../i18n/messages";
+import { botChipFill } from "../features/bots/botChips";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { CONTEXT_CHIP_ICON_SOURCES } from "../lib/contextChipIcons.generated";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -24,6 +28,7 @@ import {
   enrichedLinkVariantPattern,
   enrichedModelReference,
   enrichedSkillReference,
+  enrichedTaskLinkPresentation,
   enrichedThreadLinkPresentation,
 } from "../lib/enrichedLinkPresentation";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
@@ -67,11 +72,19 @@ export function withChipIcon(
 
 function presentation(
   url: string,
+  appIcon: string | undefined,
   props: Pick<
     SelectableMarkdownTextProps,
-    "linkCustomization" | "skills" | "models" | "textStyle" | "localFileLinks"
+    "linkCustomization" | "skills" | "models" | "bots" | "textStyle" | "localFileLinks"
   >,
 ): MarkdownLinkCustomization | undefined {
+  const bot = props.bots?.find((candidate) => candidate.source === url);
+  if (bot)
+    return {
+      label: bot.label,
+      icon: { uri: bot.iconUri },
+      chip: { tintsIcon: false, capsule: true },
+    };
   const custom = props.linkCustomization?.(url);
   if (custom) return custom;
   const citation = parseAssistantCitationHref(url);
@@ -83,6 +96,8 @@ function presentation(
     };
   const artifact = chipCustomization(enrichedArtifactLinkPresentation(url));
   if (artifact) return artifact;
+  const task = chipCustomization(enrichedTaskLinkPresentation(url));
+  if (task) return task;
   const context = enrichedContextLinkCustomization(url);
   if (context) return context;
   const skill = enrichedSkillReference(url, props.skills);
@@ -105,12 +120,20 @@ function presentation(
     };
   }
   const link = resolveMarkdownLinkPresentation(url);
-  if (link.kind === "file" && props.localFileLinks !== false)
+  if (link.kind === "file" && props.localFileLinks !== false) {
+    if (appLinkIcon(link.path)) {
+      return {
+        color: props.textStyle.fileTextColor,
+        icon: appIcon ? { uri: appIcon } : CONTEXT_CHIP_ICON_SOURCES["app-window"],
+        ...(appIcon ? {} : { iconTintColor: props.textStyle.fileTextColor }),
+      };
+    }
     return {
       label: link.label,
       icon: markdownFileIconSource(link.icon),
       chip: { accent: contextChipPresentation("mention").accent, tintsIcon: false },
     };
+  }
   const icon = link.kind === "external" ? markdownLinkIcon(link.host) : null;
   return icon
     ? {
@@ -130,10 +153,14 @@ export function useEnrichedLinkVariants(
     linkCustomization,
     skills,
     models,
+    bots,
     textStyle,
     fileEmbedLabel,
     localFileLinks = true,
   } = props;
+  const appIcons = useAtomValue(
+    assetEnvironment.appLinkIcons(localFileLinks ? props.appLinkContext : undefined, urls),
+  );
   const theme = useUniwindTheme();
   const { fontFamilies } = useAppearancePreferences();
   const links = useMemo(() => {
@@ -150,15 +177,24 @@ export function useEnrichedLinkVariants(
               link?.kind === "file" ? link.icon : resolveMarkdownFileIcon(label),
             ),
           }
-        : presentation(url, { linkCustomization, skills, models, textStyle, localFileLinks });
+        : presentation(url, appIcons.get(url), {
+            linkCustomization,
+            skills,
+            models,
+            bots,
+            textStyle,
+            localFileLinks,
+          });
       if (value) byUrl.set(url, value);
     }
     return byUrl;
   }, [
     urls,
+    appIcons,
     linkCustomization,
     skills,
     models,
+    bots,
     textStyle,
     fileHrefs,
     fileEmbedLabel,
@@ -207,15 +243,15 @@ export function useEnrichedLinkVariants(
                     pill: {
                       borderColor: "transparent",
                       borderWidth: 0,
-                      borderRadius: 6,
-                      paddingHorizontal: 5,
-                      paddingVertical: 2,
+                      borderRadius: link.chip?.capsule ? 999 : 6,
+                      paddingHorizontal: link.chip?.capsule ? 6 : 5,
+                      paddingVertical: link.chip?.capsule ? 0 : 2,
                     },
                   }),
               fontFamily: chipForeground ? fontFamilies.medium : textStyle.fontFamily,
               color: chipForeground ?? link.color ?? textStyle.fileTextColor,
               underline: false,
-              backgroundColor: "transparent",
+              backgroundColor: link.chip?.capsule ? botChipFill(textStyle.color) : "transparent",
             },
           ];
         }),

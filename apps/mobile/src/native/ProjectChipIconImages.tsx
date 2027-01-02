@@ -1,4 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts/project";
+import type { BotAppearance } from "@t3tools/tasks-contracts/v1";
 import {
   resolveSvgColorScheme,
   type FaviconColorScheme,
@@ -9,12 +10,13 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { Component, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useSyncExternalStore, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 import Svg, { parse, Rect, SvgAst, Text, type JsxAST } from "react-native-svg";
 import { inlineStyles } from "react-native-svg/css";
 import { useResolveClassNames } from "uniwind";
 
+import { BotFace } from "../features/bots/character/BotCharacter";
 import { resolveSvgImageSize } from "../features/threads/markdownImageSize";
 import {
   countGlyphs,
@@ -25,10 +27,12 @@ import {
 
 const TILE_SIZE = 48;
 
+type BotTile = { readonly kind: "bot"; readonly look: BotAppearance };
 type TileSource =
   | ProjectIconGlyph
+  | BotTile
   | { readonly kind: "svg"; readonly uri: string; readonly scheme: FaviconColorScheme };
-type TileContent = ProjectIconGlyph | { readonly kind: "svg"; readonly ast: JsxAST };
+type TileContent = ProjectIconGlyph | BotTile | { readonly kind: "svg"; readonly ast: JsxAST };
 
 interface PendingTile {
   readonly key: number;
@@ -117,6 +121,12 @@ export function readProjectChipImage(
   return AsyncResult.getOrElse(read(image), () => null);
 }
 
+/** The bot's face as a picture for native chips; null until it is drawn. */
+export const readBotChipImage = (
+  read: <A>(atom: Atom.Atom<A>) => A,
+  look: BotAppearance,
+): string | null => AsyncResult.getOrElse(read(tileImageAtom({ kind: "bot", look })), () => null);
+
 export function ProjectChipIconRasterizer() {
   const pending = useSyncExternalStore(subscribe, () => pendingTiles);
   return pending.map((tile) => (
@@ -159,18 +169,20 @@ function captureTile(svg: Svg, tile: PendingTile) {
 }
 
 function GlyphCapture(props: { readonly tile: PendingTile }) {
-  const started = useRef(false);
   const capture = (svg: Svg | null) => {
-    if (!svg || started.current) return;
-    started.current = true;
-    requestAnimationFrame(() => captureTile(svg, props.tile));
+    if (!svg) return;
+    const frame = requestAnimationFrame(() => captureTile(svg, props.tile));
+    // The tile stays pending: when Android recreates the activity, the new root captures it.
+    return () => cancelAnimationFrame(frame);
   };
   return (
     <View
       pointerEvents="none"
       style={{ position: "absolute", left: -TILE_SIZE * 4, top: 0, opacity: 0 }}
     >
-      {props.tile.content.kind === "svg" ? (
+      {props.tile.content.kind === "bot" ? (
+        <BotFace ref={capture} look={props.tile.content.look} size={TILE_SIZE} />
+      ) : props.tile.content.kind === "svg" ? (
         <SvgAst
           ast={props.tile.content.ast}
           override={{ ref: capture, width: TILE_SIZE, height: TILE_SIZE }}

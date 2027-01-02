@@ -1,11 +1,14 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
+import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ComposerTextPaste } from "../../native/T3ComposerEditor.types";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { ThreadPendingApproval } from "@t3tools/client-runtime/state/thread-requests";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { isSkillReloadCommand } from "@t3tools/client-runtime/providerSkills";
+import { skillReloadRefresh } from "@t3tools/client-runtime/providerSkills";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { saveMobilePreferences } from "../../state/preferences";
@@ -13,7 +16,8 @@ import { useAtomValue } from "@effect/atom-react";
 import { clampFileAttachmentUploadBytes } from "@t3tools/client-runtime/state/attachments";
 import { pastedTextDisposition, replaceTextSelection } from "@t3tools/client-runtime/text-paste";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
-import type { EnvironmentId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, MessageId, RunId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2PromptSuggestion } from "@t3tools/contracts/orchestrationV2";
 import {
   PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
   PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
@@ -85,7 +89,7 @@ import { useProject, useProjects, useVisibleThreadShells } from "../../state/ent
 import { useMentionableEnvironments } from "../../state/environments";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { useEnvironmentScopeDenied } from "../../state/session";
-import { scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -144,6 +148,7 @@ import { ComposerQueuedEditAttachments } from "./ComposerQueuedEdit";
 import { watchShownPage } from "./threadForkNavigation";
 import { useComposerCommandMenu } from "./use-composer-command-menu";
 import { routeBotMention } from "../bots/botMention";
+import { BotRecipientLine } from "../bots/BotRecipientLine";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
 import { useRoomyBotComposer } from "../bots/chat/botChatComposer";
@@ -177,7 +182,7 @@ export interface ThreadComposerProps {
   readonly canOperateThread: boolean;
   readonly placeholder: string;
   /** The provider's predicted next prompt; a space typed into the empty composer inserts it. */
-  readonly promptSuggestion?: string | null;
+  readonly promptSuggestion?: OrchestrationV2PromptSuggestion;
   readonly contentMaxWidth?: number;
   readonly draftControls?: ReactNode;
   readonly commandMenuStyle?: ComponentProps<typeof Animated.View>["style"];
@@ -198,13 +203,15 @@ export interface ThreadComposerProps {
   } | null;
   /** Arms a fresh session for the next message; absent where `/clear` is unavailable. */
   readonly onFreshSession?: () => void;
+  /** Makes this thread or draft a captain; absent where `/captain` is unavailable. */
+  readonly onBecomeCaptain?: (() => void) | undefined;
   readonly onForkLatest?: ForkLatest | undefined;
   readonly offersSideChat?: boolean;
   readonly serverConfig: T3ServerConfig | null;
   readonly queueCount: number;
   readonly activeThreadBusy: boolean;
-  /** Sending declines a pending approval and redirects the agent, so `/side` is plain text. */
-  readonly redirectsApproval: boolean;
+  /** Sending declines these approvals and redirects the agent, so `/side` is plain text. */
+  readonly approvalsToDecline?: ReadonlyArray<Pick<ThreadPendingApproval, "requestId">> | undefined;
   readonly canStopThread: boolean;
   readonly environmentId: EnvironmentId;
   readonly projectCwd: string | null;
@@ -434,16 +441,19 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       props.serverConfig?.providers ?? [],
       props.serverConfig?.usageLimitSources ?? [],
     );
-  const handlesFork = queuedEdit === null && !props.redirectsApproval;
+  const approvalsToDecline = props.approvalsToDecline ?? [];
+  const redirectsApproval = approvalsToDecline.length > 0;
+  const handlesFork = queuedEdit === null && !redirectsApproval;
   const draftRunsLocally = composerRunsDraftLocally({
     text: draftMessage,
     holdsOnlyText: draftAttachments.length === 0,
     // A redirect's text answers its approval, so `/side` there is that text.
-    sideChat: !props.redirectsApproval,
+    sideChat: !redirectsApproval,
     usageLimits: usageLimitsOffered,
     codexFeedback: selectedProviderStatus?.driver === "codex",
     fork: handlesFork && draftContext === undefined,
     freshSession: props.onFreshSession !== undefined && draftContext === undefined,
+    captain: props.onBecomeCaptain !== undefined && draftContext === undefined,
   });
   const sendPresentation = resolveComposerSendPresentation(
     {
@@ -518,8 +528,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const insertSecretReference = (reference: string) => {
     const target = addingSecret?.target;
     if (!target) return;
-    const before = target.text[target.start - 1];
-    const prefix = before !== undefined && !/\s/u.test(before) ? " " : "";
+    const prefix = leadingBoundary(target.text, target.start);
     insertComposerDraftText(composerDraftKey, `${prefix}${reference} `, target);
   };
   const composerMenu = useComposerCommandMenu({
@@ -545,10 +554,19 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     onUsageLimits:
       usageLimitsOffered && draftAttachments.length === 0 ? openUsageLimits : undefined,
     onOpenModelPicker: settingsSheetPresentation.open,
+    ...(UPCOMPUTER_PRODUCT_FLAGS.wrapped
+      ? {
+          onOpenWrapped: () =>
+            (navigation as { navigate: (name: string) => void }).navigate("Wrapped"),
+        }
+      : {}),
     modelOptions: mentionModelOptions,
     modelProviders: props.serverConfig?.providers,
     ...(props.onFreshSession === undefined ? {} : { onFreshSession: props.onFreshSession }),
-    onForkLatest: props.onForkLatest,
+    onBecomeCaptain: props.onBecomeCaptain,
+    onForkLatest:
+      props.onForkLatest &&
+      (async (consume) => props.onForkLatest?.(() => !nativePasteSubmit.isPending() && consume())),
     offersSideChat: props.offersSideChat === true,
     mentionItems: botMentions.items,
     ...(canAddSecret ? { onAddSecret: openAddSecret } : {}),
@@ -670,8 +688,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     isExpanded ||
     stripAttachments.some((attachment) => voiceMessageDuration(attachment) !== null) ||
     queuedEditAttachments.some((attachment) => voiceMessageDuration(attachment) !== null);
+  const [replacedSuggestion, setReplacedSuggestion] = useState<{
+    runId: RunId | undefined;
+    height: number;
+    rowWidth: number;
+  } | null>(null);
   const offeredPromptSuggestion =
-    draftMessage.length === 0 ? (props.promptSuggestion ?? null) : null;
+    draftMessage.length === 0 ? (props.promptSuggestion?.text ?? null) : null;
   const editorPlaceholder = offeredPromptSuggestion ?? props.placeholder;
   const editorPlaceholderHint = offeredPromptSuggestion === null ? undefined : gt`Space to use`;
   const { usesLargeControls, paddingVertical: surfacePaddingVertical } = useComposerChrome();
@@ -687,6 +710,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         floating={!showsCommandMenu}
         error={voiceInput.state.error}
         code={voiceInput.state.errorCode}
+        onRetry={voiceInput.retry}
         onDismiss={voiceInput.cancel}
       />
     ) : null;
@@ -697,6 +721,12 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     bodyText,
     draftMessage.length > 0 || offeredPromptSuggestion !== null,
     Platform.OS === "ios" && isFocused,
+    // Kept through a clear too: the editor reports the offer's own height only frames later.
+    replacedSuggestion &&
+      replacedSuggestion.runId === props.promptSuggestion?.runId &&
+      replacedSuggestion.rowWidth === compactRowWidth
+      ? replacedSuggestion.height
+      : 0,
   );
   useAnimatedReaction(
     () => compactEditor.rowHeight.get(),
@@ -706,6 +736,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     draftKey: composerDraftKey,
     readResetGeneration,
     blocked: voiceInput.blocksSubmission,
+    // Saving a queued edit declines nothing.
+    approvals: queuedEdit === null ? approvalsToDecline : undefined,
     onPasteImages: props.onNativePasteImages,
     onSubmit: (followUp) => {
       if (canSend) void handleSend(followUp);
@@ -799,7 +831,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     }
     if (
       await routeBotMention({
-        blocked: props.isDraft === true || queuedEdit !== null || props.redirectsApproval,
+        blocked: props.isDraft === true || queuedEdit !== null || redirectsApproval,
         environmentId: props.environmentId,
         threadId: props.selectedThread.id,
         draftKey: composerDraftKey,
@@ -871,16 +903,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       return;
     }
     if (sent.value === null) return;
-    if (isSkillReloadCommand(draftAtSend.text) && props.projectCwd) {
-      void refreshProviders({
-        environmentId: props.environmentId,
-        input: {
-          instanceId: currentModelSelection.instanceId,
-          cwd: props.projectCwd,
-          fresh: true,
-        },
-      });
-    }
+    const skillRefresh = skillReloadRefresh({
+      prompt: draftAtSend.text,
+      environmentId: props.environmentId,
+      instanceId: currentModelSelection.instanceId,
+      cwd: props.projectCwd,
+    });
+    if (skillRefresh) void refreshProviders(skillRefresh);
     // Arm after send so preference reads and native Activity startup do not delay tap-frame feedback.
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: props.environmentId,
@@ -892,7 +921,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const handleDictationSend = (followUp?: ActiveTurnComposerAction) => {
     // Native paste events can precede the render that disables Send.
     if (!canTapSend || nativePasteSubmit.isPending()) return;
-    voiceInput.queueSend(nativePasteSubmit.afterDictation(followUp));
+    voiceInput.queueSend(nativePasteSubmit.afterDictation(followUp, approvalsToDecline));
   };
   const submitDraft = isRecordingDictation ? handleDictationSend : handleSend;
 
@@ -1139,6 +1168,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           }}
         >
           {showsCommandMenu ? dictationError : null}
+          {props.isDraft === true || queuedEdit !== null || redirectsApproval ? null : (
+            <BotRecipientLine
+              environmentId={props.environmentId}
+              threadId={props.selectedThread.id}
+              draft={draftMessage}
+            />
+          )}
           {showAttachmentStrip ? editingAttachments : null}
           {attachmentBlockReason !== null ? (
             <View className="flex-row items-center gap-1.5 px-4 py-1.5">
@@ -1187,6 +1223,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 <ComposerAddSecretSheet
                   environmentId={props.environmentId}
                   threadId={props.selectedThread.id}
+                  draftKey={composerDraftKey}
                   takenNames={addingSecret.takenNames}
                   onAdded={insertSecretReference}
                   onClose={() => setAddingSecret(null)}
@@ -1216,6 +1253,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   draftKey={composerDraftKey}
                   chatKey={props.isDraft ? null : composerOwnerKey}
                   environmentId={props.environmentId}
+                  threadRef={
+                    props.isDraft
+                      ? null
+                      : scopeThreadRef(props.environmentId, props.selectedThread.id)
+                  }
                   onOpenMention={(path) => {
                     Keyboard.dismiss();
                     if (props.isDraft) {
@@ -1249,21 +1291,29 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     perfProbe?.key();
                     // Native readOnly blocks new input. Events already accepted before a queued send still belong to this draft.
                     if (composerLocked || !ownsActiveDraft()) return;
+                    // Keep the space the user started typing in, even when the first edit fits inline.
+                    if (draftMessage.length === 0) {
+                      setReplacedSuggestion(
+                        offeredPromptSuggestion !== null && compactEditor.isExpanded
+                          ? {
+                              runId: props.promptSuggestion?.runId,
+                              height: compactEditor.contentHeight,
+                              rowWidth: compactRowWidth,
+                            }
+                          : null,
+                      );
+                    }
                     // Mobile has no Tab key; a leading space has no other use in an empty draft.
                     if (offeredPromptSuggestion !== null && (text === " " || text === "\u3000")) {
-                      const end = offeredPromptSuggestion.length;
                       props.onChangeDraftMessage(offeredPromptSuggestion);
                       // The typed space's caret is reported next and would be paired with the suggestion.
                       acceptedSuggestionRef.current = offeredPromptSuggestion;
-                      // UIKit places its caret after the typed space once this edit returns.
-                      requestAnimationFrame(() =>
-                        inputRef.current?.setSelection({ start: end, end }),
-                      );
                       return;
                     }
                     const previous = getComposerDraftSnapshot(composerDraftKey).text;
                     props.onChangeDraftMessage(text);
-                    offerToSecurePastedKeys(previous, text);
+                    // The native editor drops an edit made inside its own change event.
+                    requestAnimationFrame(() => offerToSecurePastedKeys(previous, text));
                   }}
                   onSelectionChange={(selection) => {
                     const accepted = acceptedSuggestionRef.current;

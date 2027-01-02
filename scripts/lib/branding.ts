@@ -140,6 +140,7 @@ const ENGLISH_ARTICLE_RULE: CopyRule = {
 export const COPY_RULES: ReadonlyArray<CopyRule> = [
   REMOTE_COMMAND_RULE,
   CLI_COMMAND_RULE,
+  { pattern: /\bT3 Captains\b/g, replacement: "Captains" },
   { pattern: /\bT3 Code\b/g, replacement: "Up.computer" },
   { pattern: /\ba T3 thread\b/g, replacement: "an Up.computer thread" },
   // Plain words for where a provider's CLI runs, as in "run `muse login` on this T3 server host".
@@ -274,7 +275,7 @@ export function exceptionCoversAnyOf(
  * docs and copy show users counts (and `~/.codex-t3` style shadow homes).
  */
 export const T3_MARKER =
-  /\bT3 (?:Code|Connect|Chat|Tools)\b|(?<![\w-])t3\.(?:codes|chat|gg|sh|tools)\b|\bpingdotgg\/t3code\b|\bT3CodeDev\b|\bcom\.t3tools\b|~\/\.(?:[\w-]*-)?t3(?![\w-])|\bT3's\b|\bT3 (?:shows|wakes)\b/;
+  /\bT3 (?:Code|Connect|Chat|Tools)\b|(?<![\w-])t3\.(?:codes|chat|gg|sh|tools)\b|\bpingdotgg\/t3code\b|\bT3Code(?:Dev)?\b|\bcom\.t3tools\b|~\/\.(?:[\w-]*-)?t3(?![\w-])|\bT3's\b|\bT3 (?:shows|wakes)\b/;
 
 /**
  * "T3" alone as JSX text or a whole string in the clients and their shared data:

@@ -96,6 +96,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   connectionProbe: Schema.optionalKey(Schema.Boolean),
   /** A DPoP session from a pairing link renews at /oauth/token; pair with a bearer where absent. */
   accessTokenRenewal: Schema.optionalKey(Schema.Boolean),
+  /** During a T3 Connect outage, a T3 Connect session renews at /oauth/token with a live account sign-in. */
+  connectSessionRenewal: Schema.optionalKey(Schema.Boolean),
   /** A pairing code can be bound to the requesting session's DPoP key (`bindToSessionKey`). */
   sessionKeyPairing: Schema.optionalKey(Schema.Boolean),
   attachmentUploads: Schema.optionalKey(Schema.Boolean),
@@ -135,8 +137,9 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   projectWorktreeCleanup: Schema.optionalKey(Schema.Boolean),
   settledWorktreeCleanup: Schema.optionalKey(Schema.Boolean),
   worktreesDirectory: Schema.optionalKey(Schema.Boolean),
-  /** Sent by macOS servers, which honor the fastWorktreeCheckout setting. */
+  /** Sent by servers that honor the fastWorktreeCheckout setting. */
   fastWorktreeCheckout: Schema.optionalKey(Schema.Boolean),
+  createWorktreeAhead: Schema.optionalKey(Schema.Boolean),
   threadAutoSettlementScope: Schema.optionalKey(Schema.Boolean),
   threadRestartContinuation: Schema.optionalKey(Schema.Boolean),
   projectSettingsOverrides: Schema.optionalKey(Schema.Boolean),
@@ -185,6 +188,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   serverUpdateThreadContinuation: Schema.optionalKey(Schema.Boolean),
   /** Only explicit false skips Live Activity seeding; older servers may still publish. */
   agentActivityPublishing: Schema.optionalKey(Schema.Boolean),
+  /** Honors `holdPhoneAlertsAtComputer`; older servers drop it, so hide its switch where absent. */
+  phoneAlertHold: Schema.optionalKey(Schema.Boolean),
   projectCloneTracking: Schema.optionalKey(Schema.Boolean),
   /** Server keeps `pinned` and `archived` from project.update. Older servers drop them. */
   projectOrganization: Schema.optionalKey(Schema.Boolean),
@@ -193,6 +198,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   ignoredFileListing: Schema.optionalKey(Schema.Boolean),
   /** projects.listIgnoredFiles honors `query`. Older servers ignore it. */
   ignoredFileSearch: Schema.optionalKey(Schema.Boolean),
+  /** projects.readFile and projects.writeFile honor `encoding`. Older servers ignore it. */
+  base64FileTransfer: Schema.optionalKey(Schema.Boolean),
   /** Opens Windows drive paths (`C:/x`): on Windows, and on Linux under WSL. Older servers omit it. */
   windowsDrivePaths: Schema.optionalKey(Schema.Boolean),
   environmentIcon: Schema.optionalKey(Schema.Boolean),
@@ -230,11 +237,22 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   linkClientPairing: Schema.optionalKey(Schema.Boolean),
   /** The same route also mints a pairing code for a link from another environment. */
   linkPairingForLink: Schema.optionalKey(Schema.Boolean),
+  /** Agents here open artifacts that a link names on a linked environment, and a full-access link
+      may change the ones here. */
+  linkedArtifacts: Schema.optionalKey(Schema.Boolean),
   /** `t3_thread_wait` with `untilDelegatedWorkSettled` names the waited run's own answer as
       `resultRun`, never a run another send started or its restart. */
   runScopedThreadWait: Schema.optionalKey(Schema.Boolean),
+  /** Accepts `t3_thread_delegation_claims`, which releases threads a linked environment never
+      delegated, and `T3-Keep-Link-Expiry`, so that call does not renew the link. */
+  delegationClaims: Schema.optionalKey(Schema.Boolean),
+  /** Accepts `t3_thread_captain_claim`: a captain in a linked environment can take over threads
+      here, and this one's captains can take over threads there. */
+  captainClaims: Schema.optionalKey(Schema.Boolean),
   /** Accepts `t3_thread_import`, for threads handed off here from a linked environment. */
   threadImport: Schema.optionalKey(Schema.Boolean),
+  /** Accepts a gzip-compressed tar for a No project thread move. */
+  scratchHandoffGzip: Schema.optionalKey(Schema.Boolean),
   /** Mints pairing codes that approve one agent sign-in at a set level (`AUTO-…`). */
   mcpApprovalCodes: Schema.optionalKey(Schema.Boolean),
   peerLinkPairingCodes: Schema.optionalKey(Schema.Boolean),
@@ -265,6 +283,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
    */
   shellThreadFamilies: Schema.optionalKey(Schema.Boolean),
   shellOlderSettled: Schema.optionalKey(Schema.Boolean),
+  /** Answers `server.getWrappedHistory`. */
+  wrappedHistory: Schema.optionalKey(Schema.Boolean),
   htmlPreviewTheme: Schema.optionalKey(Schema.Boolean),
   /** Publishes a pull request refresh when linked-thread answers change; older servers need polling. */
   linkedThreadRefreshes: Schema.optionalKey(Schema.Boolean),
@@ -274,8 +294,12 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   telemetryTiers: Schema.optionalKey(Schema.Boolean),
   /** Answers `issues.linkedThreads`, the threads an issue is linked to. */
   issueLinkedThreads: Schema.optionalKey(Schema.Boolean),
+  /** Answers `guestShare.list`, the threads shared through a guest link. */
+  guestShareList: Schema.optionalKey(Schema.Boolean),
   /** `review.getDiffPreview` answers a group of `files`; older servers ignore the list. */
   reviewFileGroups: Schema.optionalKey(Schema.Boolean),
+  /** Reads linked GitHub issues through `issues.summaries`. */
+  gitHubIssueSummaries: Schema.optionalKey(Schema.Boolean),
   /** Reads linked GitLab issues through `issues.summaries`. */
   gitLabIssueSummaries: Schema.optionalKey(Schema.Boolean),
   /** Keeps more than one account per standalone issue tracker; older servers keep one. */
@@ -333,7 +357,9 @@ export const RepositoryIdentity = Schema.Struct({
 });
 export type RepositoryIdentity = typeof RepositoryIdentity.Type;
 
-export function repositoryGroupingKeyOf(identity: RepositoryIdentity): string {
+export function repositoryGroupingKeyOf(
+  identity: Pick<RepositoryIdentity, "canonicalKey" | "origin">,
+): string {
   return identity.origin?.canonicalKey ?? identity.canonicalKey;
 }
 

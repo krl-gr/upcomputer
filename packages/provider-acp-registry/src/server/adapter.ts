@@ -27,6 +27,7 @@ import type { AcpRegistrySettings } from "../settings.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSelfInvocation, type SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -49,6 +50,7 @@ import {
 } from "./probe.ts";
 import * as AcpRegistrySupport from "./AcpRegistrySupport.ts";
 import * as AcpRegistryRuntimeCoordinator from "./AcpRegistryRuntimeCoordinator.ts";
+import { ACP_QUOTA_EXCEEDED } from "./requestRefusal.ts";
 import * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeLogging";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
@@ -89,6 +91,19 @@ export interface AcpRegistryAdapterOptions {
   readonly continuationRequests?: Parameters<typeof makeAcpAdapter>[0]["continuationRequests"];
   readonly assertComplete?: Effect.Effect<void, EffectAcpErrors.AcpError>;
 }
+
+// Without an offset the time would be read in the server's zone, and Date rolls February 30 into March.
+const hasQuotaReset = Schema.is(
+  Schema.Struct({
+    resetsAt: Schema.String.check(
+      Schema.isPattern(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i),
+      Schema.makeFilter((value) => {
+        const day = value.slice(0, 10);
+        return Option.exists(DateTime.make(day), (date) => DateTime.formatIsoDateUtc(date) === day);
+      }),
+    ),
+  }),
+);
 
 // Mistral Vibe's application rate-limit code, outside ACP.
 const MISTRAL_VIBE_RATE_LIMITED = -31001;
@@ -153,7 +168,9 @@ export function acpRegistryPromptFailure(agentId: string, cause: unknown) {
   if (!isAcpRequestError(cause)) {
     return makeProviderFailure({ cause, class: "provider_error", provider });
   }
-  const usageLimit = agentId === "mistral-vibe" && cause.code === MISTRAL_VIBE_RATE_LIMITED;
+  const quotaExceeded = cause.code === ACP_QUOTA_EXCEEDED;
+  const usageLimit =
+    quotaExceeded || (agentId === "mistral-vibe" && cause.code === MISTRAL_VIBE_RATE_LIMITED);
   const reason = registryRequestReason(cause).replace(/[.\s]+$/u, "");
   return makeProviderFailure({
     cause,
@@ -164,6 +181,7 @@ export function acpRegistryPromptFailure(agentId: string, cause: unknown) {
       ? usageLimitMessage(provider, reason)
       : `${provider} reported an error: ${reason}. Send the message again.`,
     detail: `${cause.errorMessage} (code ${cause.code})`,
+    resetAt: quotaExceeded && hasQuotaReset(cause.data) ? cause.data.resetsAt : null,
   });
 }
 
@@ -383,14 +401,16 @@ export const makeAcpRegistryAdapter = Effect.fn("makeAcpRegistryAdapter")(functi
             ),
           ...(isDevin
             ? {
-                rewriteUserText: (text) =>
+                // Code left open in inline handoff history must not run on into this turn's message.
+                rewriteUserText: (text, { inlineContextLength = 0 }) =>
                   runtimeCoordinator.getAvailableCommands(options.instanceId).pipe(
                     Effect.map(
                       Option.match({
                         onNone: () => text,
                         onSome: ({ skills }) =>
+                          text.slice(0, inlineContextLength) +
                           rewriteDevinSkillMentions(
-                            text,
+                            text.slice(inlineContextLength),
                             new Set(skills.map((skill) => skill.name)),
                           ),
                       }),

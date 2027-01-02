@@ -1,11 +1,13 @@
 import { type ReactNode, useRef, useState } from "react";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { type ArtifactLink, parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 
 import { ThreadHoverCardPopup } from "../../../../../apps/web/src/components/ThreadHoverCard.tsx";
 import { Tooltip } from "../../../../../apps/web/src/components/ui/tooltip.tsx";
 import { useArtifact } from "../artifactData.ts";
 import { ArtifactHoverCard } from "./ArtifactLinkChip.tsx";
+import { useOpenTask } from "../../ui/openTask.ts";
 import { useOpenArtifact } from "./openArtifact.ts";
 
 const HOVER_DELAY_MS = 350;
@@ -15,15 +17,18 @@ interface LinkAt {
   readonly link: ArtifactLink;
 }
 
+const anchorAt = (target: EventTarget) =>
+  target instanceof Element ? target.closest<HTMLElement>("a[href]") : null;
+
 function linkAt(target: EventTarget): LinkAt | null {
-  const anchor = target instanceof Element ? target.closest<HTMLElement>("a[href]") : null;
+  const anchor = anchorAt(target);
   const link = anchor && parseArtifactHref(anchor.getAttribute("href") ?? "");
   return anchor && link ? { anchor, link } : null;
 }
 
 /**
  * Artifact links in an editor's text, which draws its own `<a>`: a click opens the artifact, as
- * the chip in a reply does, and hovering shows the same card.
+ * the chip in a reply does, and hovering shows the same card. A task link opens its task.
  */
 export function EditorArtifactLinks(props: {
   readonly environmentId: EnvironmentId | undefined;
@@ -31,6 +36,7 @@ export function EditorArtifactLinks(props: {
 }) {
   const { environmentId } = props;
   const { open } = useOpenArtifact();
+  const openTask = useOpenTask();
   const [hovered, setHovered] = useState<LinkAt | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hover = (next: LinkAt | null) => {
@@ -43,9 +49,12 @@ export function EditorArtifactLinks(props: {
     <div
       ref={() => () => clearTimeout(timer.current)}
       onClick={(event) => {
-        const found = linkAt(event.target);
         // The end of a drag over the link selects its text.
-        if (!found || window.getSelection()?.isCollapsed === false) return;
+        if (window.getSelection()?.isCollapsed === false) return;
+        const task = parseTaskLinkHref(anchorAt(event.target)?.getAttribute("href") ?? "");
+        if (task) return openTask.open(EnvironmentId.make(task.environmentId), task.taskId);
+        const found = linkAt(event.target);
+        if (!found) return;
         hover(null);
         open({ environmentId, ...found.link });
       }}
@@ -63,7 +72,7 @@ export function EditorArtifactLinks(props: {
 
 function HoverCard(props: { readonly environmentId: EnvironmentId; readonly at: LinkAt }) {
   const { anchor, link } = props.at;
-  const { artifact } = useArtifact({ environmentId: props.environmentId, id: link.id });
+  const { artifact } = useArtifact({ environmentId: props.environmentId, ...link });
   return artifact ? (
     <Tooltip open>
       <ThreadHoverCardPopup side="top" anchor={anchor}>

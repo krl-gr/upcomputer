@@ -9,8 +9,12 @@ import {
   UNAVAILABLE_CONTEXT_CHIP_PRESENTATION,
 } from "./composerChipPresentation";
 import type { MessageResolver } from "../i18n/messages";
-import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
+import {
+  formatComposerModelMention,
+  modelMentionLinkPattern,
+} from "@t3tools/client-runtime/composer-model-mentions";
 import type {
+  SelectableMarkdownBot,
   SelectableMarkdownModel,
   SelectableMarkdownSkill,
 } from "../native/SelectableMarkdownText.types";
@@ -18,6 +22,7 @@ import {
   formatComposerContextHref,
   parseComposerContextHref,
 } from "@t3tools/shared/composerContextReferences";
+import { parseTaskLinkHref } from "@t3tools/shared/taskLinks";
 import { hasThreadLinks, parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { INLINE_CODE_FILE_LINK_REGEX } from "@t3tools/shared/markdownLinks";
@@ -60,6 +65,17 @@ export function enrichedArtifactLinkPresentation(
 ): { accent?: string; icon: ContextChipIconRef } | undefined {
   if (!parseArtifactHref(href)) return undefined;
   const presentation = contextChipPresentation("artifact");
+  return {
+    ...(presentation.accent ? { accent: presentation.accent } : {}),
+    icon: contextChipIcon(presentation, ""),
+  };
+}
+
+export function enrichedTaskLinkPresentation(
+  href: string,
+): { accent?: string; icon: ContextChipIconRef } | undefined {
+  if (!parseTaskLinkHref(href)) return undefined;
+  const presentation = contextChipPresentation("task");
   return {
     ...(presentation.accent ? { accent: presentation.accent } : {}),
     icon: contextChipIcon(presentation, ""),
@@ -180,15 +196,7 @@ export function buildEnrichedModelReferences(
 
 export function enrichedModelLinkRegex(models?: ReadonlyArray<SelectableMarkdownModel>) {
   if (!models?.length) return null;
-  const alternatives = models
-    .map((model) => model.source)
-    .sort((a, b) => b.length - a.length)
-    .map((source) => source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  // LRM and RLM can open a paragraph whose first word runs against the text direction.
-  return new RegExp(
-    `(?<![^\\s,(\\["'\\u200E\\u200F])(?:${alternatives.join("|")})(?=$|[\\s,"']|[.;:!?\\)\\]]+(?=$|[\\s,"']))`,
-    "u",
-  );
+  return new RegExp(modelMentionLinkPattern(models.map((model) => model.source)), "u");
 }
 
 export function enrichedModelReference(
@@ -198,6 +206,20 @@ export function enrichedModelReference(
   return models?.find((model) => model.source === source);
 }
 
+/** The text that names each bot, except inside a longer word. */
+export function enrichedBotLinkRegex(bots?: ReadonlyArray<SelectableMarkdownBot>) {
+  if (!bots?.length) return null;
+  const alternatives = bots
+    .map((bot) => bot.source)
+    .sort((a, b) => b.length - a.length)
+    .map((source) => source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // The renderer turns off a pattern with `{` in its lookbehind, so letters are ranges there.
+  return new RegExp(
+    `(?<![\\w\\u00C0-\\u1FFF\\u3040-\\uD7FF])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}_-])`,
+    "u",
+  );
+}
+
 export function enrichedModelDetails(model: SelectableMarkdownModel) {
   return `${model.providerLabel}\n${model.source}`;
 }
@@ -205,8 +227,13 @@ export function enrichedModelDetails(model: SelectableMarkdownModel) {
 export function enrichedTextLinkRegex(
   skills?: ReadonlyArray<SelectableMarkdownSkill>,
   models?: ReadonlyArray<SelectableMarkdownModel>,
+  bots?: ReadonlyArray<SelectableMarkdownBot>,
 ) {
-  const patterns = [enrichedSkillLinkRegex(skills), enrichedModelLinkRegex(models)]
+  const patterns = [
+    enrichedSkillLinkRegex(skills),
+    enrichedModelLinkRegex(models),
+    enrichedBotLinkRegex(bots),
+  ]
     .filter((pattern) => pattern !== null)
     .map((pattern) => `(?:${pattern.source})`);
   return patterns.length ? new RegExp(patterns.join("|"), "u") : null;

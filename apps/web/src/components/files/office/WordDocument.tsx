@@ -61,12 +61,13 @@ export default function WordDocument(props: {
       index: number,
       canvas: HTMLCanvasElement,
       scale: number,
+      pixelRatio: number,
       signal: AbortSignal,
       again = false,
     ): Promise<void> => {
       const painted = await engine.call(
         "paint",
-        { index, scale, ratio: window.devicePixelRatio || 1 },
+        { index, scale, ratio: pixelRatio },
         { key: `paint:${index}`, signal },
       );
       void engine
@@ -91,7 +92,7 @@ export default function WordDocument(props: {
         transfer: bitmaps.flatMap((value) => (value.bitmap ? [value.bitmap] : [])),
         signal,
       });
-      if (!signal.aborted) await paint(index, canvas, scale, signal, true);
+      if (!signal.aborted) await paint(index, canvas, scale, pixelRatio, signal, true);
     };
     void engine
       .call("open", { bytes: buffer }, { transfer: [buffer], signal: controller.signal })
@@ -230,7 +231,7 @@ function WordTextLayer(props: {
   }, [engine, index, page]);
   return (
     <div
-      className="absolute inset-0 select-text overflow-hidden whitespace-pre text-transparent selection:bg-primary/30 selection:text-transparent"
+      className="absolute inset-0 select-text overflow-hidden whitespace-pre text-transparent selection:bg-(--accent-ink)/30 selection:text-transparent"
       style={{ containerType: "inline-size", fontFamily: layerFont, fontSize: 0, lineHeight }}
     >
       {spans.map((span, index) => {

@@ -28,6 +28,7 @@ describe("product flags", () => {
       threadAutoSettlementScope: false,
       settledWorktreeCleanup: false,
       triage: false,
+      wrappedHistory: false,
       npmReleaseLookup: false,
     });
     expect(

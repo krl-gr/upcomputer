@@ -21,7 +21,7 @@ import { withProviderEnabled } from "@t3tools/client-runtime/provider-instance-s
 import { SwitchChatToSignedInAgent } from "../../onboardingSurface/SwitchChatToSignedInAgent";
 import { SetupTerminal } from "../onboarding/SetupTerminal";
 import { ProviderAuthenticationSection } from "../settings/ProviderAuthenticationSection";
-import { readAntigravityAuthMethod, ProviderSetupSection } from "../settings/ProviderSetupSection";
+import { ProviderSetupSection } from "../settings/ProviderSetupSection";
 import { Button } from "../ui/button";
 import { TimelineRowCtx, type TimelineRow } from "./timelineRowContext";
 
@@ -207,10 +207,9 @@ function AppSetup({
               ? config.binaryPath
               : undefined
           }
-          authMethod={readAntigravityAuthMethod(config)}
           enabled={provider.enabled}
           readOnly={!canManageProviders}
-          onEnable={() => void turnOn()}
+          managedRuntime
         />
       ) : !provider.enabled ? (
         <div className="flex items-center justify-between gap-3 px-2 py-2">

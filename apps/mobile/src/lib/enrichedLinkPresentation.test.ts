@@ -4,6 +4,7 @@ import type { ComposerContextId } from "@t3tools/contracts/composerContext";
 import {
   ENRICHED_INLINE_FILE_LINK_REGEX,
   enrichedArtifactLinkPresentation,
+  enrichedTaskLinkPresentation,
   threadChipTargets,
 } from "./enrichedLinkPresentation";
 
@@ -17,6 +18,7 @@ describe("Enriched link presentation", () => {
       "app.tsx:12:3",
       "src/http.ts:42-64",
       "http.ts:42-64",
+      "src/http.ts:42–64",
       "src/a.ts#L10-L20",
       "a.ts#L10-L20",
       "app/(auth)/login/page.tsx",
@@ -52,13 +54,22 @@ describe("Enriched link presentation", () => {
   });
 
   it("gives a link to an artifact or one of its versions the artifact chip", () => {
-    for (const href of ["artifact://a1", "artifact://a1@v2"])
+    for (const href of ["artifact://a1", "artifact://a1@v2", "artifact://other-computer/a1"])
       expect(enrichedArtifactLinkPresentation(href)?.icon).toEqual({
         kind: "chip",
         name: "shapes",
       });
-    for (const href of ["artifact://", "artifact://a1/other", "https://example.com/artifact"])
+    for (const href of ["artifact://", "artifact://a1/b/c", "https://example.com/artifact"])
       expect(enrichedArtifactLinkPresentation(href)).toBeUndefined();
+  });
+
+  it("gives a link to a whole task the task chip, and leaves quotes to theirs", () => {
+    expect(enrichedTaskLinkPresentation("t3-citation://v1/env/task/task-1")?.icon).toEqual({
+      kind: "chip",
+      name: "list-todo",
+    });
+    for (const href of ["t3-citation://v1/env/thread/message", "https://example.com/task/1"])
+      expect(enrichedTaskLinkPresentation(href)).toBeUndefined();
   });
 
   it("finds each linked thread once and resolves thread records to their own environment", () => {

@@ -16,6 +16,7 @@ import {
   resolveThreadCurrentPullRequestLink,
   resolveThreadPullRequestBadge,
   threadPullRequestKeyOf,
+  threadPullRequestCountLabel,
 } from "@t3tools/client-runtime/thread-pull-requests";
 import { mSource, msg, select, part, plural } from "gt-react-native";
 
@@ -130,24 +131,16 @@ export function presentThreadLinkedPullRequests(
   const snapshot = link.snapshot;
   const linkedCount = badge.kind === "pull-request" && badge.others > 0 ? badge.others + 1 : null;
   const isMultiple = badge.kind === "stack" || linkedCount !== null;
-  const state = isMultiple
-    ? badge.state === "draft" || badge.state === "queued"
-      ? "open"
-      : badge.state
-    : (snapshot?.state ?? null);
-  const inMergeQueue = isMultiple
-    ? badge.state === "queued"
-    : snapshot?.inMergeQueue === true && state === "open";
-  const isDraft = isMultiple
-    ? badge.state === "draft"
-    : snapshot?.isDraft === true && state === "open" && !inMergeQueue;
+  const isDraft = badge.state === "draft";
+  const inMergeQueue = badge.state === "queued";
+  const state = badge.state === "draft" || badge.state === "queued" ? "open" : badge.state;
   const label =
     badge.kind === "stack"
       ? String(badge.layers)
       : linkedCount !== null
         ? `+${linkedCount}`
         : String(link.number);
-  return {
+  const presentation = {
     kind: badge.kind,
     others: badge.kind === "pull-request" ? badge.others : 0,
     number: link.number,
@@ -158,6 +151,22 @@ export function presentThreadLinkedPullRequests(
     url: link.url,
     changeRequest,
     label,
+    textClassName: inMergeQueue
+      ? QUEUED_TEXT_CLASS
+      : state === null || isDraft
+        ? "text-foreground-muted"
+        : PR_STATE_TEXT_CLASS[state],
+  };
+  if (isMultiple && badge.state === null) {
+    return {
+      ...presentation,
+      accessibilityLabel: resolve(
+        threadPullRequestCountLabel(badge, changeRequestTermKind(changeRequest)),
+      ),
+    };
+  }
+  return {
+    ...presentation,
     accessibilityLabel:
       badge.kind === "stack"
         ? resolve(
@@ -377,11 +386,6 @@ export function presentThreadLinkedPullRequests(
                 },
               )}`,
             ),
-    textClassName: inMergeQueue
-      ? QUEUED_TEXT_CLASS
-      : state === null || isDraft
-        ? "text-foreground-muted"
-        : PR_STATE_TEXT_CLASS[state],
   };
 }
 

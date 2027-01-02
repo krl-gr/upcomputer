@@ -8,6 +8,7 @@ import {
   McpInvocationContext,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { NAME_BY_LINK } from "../tools/TaskToolReplies.ts";
 
 const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000));
 export const BotToolkit = Toolkit.make(
@@ -58,8 +59,7 @@ export const BotToolkit = Toolkit.make(
     .addDependency(ThreadManagementService)
     .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
   Tool.make("bot_assign", {
-    description:
-      "Your own background work: give this bot itself a background task, which you then do yourself in a separate run. Its progress and result return to the same permanent user chat. For another task agent, use task_create with that agent's triggers instead. Reuse requestId on a retry.",
+    description: `Your own background work: give this bot itself a background task, which you then do yourself in a separate run. Its progress and result return to the same permanent user chat. For another task agent, use task_create with that agent's triggers instead. Reuse requestId on a retry. ${NAME_BY_LINK}`,
     parameters: Schema.Struct({
       requestId: text,
       title: text,

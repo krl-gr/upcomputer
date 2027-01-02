@@ -183,6 +183,7 @@ export function HomeRouteScreen() {
       ).map((scope) => ({
         key: scope.key,
         label: scope.title,
+        offline: scope.offline,
       })),
     [projectScopes, threads],
   );
@@ -270,6 +271,16 @@ export function HomeRouteScreen() {
         onSelectPendingTask={openPendingTask}
         onDeletePendingTask={confirmDeletePendingTask}
         onNewThreadOnBranch={handleNewThreadOnBranch}
+        onNewThreadInGroup={(group, projectRef) =>
+          selectThreadRoute({
+            draft: {
+              requestId: uuidv4(),
+              environmentId: String(projectRef.environmentId),
+              projectId: String(projectRef.projectId),
+              group,
+            },
+          })
+        }
         onNewThreadInProject={(folderProject) => {
           const project = readNewThreadProject(folderProject);
           selectThreadRoute({
@@ -287,6 +298,7 @@ export function HomeRouteScreen() {
         pendingTasks={pendingTasks}
         projectGroupingMode={listOptions.projectGroupingMode}
         projects={projects}
+        projectScopes={projectScopes}
         projectSortOrder={listOptions.projectSortOrder}
         searchActive={searchActive}
         searchQuery={searchQuery}

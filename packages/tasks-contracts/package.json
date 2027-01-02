@@ -3,18 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./v1": {
-      "types": "./src/v1/index.ts",
-      "import": "./src/v1/index.ts"
-    },
-    "./v1/rpc": {
-      "types": "./src/v1/rpc.ts",
-      "import": "./src/v1/rpc.ts"
-    },
-    "./artifactDocument": {
-      "types": "./src/artifactDocument.ts",
-      "import": "./src/artifactDocument.ts"
-    }
+    "./v1": "./src/v1/index.ts",
+    "./v1/rpc": "./src/v1/rpc.ts",
+    "./artifactGuestPage": "./src/artifactGuestPage.ts",
+    "./artifactDocument": "./src/artifactDocument.ts"
   },
   "scripts": {
     "test": "vp test run --config ../../vite.config.ts --dir .",

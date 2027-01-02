@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   botMessagePreviewsAtom,
+  botStatusWordsAtom,
   saveMobilePreferences,
   usageLimitsShowUsedAtom,
 } from "../../state/preferences";
@@ -26,6 +27,7 @@ export function SettingsAppearanceRouteScreen() {
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
   const botMessagePreviews = useAtomValue(botMessagePreviewsAtom);
+  const botStatusWords = useAtomValue(botStatusWordsAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
@@ -60,6 +62,13 @@ export function SettingsAppearanceRouteScreen() {
             disabled={botMessagePreviews === null}
             value={botMessagePreviews === true}
             onValueChange={(value) => void savePreferences({ botMessagePreviews: value })}
+          />
+          <SettingsSwitchRow
+            label={gt`Status words on bot rows`}
+            subtitle={gt`Say what each bot in Chats is doing, such as Working or Completed, next to its name.`}
+            disabled={botStatusWords === null}
+            value={botStatusWords === true}
+            onValueChange={(value) => void savePreferences({ botStatusWords: value })}
           />
         </SettingsSection>
       </ScrollView>

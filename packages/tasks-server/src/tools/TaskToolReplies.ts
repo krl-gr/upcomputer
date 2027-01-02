@@ -1,3 +1,4 @@
+import { taskMarkdownLink } from "@t3tools/shared/taskLinks";
 import type { Task, TaskAgent } from "@t3tools/tasks-contracts/v1";
 
 import type { PersistTaskInput } from "../persistence/TaskRepository.ts";
@@ -20,6 +21,25 @@ function firstLine(text: string): string {
   const trimmed = line.trim();
   return trimmed.length > FIRST_LINE_LIMIT ? `${trimmed.slice(0, FIRST_LINE_LIMIT)}…` : trimmed;
 }
+
+/** As the thread tools say it of a thread. */
+export const NAME_BY_LINK = "In your reply, name a task by its `link`, verbatim, not its id.";
+
+/**
+ * A reading tool's reply. Claude can call task_get and task_search without loading their
+ * descriptions, so the reply says how to name a task too, first, where a clipped reply keeps it.
+ */
+export const readReply = <T extends object>(reply: T) => ({ note: NAME_BY_LINK, ...reply });
+
+/** The task with the link an agent names it by, next to its title. */
+export const linkedTask = <T extends Pick<Task, "id" | "title">>(
+  environmentId: string,
+  task: T,
+): T & { readonly link: string } => {
+  const { id, title } = task;
+  const named = { id, title, link: taskMarkdownLink({ environmentId, taskId: id, title }) };
+  return { ...named, ...task };
+};
 
 /** The task's fields this write changed, including ones the server set (a reopen, a claim). */
 export function changedTaskFields(before: Task, after: Task): ReadonlyArray<string> {
@@ -48,7 +68,7 @@ export function shortTaskReply(
     | "updatedAt"
     | "description"
     | "output"
-  >,
+  > & { readonly link?: string },
   changed?: ReadonlyArray<string>,
 ) {
   const shows = (field: string) => changed === undefined || changed.includes(field);
@@ -61,6 +81,7 @@ export function shortTaskReply(
     task: {
       id: task.id,
       title: task.title,
+      ...(task.link === undefined ? {} : { link: task.link }),
       status: task.status,
       audience: task.audience,
       kind: task.kind,

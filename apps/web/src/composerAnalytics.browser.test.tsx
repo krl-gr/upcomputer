@@ -110,7 +110,7 @@ async function pasteFile() {
   editor
     .element()
     .dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
-  await expect.element(page.getByText("jane.txt").first()).toBeVisible();
+  await expect.element(page.getByText(/jane\.txt/).first()).toBeVisible();
 }
 
 async function pressSend() {

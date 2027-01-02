@@ -1,7 +1,13 @@
 import { ASSISTANT_CITATION_MAX_ID_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { EnvironmentId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
-import { ArtifactId, artifactMarkdownLink, TaskId, TaskKind } from "@t3tools/tasks-contracts/v1";
+import {
+  ArtifactId,
+  artifactLinkFrom,
+  artifactMarkdownLink,
+  TaskId,
+  TaskKind,
+} from "@t3tools/tasks-contracts/v1";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { type DragEvent, type RefObject, useEffect, useEffectEvent } from "react";
@@ -107,12 +113,17 @@ export function composerArtifactDragProps(artifact: ComposerArtifactDragInput) {
 
 /**
  * What a dropped item puts in the message: a task's quote, or the link agents read an artifact by.
- * The link names no version, so the agent gets the latest one.
+ * The link names no version, so the agent gets the latest one, and names the computer
+ * only when it is not the chat's own.
  */
-export function formatComposerDragItem(item: ComposerDragItem): string | null {
-  return "taskId" in item
-    ? formatComposerTaskQuote(item)
-    : `${artifactMarkdownLink({ id: item.artifactId, version: null }, item.title)} `;
+export function formatComposerDragItem(
+  item: ComposerDragItem,
+  chatEnvironmentId: EnvironmentId,
+): string | null {
+  if ("taskId" in item) return formatComposerTaskQuote(item);
+  const { artifactId: id, environmentId } = item;
+  const link = artifactLinkFrom(chatEnvironmentId, { id, version: null, environmentId });
+  return `${artifactMarkdownLink(link, item.title)} `;
 }
 
 export function formatComposerTaskQuote(task: ComposerTaskDragData): string | null {

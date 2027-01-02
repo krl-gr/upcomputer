@@ -507,25 +507,4 @@ describe("SidebarCompactThreadRow layout", () => {
     await render([row()]);
     expect(badge()).not.toBeNull();
   });
-
-  it("tints a row in a tinted thread group like its heading, until it is dragged out", async () => {
-    await render([
-      rowProps({ variant: "outline", groupTint: "red", lastInGroup: true }),
-      rowProps({ thread: thread("second"), variant: "outline", groupTint: "red" }),
-      rowProps({
-        thread: thread("third"),
-        variant: "outline",
-        groupTint: "red",
-        dragInGroup: false,
-      }),
-      rowProps({ thread: thread("fourth"), variant: "outline" }),
-    ]);
-    const [last, member, dragged, untinted] = compactRows().map((row) => row.closest("li"));
-    expect(last?.className).toContain("before:bg-red-500/8");
-    expect(last?.className).toContain("before:rounded-b-md");
-    expect(member?.className).toContain("before:bg-red-500/8");
-    expect(member?.className).not.toContain("before:rounded-b-md");
-    expect(dragged?.className).not.toContain("before:bg-");
-    expect(untinted?.className).not.toContain("before:bg-");
-  });
 });

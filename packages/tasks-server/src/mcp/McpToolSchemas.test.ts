@@ -12,6 +12,7 @@ import {
 import { enumsGeminiRejects } from "../../../../apps/server/src/mcp/geminiToolSchema.testkit.ts";
 import { ArtifactMcpToolsLive } from "../artifacts/ArtifactMcpTools.ts";
 import { ArtifactService } from "../artifacts/ArtifactService.ts";
+import { RemoteArtifacts } from "../artifacts/RemoteArtifacts.ts";
 import { BotMcpToolsLive } from "../bots/BotMcpTools.ts";
 import { BotService } from "../bots/BotService.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
@@ -24,6 +25,7 @@ const layer = Layer.mergeAll(TaskMcpToolsLive, BotMcpToolsLive, ArtifactMcpTools
   Layer.provide(
     Layer.mergeAll(
       Layer.mock(ArtifactService)({ directory: () => "" }),
+      Layer.mock(RemoteArtifacts)({}),
       Layer.mock(BotService)({}),
       Layer.mock(TaskRepository)({}),
       Layer.mock(TaskToolService)({}),

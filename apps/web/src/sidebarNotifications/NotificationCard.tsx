@@ -21,7 +21,7 @@ const notificationButtonVariants = cva(
   },
 );
 
-/** The popover's action button; Button's variants are outlined or blue. */
+/** The popover's action button; Button's variants are outlined or raised. */
 export function NotificationButton({
   tone,
   ...props

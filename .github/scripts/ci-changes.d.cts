@@ -23,6 +23,7 @@ export function decide(
     test_server: boolean;
     rust: boolean;
     release_smoke: boolean;
+    ghostty: boolean;
     mobile_native: boolean;
   };
 };

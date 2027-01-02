@@ -14,15 +14,13 @@
     "./server/driver": "./src/server/driver.ts",
     "./server/errors": "./src/server/errors.ts",
     "./server/failure": "./src/server/failure.ts",
-    "./server/freeAgentSetup": {
-      "types": "./src/server/freeAgentSetup.ts",
-      "import": "./src/server/freeAgentSetup.ts"
-    },
+    "./server/freeAgentSetup": "./src/server/freeAgentSetup.ts",
     "./server/handoffBudget": "./src/server/handoffBudget.ts",
     "./server/IdAllocator": "./src/server/IdAllocator.ts",
     "./server/instanceEnvironment": "./src/server/instanceEnvironment.ts",
     "./server/instanceIdentity": "./src/server/instanceIdentity.ts",
     "./server/lazyAdapter": "./src/server/lazyAdapter.ts",
+    "./server/listenerOwner": "./src/server/listenerOwner.ts",
     "./server/maintenance": "./src/server/maintenance.ts",
     "./server/maintenanceResolver": "./src/server/maintenanceResolver.ts",
     "./server/managedProvider": "./src/server/managedProvider.ts",
@@ -41,16 +39,10 @@
     "./server/ProviderEventLoggers": "./src/server/ProviderEventLoggers.ts",
     "./server/ProviderHost": "./src/server/ProviderHost.ts",
     "./server/ProviderLatestVersions": "./src/server/ProviderLatestVersions.ts",
-    "./server/pullRequestAgentTools": {
-      "types": "./src/server/pullRequestAgentTools.ts",
-      "import": "./src/server/pullRequestAgentTools.ts"
-    },
+    "./server/pullRequestAgentTools": "./src/server/pullRequestAgentTools.ts",
     "./server/randomUuid": "./src/server/randomUuid.ts",
     "./server/runtimeInstructions": "./src/server/runtimeInstructions.ts",
-    "./server/userInstructions": {
-      "types": "./src/server/userInstructions.ts",
-      "import": "./src/server/userInstructions.ts"
-    },
+    "./server/userInstructions": "./src/server/userInstructions.ts",
     "./server/selectionTransition": "./src/server/selectionTransition.ts",
     "./server/snapshot": "./src/server/snapshot.ts",
     "./server/snapshotProbe": "./src/server/snapshotProbe.ts",

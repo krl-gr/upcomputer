@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { CursorAgentSdkRunnerError } from "./CursorAgentSdk.ts";
+import { cursorTurnFailure } from "./limitFailure.ts";
 import { cursorRunFailure, cursorSdkErrorReason } from "./runFailure.ts";
 import { loadCursorSdk } from "./sdk.ts";
 
@@ -31,25 +32,52 @@ describe("cursorRunFailure", () => {
   it.each([
     { message: "Usage limit for this model", code: "PRO_USER_USAGE_LIMIT" },
     { message: "Free requests used up", code: "FREE_USER_USAGE_LIMIT" },
-    { message: "Slow down", code: "RATE_LIMITED" },
-    { message: "Enable usage-based pricing to continue", code: "USAGE_PRICING_REQUIRED" },
-    { message: "[resource_exhausted] Rate limited during API key exchange.", code: undefined },
-  ])("recognizes the limit from Cursor's code or text: $code", (reason) => {
-    const failure = cursorRunFailure({ reason, model: "gpt-6-sol", class: "provider_error" });
+    { message: "Weekly usage limit reached.", code: "USAGE_PRICING_REQUIRED" },
+  ])("recognizes spent quota from Cursor's code or text: $code", (reason) => {
+    const { failure, ...rest } = cursorTurnFailure({
+      cause: reason,
+      message: reason.message,
+      model: "gpt-6-sol",
+      class: "provider_error",
+    });
+    expect(rest).toEqual({});
     expect(failure.class).toBe("usage_limit");
-    expect(failure.message).toMatch(/^Grok Build usage limit reached for gpt-6-sol\./);
-    expect(failure.message).toContain("Switch to another model or provider");
-    expect(failure.message).not.toContain("[resource_exhausted]");
+    expect(failure.message).toBe(
+      "Grok Build usage limit reached for gpt-6-sol. Switch to another model or provider to keep working now.",
+    );
     expect(failure.detail).toBe(reason.message);
-    expect(failure.code).toBe(reason.code ?? null);
+    expect(failure.code).toBe(reason.code);
+  });
+
+  it.each([
+    { message: "Slow down", code: "RATE_LIMITED" },
+    { message: "Unable to reach the model provider", code: "RESOURCE_EXHAUSTED" },
+  ])("says a passing rate limit will clear instead of a usage limit: $code", (reason) => {
+    expect(
+      cursorTurnFailure({
+        cause: reason,
+        message: reason.message,
+        model: "gpt-6-sol",
+        class: "provider_error",
+      }),
+    ).toMatchObject({
+      rateLimited: true,
+      failure: {
+        class: "provider_error",
+        message:
+          "Grok Build is busy or limiting requests right now. Wait a moment, then send the message again.",
+        detail: reason.message,
+      },
+    });
   });
 
   it("omits the model name for Auto", () => {
     expect(
       cursorRunFailure({
-        reason: { message: "", code: "PRO_USER_RATE_LIMIT_EXCEEDED" },
+        reason: { message: "" },
         model: "auto",
         class: "provider_error",
+        limit: "usage",
       }).message,
     ).toBe(
       "Grok Build usage limit reached. Switch to another model or provider to keep working now.",

@@ -212,6 +212,9 @@ describe("bot mentions", () => {
     });
     expect(route('@"Release helper" ship it')).toMatchObject({ kind: "send", bot: release });
     expect(route("Ask @Nova later")).toBeNull();
+    // Bots named inside a message are its subject, so it stays here with its attachments.
+    expect(route('Ask @Nova and @"Release helper" about this', true)).toBeNull();
+    expect(route("@Nova ask @Release helper")).toMatchObject({ kind: "send", bot: nova });
     expect(route("@Nova")).toEqual({ kind: "empty", bot: nova });
     expect(route("@Nova look at this", true)).toEqual({ kind: "attachments", bot: nova });
     // In the bot's own chat its name is ordinary text.
@@ -225,7 +228,7 @@ describe("bot mentions", () => {
       projectId: site,
     } as Partial<Bot>);
     const bots = [nova, twin, release];
-    const draft = `${botMentionText(twin, bots, thread)}deploy the site`;
+    const draft = `${botMentionText(twin, bots)}deploy the site`;
     expect(draft).toBe("@bot-nova-site deploy the site");
     expect(botMentionMessage({ draft, hasAttachments: false, bots, threadId: thread })).toEqual({
       kind: "send",
@@ -235,8 +238,14 @@ describe("bot mentions", () => {
     expect(
       botMentionMessage({ draft: "@Nova deploy", hasAttachments: false, bots, threadId: thread }),
     ).toEqual({ kind: "ambiguous", bot: nova });
-    expect(botMentionText(release, bots, thread)).toBe('@"Release helper" ');
-    // In the twin's own chat only one Nova is addressable, so the name is enough.
-    expect(botMentionText(nova, bots, twin.threadId)).toBe("@Nova ");
+    expect(
+      botMentionMessage({
+        draft: `@Nova ask ${botMentionText(twin, bots)}too`,
+        hasAttachments: false,
+        bots,
+        threadId: thread,
+      }),
+    ).toEqual({ kind: "ambiguous", bot: nova });
+    expect(botMentionText(release, bots)).toBe('@"Release helper" ');
   });
 });

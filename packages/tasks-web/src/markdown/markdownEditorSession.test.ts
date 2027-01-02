@@ -194,6 +194,7 @@ describe("links", () => {
     "https://up.computer",
     "HTTP://up.computer",
     "mailto:a@b.c",
+    "t3-citation://v1/environment-1/task/task-1",
     "#notes",
     "/docs",
     "a/b.md",

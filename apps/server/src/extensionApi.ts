@@ -43,7 +43,11 @@ export { ServerSettingsService } from "./serverSettings.ts";
 export { noteToolFailure } from "./mcp/noteToolFailure.ts";
 export { AnalyticsService, type TelemetryMilestone } from "./telemetry/AnalyticsService.ts";
 export { registerHeartbeatCounts } from "./telemetry/HeartbeatCounts.ts";
-export { registerTurnContextResolver, TurnContextRefusal } from "./orchestration-v2/TurnContext.ts";
+export {
+  registerMessageNote,
+  registerTurnContextResolver,
+  TurnContextRefusal,
+} from "./orchestration-v2/TurnContext.ts";
 export { registerThreadProjectMoveGate } from "./orchestration-v2/ThreadProjectMoveGate.ts";
 export { forkParked } from "./serverActivation.ts";
 export {
@@ -62,3 +66,6 @@ export * as PeerLinks from "./peer/PeerLinks.ts";
 export * as PeerMcpClient from "./peer/PeerMcpClient.ts";
 export { ProjectToolkit } from "./mcp/toolkits/project/tools.ts";
 export { RepositoryIdentityResolver } from "./project/RepositoryIdentityResolver.ts";
+export * as PayloadSigner from "./auth/PayloadSigner.ts";
+export { CloudManagedEndpointRuntime } from "./cloud/ManagedEndpointRuntime.ts";
+export { eventStreamResponse } from "./eventStreamResponse.ts";

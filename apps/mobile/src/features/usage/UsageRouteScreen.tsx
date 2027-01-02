@@ -1,11 +1,13 @@
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { USAGE_CONTRACT_VERSION, type UsageProviderKind } from "@t3tools/contracts/usage";
-import { type RouteProp, useIsFocused, useRoute } from "@react-navigation/native";
+import { type RouteProp, useIsFocused, useNavigation, useRoute } from "@react-navigation/native";
 import { toggleUsageProvider } from "@t3tools/client-runtime/state/usage";
 import {
   updatingProvidersLabel,
@@ -46,7 +48,7 @@ import {
 } from "gt-react-native";
 import { WORKSPACE_TAB_LABELS } from "../layout/workspace/navigation-tabs";
 import { use, useRef, useState, type ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -64,6 +66,7 @@ import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { environmentPresentations } from "../../state/presentation";
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
+import { useWrappedUnopened } from "../../state/wrapped-notice";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { usageAxisDayLabel, usageAxisHourLabel } from "./usageAxisLabels";
 import type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
@@ -117,6 +120,33 @@ const WIDE_CHART_HEIGHT = 260;
 const WIDE_WIDTH = 600;
 const MAX_CONTENT_WIDTH = 1080;
 const providerLabel = (provider: UsageProviderKind) => PROVIDER_LABEL[provider];
+
+function WrappedEntry() {
+  const gt = useGT();
+  const navigation = useNavigation();
+  const isWrappedUnopened = useWrappedUnopened();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={gt`Open Wrapped 2026`}
+      onPress={() => (navigation as { navigate: (name: string) => void }).navigate("Wrapped")}
+      className="flex-row items-center justify-between rounded-[24px] border-continuous bg-grouped-card px-4 py-3.5 active:opacity-80"
+    >
+      <View className="flex-1 gap-0.5 pr-3">
+        <View className="flex-row items-center gap-1.5">
+          <Text className="text-xs font-t3-semibold text-primary-text">
+            <T>Wrapped 2026</T>
+          </Text>
+          {isWrappedUnopened ? <View className="size-2 rounded-full bg-primary" /> : null}
+        </View>
+        <Text className="text-base font-t3-medium text-foreground">
+          <T>See your year across connected machines</T>
+        </Text>
+      </View>
+      <SymbolView name="chevron.right" size={13} tintColorClassName="accent-foreground-tertiary" />
+    </Pressable>
+  );
+}
 
 export function UsageRouteScreen(props: {
   readonly workspace?: boolean;
@@ -336,6 +366,7 @@ function UsageScreen(props: {
           }
         >
           <View className="w-full gap-4 self-center" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
+            {UPCOMPUTER_PRODUCT_FLAGS.wrapped ? <WrappedEntry /> : null}
             {wide ? (
               <View
                 className={cn("flex-row items-center gap-3", centersLimits && "w-1/2 self-center")}

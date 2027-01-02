@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import java.net.URL
 import java.util.concurrent.Executors
 
@@ -50,6 +51,8 @@ internal object T3ChipIcons {
 
   private fun decodeLocal(context: Context, uri: String): Bitmap? = runCatching {
     when {
+      uri.startsWith("data:") -> Base64.decode(uri.substringAfter(','), Base64.DEFAULT)
+        .let { BitmapFactory.decodeByteArray(it, 0, it.size) }
       uri.startsWith("/") -> BitmapFactory.decodeFile(uri)
       uri.startsWith("file:") -> Uri.parse(uri).path?.let(BitmapFactory::decodeFile)
       else -> context.resources.getIdentifier(uri, "drawable", context.packageName)

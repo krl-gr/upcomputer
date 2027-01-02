@@ -40,7 +40,7 @@ import {
 } from "~/sidebarProjectGrouping";
 import { useProjects } from "~/state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "~/state/environments";
-import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
+import { ProjectEnvironmentBadge, ProjectOfflineLabel } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { isProjectPinShortcut, ProjectPinButton } from "../ProjectPinButton";
 import { useSortedProjectGroups } from "../CommandPaletteLookups";
@@ -312,6 +312,7 @@ export function DraftHeroHeadline({
       <TriageDraftHero
         machineLabel={environment?.label ?? null}
         serverVersion={environment?.serverConfig?.environment.serverVersion ?? null}
+        connected={environment?.connection.phase === "connected"}
       />
     );
   }
@@ -553,7 +554,7 @@ function DraftHeroProjectPicker({
             if (group && canPinProjectGroup(group) && isProjectPinShortcut(event, keybindings)) {
               event.preventDefault();
               event.stopPropagation();
-              toggleProjectGroupPin(group);
+              if (!event.repeat) toggleProjectGroupPin(group);
             }
           }}
         />
@@ -599,6 +600,7 @@ function DraftHeroProjectPicker({
                 <SharedTooltipTrigger
                   render={<span className="min-w-0 flex-1 text-sm" />}
                   label={label}
+                  clickThrough
                 >
                   <DraftProjectName value={label} />
                 </SharedTooltipTrigger>
@@ -610,6 +612,7 @@ function DraftHeroProjectPicker({
                     onToggle={() => toggleProjectGroupPin(entry.group)}
                   />
                 ) : null}
+                {entry?.group.offline ? <ProjectOfflineLabel /> : null}
                 {entry && showProjectEnvironments ? (
                   <ProjectEnvironmentBadge
                     group={entry.group}

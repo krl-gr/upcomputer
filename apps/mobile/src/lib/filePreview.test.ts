@@ -70,6 +70,7 @@ vi.mock("../features/read-aloud/playback", () => ({
     subscribe: () => () => {},
     isReading: () => false,
     stop: vi.fn(),
+    stopMatching: vi.fn(),
   },
 }));
 vi.mock("expo-audio", () => ({
@@ -118,6 +119,8 @@ vi.mock("react-native", () => ({
     ),
 }));
 vi.mock("../components/PierreEntryIcon", () => ({ PierreEntryIcon: () => null }));
+// The feed asks which bots a message names; these messages name none.
+vi.mock("../features/bots/botChips", () => ({ useBotChips: () => [] }));
 vi.mock("../components/ui/AppText", () => ({
   AppText: ({ children }: { children?: ReactNode }) => createElement("span", null, children),
 }));
@@ -201,13 +204,16 @@ vi.mock("../state/session", () => ({
 vi.mock("../state/atom-registry", () => ({ appAtomRegistry: {} }));
 vi.mock("../state/threads", () => ({ environmentThreadShells: {}, threadEnvironment: {} }));
 vi.mock("../features/threads/useThreadChipIcons", () => ({ useThreadChipIcons: () => new Map() }));
-vi.mock("../state/entities", () => ({
+vi.mock("../features/threads/useLiveThreadLinkLabels", () => ({
   useLiveThreadLinkLabels: (text: string) => text,
+}));
+vi.mock("../state/entities", () => ({
   useEnvironmentPreviewTunnelOff: () => false,
 }));
 vi.mock("../state/peerLinks", () => ({ useLinkedEnvironments: () => new Map() }));
 vi.mock("../features/threads/useOpenThreadLink", () => ({ useOpenThreadLink: () => vi.fn() }));
 vi.mock("../features/artifacts/openArtifact", () => ({ useOpenArtifactLink: () => () => false }));
+vi.mock("../features/tasks/openTask", () => ({ useOpenTaskLink: () => () => false }));
 vi.mock("../features/threads/HandoffRequestCard", () => ({ HandoffRequestCard: () => null }));
 vi.mock("../features/bots/botsData", () => ({ useThreadBot: () => null }));
 vi.mock("../state/use-thread-selection", () => ({
@@ -234,6 +240,7 @@ vi.mock("../native/SelectableMarkdownText", () => ({
       embeds.map(([, alt, href], index) =>
         createElement(
           Fragment,
+          // oxlint-disable-next-line react/no-array-index-key -- the mock's embeds never reorder
           { key: index },
           props.renderImage?.({ href: href!, alt: alt!, title: null }),
         ),

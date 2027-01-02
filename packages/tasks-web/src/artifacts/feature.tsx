@@ -9,11 +9,17 @@ import { ARTIFACT_TAB_FAMILY, artifactTabTitles } from "./artifactTabs.ts";
 const LazyArtifactAutoOpen = lazy(() =>
   import("./ui/ArtifactAutoOpen.tsx").then((module) => ({ default: module.ArtifactAutoOpen })),
 );
+const LazyArtifactShareDialogHost = lazy(() =>
+  import("./guest/ArtifactShareDialog.tsx").then((module) => ({
+    default: module.ArtifactShareDialogHost,
+  })),
+);
 
-function AutoOpen() {
+function Coordinator() {
   return (
     <Suspense fallback={null}>
       <LazyArtifactAutoOpen />
+      <LazyArtifactShareDialogHost />
     </Suspense>
   );
 }
@@ -23,7 +29,7 @@ export const ARTIFACTS_WEB_FEATURE = defineExperimentalWebFeature({
   // Features sort by id: this one puts Artifacts after the task surfaces in the panel's + menu.
   id: "upcomputer.tasks.web.artifacts",
   version: 1,
-  coordinator: AutoOpen,
+  coordinator: Coordinator,
   rightPanelSurfaces: [
     {
       id: "artifacts",

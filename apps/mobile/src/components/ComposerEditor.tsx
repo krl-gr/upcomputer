@@ -6,6 +6,7 @@ import {
 } from "@t3tools/client-runtime/secret-request";
 import * as Dialog from "./ui/Dialog";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { ComposerContextId } from "@t3tools/contracts/composerContext";
 import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -52,6 +53,7 @@ import { enrichedModelDetails, enrichedModelReference } from "../lib/enrichedLin
 import { useModelMentions } from "../state/model-mentions";
 import { mobilePreferencesAtom } from "../state/preferences";
 import { useOpenArtifact } from "../features/artifacts/openArtifact";
+import { useBotChips } from "../features/bots/botChips";
 import { useOpenThreadLink } from "../features/threads/useOpenThreadLink";
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { ComposerContextSheet } from "./ComposerContextSheet";
@@ -71,6 +73,8 @@ export type ComposerEditorProps = NativeComposerEditorProps & {
   readonly chatKey?: string | null;
   readonly hidden?: boolean;
   readonly environmentId?: EnvironmentId;
+  /** The thread the draft is for; unset for a new one. */
+  readonly threadRef?: ScopedThreadRef | null;
   readonly onOpenMention?: (path: string) => void;
   readonly onOpenAttachment?: (attachment: ComposerDocumentAttachment) => void;
   readonly chipsInert?: boolean;
@@ -84,6 +88,7 @@ export function ComposerEditor({
   chatKey = null,
   hidden,
   environmentId,
+  threadRef = null,
   onOpenMention,
   onOpenAttachment,
   chipsInert,
@@ -130,6 +135,7 @@ export function ComposerEditor({
   const selected = opened && opened.generation === readResetGeneration() ? opened : null;
   const linkedEnvironments = useLinkedEnvironments(environmentId ?? null);
   const models = useModelMentions(environmentId ?? draft.project?.environmentId, props.value);
+  const bots = useBotChips(environmentId, props.value);
   const contextImports = useAtomValue(composerContextImportsAtom);
   const importing = draftKey ? contextImports[draftKey] === true : false;
   const pasteContext = async (
@@ -173,6 +179,7 @@ export function ComposerEditor({
           draftKey,
           { ...result, context: { ...result.context, records } },
           insertion,
+          operation.addition,
         )
       ) {
         Dialog.alert(
@@ -319,6 +326,7 @@ export function ComposerEditor({
         {...props}
         ref={editorRef}
         models={models}
+        bots={bots}
         enterBehavior={props.enterBehavior ?? preferredEnterBehavior}
         onChangeText={changeText}
         readResetGeneration={readResetGeneration}
@@ -332,6 +340,7 @@ export function ComposerEditor({
             onInertChipPress?.();
             return;
           }
+          if (bots.some((bot) => bot.source === selection.source)) return;
           const path = composerMentionPath(selection.source, draft.context);
           if (path && onOpenMention) {
             onOpenMention(path);
@@ -382,6 +391,7 @@ export function ComposerEditor({
       {selectedCitation ? (
         <AssistantCitationSheet
           citation={selectedCitation}
+          threadRef={threadRef}
           onShown={leaveEditor}
           onClose={closeQuote}
           onRemove={removeSelected}

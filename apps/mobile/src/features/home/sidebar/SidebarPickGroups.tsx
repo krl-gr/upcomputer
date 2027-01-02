@@ -230,7 +230,6 @@ export function SidebarProjectsGroup(props: {
             return (
               <ThreadSwipeable
                 key={key}
-                dormant={false}
                 threadKey={`project:${key}`}
                 backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
                 compactActions

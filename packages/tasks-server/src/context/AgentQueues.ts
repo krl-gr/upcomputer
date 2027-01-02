@@ -20,7 +20,8 @@ const MAX_TASKS_PER_STATUS = 500;
 /**
  * An enabled agent that can start on the project's tasks, as task_context
  * lists it. queue counts the unarchived tasks that carry all of its startTags
- * and that it may take (`agentMayTakeTask`), per start status and In Progress; inProgress names the In Progress ones. An
+ * and that it may take (`agentMayTakeTask`), per start status and In Progress; inProgress names the In Progress ones,
+ * each with the link an agent mentions it by. An
  * agent with startRunStatuses starts on failed runs, not on a queue. active
  * names the tasks its active runs hold in any status, so a run that started
  * on a To Do task of a tag-only agent shows it busy before In Progress.
@@ -34,9 +35,16 @@ export interface AgentQueue {
   readonly startTags: ReadonlyArray<string>;
   readonly startRunStatuses?: ReadonlyArray<string>;
   readonly queue?: Readonly<Record<string, number>>;
-  readonly inProgress?: ReadonlyArray<string>;
-  readonly active?: ReadonlyArray<string>;
+  readonly inProgress?: ReadonlyArray<QueuedTask>;
+  readonly active?: ReadonlyArray<QueuedTask>;
 }
+
+interface QueuedTask {
+  readonly id: string;
+  readonly link: string;
+}
+
+type LinkTask = (task: Pick<Task, "id" | "title">) => QueuedTask;
 
 /** The statuses whose tasks agentQueues needs, one spelling each: search ignores case. */
 export function queueStatuses(agents: ReadonlyArray<TaskAgent>): ReadonlyArray<string> {
@@ -48,12 +56,16 @@ export function queueStatuses(agents: ReadonlyArray<TaskAgent>): ReadonlyArray<s
 export function agentQueues(
   agents: ReadonlyArray<TaskAgent>,
   tasks: ReadonlyArray<Task>,
-  activeRuns: ReadonlyArray<Pick<TaskAgentRun, "agentId" | "taskId">>,
+  active: ReadonlyArray<{ readonly agentId: TaskAgentRun["agentId"]; readonly task: Task }>,
+  link: LinkTask,
 ): ReadonlyArray<AgentQueue> {
+  const named = (queued: ReadonlyArray<Task>) =>
+    [...new Map(queued.map((task) => [task.id, task])).values()].map((task) => {
+      const { id, link: taskLink } = link(task);
+      return { id, link: taskLink };
+    });
   return agents.map((agent) => {
-    const active = [
-      ...new Set(activeRuns.filter((run) => run.agentId === agent.id).map((run) => run.taskId)),
-    ];
+    const held = named(active.filter((run) => run.agentId === agent.id).map((run) => run.task));
     const base = {
       id: agent.id,
       name: agent.name,
@@ -62,7 +74,7 @@ export function agentQueues(
       startStatuses: agent.startStatuses,
       startTags: agent.startTags,
     };
-    const activeField = active.length > 0 ? { active } : {};
+    const activeField = held.length > 0 ? { active: held } : {};
     if (agent.startRunStatuses.length > 0) {
       return { ...base, startRunStatuses: agent.startRunStatuses, ...activeField };
     }
@@ -80,9 +92,7 @@ export function agentQueues(
         mine.filter((task) => sameTaskStatus(task.status, status)).length,
       ]),
     );
-    const inProgress = mine
-      .filter((task) => sameTaskStatus(task.status, IN_PROGRESS))
-      .map((task) => task.id);
+    const inProgress = named(mine.filter((task) => sameTaskStatus(task.status, IN_PROGRESS)));
     return { ...base, queue, ...(inProgress.length > 0 ? { inProgress } : {}), ...activeField };
   });
 }
@@ -94,6 +104,7 @@ export function agentQueues(
 export const projectAgentQueues = Effect.fn("AgentQueues.projectAgentQueues")(function* (
   repository: TaskRepositoryShape,
   projectId: ProjectId,
+  link: LinkTask,
 ) {
   const enabled = yield* repository.searchAgents({ projectId, enabled: true, limit: 500 });
   const agents = enabled.slice(0, MAX_AGENTS);
@@ -109,16 +120,22 @@ export const projectAgentQueues = Effect.fn("AgentQueues.projectAgentQueues")(fu
   const held = yield* Effect.forEach(new Set(runs.map((run) => run.taskId)), (id) =>
     repository.getById({ id }),
   );
-  const projectTaskIds = new Set(
+  const projectTasks = new Map(
     held.flatMap((task) =>
-      Option.isSome(task) && task.value.projectId === projectId ? [task.value.id] : [],
+      Option.isSome(task) && task.value.projectId === projectId
+        ? [[task.value.id, task.value] as const]
+        : [],
     ),
   );
   return {
     agents: agentQueues(
       agents,
       tasks.flat(),
-      runs.filter((run) => projectTaskIds.has(run.taskId)),
+      runs.flatMap(({ agentId, taskId }) => {
+        const task = projectTasks.get(taskId);
+        return task === undefined ? [] : [{ agentId, task }];
+      }),
+      link,
     ),
     ...(enabled.length > agents.length ? { agentsOmitted: enabled.length - agents.length } : {}),
   };

@@ -12,6 +12,7 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import { plaintextStorageQuestion } from "@t3tools/client-runtime/provider-sign-in";
 import { vendorInstallerNote } from "@t3tools/client-runtime/provider-install";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
 import type * as Atom from "effect/reactivity/Atom";
@@ -44,7 +45,10 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { waitForQuerySettled } from "../../state/waitForQuerySettled";
 import { CommandBlock } from "../CommandBlock";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
-import { ProviderAuthCredentialsForm } from "../settings/ProviderAuthenticationSection";
+import {
+  ProviderAuthCredentialsForm,
+  ProviderAuthPlaintextChoice,
+} from "../settings/ProviderAuthenticationSection";
 import { readProviderAuthCallbackMode } from "../settings/providerSignInRouting";
 import { Button, InlineButton } from "../ui/button";
 import { Input } from "../ui/input";
@@ -511,12 +515,13 @@ function openSignInPage(url: string) {
 const megabytes = (bytes: number) => Math.round(bytes / 1_000_000);
 
 /**
- * A first-class agent's row on the Welcome page. Closed, it is one line with a status and an
+ * A guided agent's row on the Welcome page. Closed, it is one line with a status and an
  * action. Open, it lists the numbered steps to set the agent up, with one main action on the
  * current step.
  */
 export function SetupAgentRow({
   environmentId,
+  environmentLabel,
   provider,
   settings,
   phase,
@@ -531,6 +536,7 @@ export function SetupAgentRow({
   settingsLink,
 }: {
   readonly environmentId: EnvironmentId;
+  readonly environmentLabel: string;
   readonly provider: ServerProvider;
   readonly settings: ComputerSettings | null | undefined;
   readonly phase: WelcomeSetupStep;
@@ -622,6 +628,7 @@ export function SetupAgentRow({
     <OpenAgentSetup
       key={auth?.flowId ?? "no-flow"}
       environmentId={environmentId}
+      environmentLabel={environmentLabel}
       provider={provider}
       phase={phase}
       install={install}
@@ -647,6 +654,7 @@ function InstallProgressText({ install }: { readonly install: ProviderInstallSta
 // Keyed by the sign-in flow, so what the user did on one sign-in never carries to the next.
 function OpenAgentSetup({
   environmentId,
+  environmentLabel,
   provider,
   phase,
   install,
@@ -660,6 +668,7 @@ function OpenAgentSetup({
   onOpenTerminal,
 }: {
   readonly environmentId: EnvironmentId;
+  readonly environmentLabel: string;
   readonly provider: ServerProvider;
   readonly phase: WelcomeSetupStep;
   readonly install: ProviderInstallState | null;
@@ -729,6 +738,7 @@ function OpenAgentSetup({
               step={step}
               status={index < current ? "done" : index === current ? "current" : "todo"}
               environmentId={environmentId}
+              environmentLabel={environmentLabel}
               provider={provider}
               install={install}
               auth={auth}
@@ -812,6 +822,7 @@ function StepBody({
   step,
   status,
   environmentId,
+  environmentLabel,
   provider,
   install,
   auth,
@@ -828,6 +839,7 @@ function StepBody({
   readonly step: AgentSetupStep;
   readonly status: StepStatus;
   readonly environmentId: EnvironmentId;
+  readonly environmentLabel: string;
   readonly provider: ServerProvider;
   readonly install: ProviderInstallState | null;
   readonly auth: ProviderAuthState | null;
@@ -1139,7 +1151,12 @@ function StepBody({
     }
     case "pasteCode": {
       const host = step.host ?? gt`the sign-in page`;
-      const title = <StepTitle done={done}>{gt`Paste the code`}</StepTitle>;
+      const redirect = provider.driver === "codex" && step.via.type === "complete";
+      const title = (
+        <StepTitle done={done}>
+          {redirect ? gt`Paste the URL from the sign-in tab` : gt`Paste the code`}
+        </StepTitle>
+      );
       if (!current || flowId === null) return title;
       const via = step.via;
       const submit = (code: string) =>
@@ -1161,7 +1178,13 @@ function StepBody({
       return (
         <>
           {title}
-          <StepText>{gt`${{ host }} shows a code when you finish. Paste it here.`}</StepText>
+          <StepText>
+            {redirect ? (
+              <T>If the final localhost page does not load, paste its full URL here.</T>
+            ) : (
+              gt`${{ host }} shows a code when you finish. Paste it here.`
+            )}
+          </StepText>
           {via.type === "respond" && via.fields.length !== 1 ? (
             <ProviderAuthCredentialsForm
               fields={via.fields}
@@ -1183,7 +1206,9 @@ function StepBody({
             />
           ) : (
             <CodeForm
-              placeholder={gt`Code from ${{ host }}`}
+              placeholder={
+                redirect ? gt`Paste the URL from the sign-in tab` : gt`Code from ${{ host }}`
+              }
               disabled={disabled || auth?.phase === "verifying"}
               onSubmit={submit}
             />
@@ -1265,6 +1290,37 @@ function StepBody({
             }
           />
           <StepActions>{otherWays}</StepActions>
+          {errorLine}
+        </>
+      );
+    }
+    case "plaintextStorage": {
+      const title = <StepTitle done={done}>{gt`Save your sign-in`}</StepTitle>;
+      if (!current || flowId === null) return title;
+      const question = m(plaintextStorageQuestion(name, environmentLabel));
+      return (
+        <>
+          {title}
+          <StepText dir={textDirection(question)}>{question}</StepText>
+          <StepActions>
+            <ProviderAuthPlaintextChoice
+              size="xs"
+              disabled={disabled}
+              onChoose={(allow) =>
+                void send(() =>
+                  respond({
+                    environmentId,
+                    input: {
+                      instanceId,
+                      flowId,
+                      interactionId: step.interactionId,
+                      response: { type: "plaintextStorage", allow },
+                    },
+                  }),
+                )
+              }
+            />
+          </StepActions>
           {errorLine}
         </>
       );

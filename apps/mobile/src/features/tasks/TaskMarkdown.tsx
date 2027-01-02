@@ -16,6 +16,7 @@ import {
   SelectableMarkdownText,
   type MarkdownImageRenderer,
 } from "../../native/SelectableMarkdownText";
+import type { SelectableMarkdownTextProps } from "../../native/SelectableMarkdownText.types";
 import { useMarkdownImageSource } from "../../native/useMarkdownImageSource";
 import { useOpenArtifactLink } from "../artifacts/openArtifact";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
@@ -25,6 +26,7 @@ import {
   ThreadMarkdownImageUnavailable,
   ThreadMarkdownImageView,
 } from "../threads/ThreadMarkdownImage";
+import { useOpenTaskLink } from "./openTask";
 
 /**
  * A task's description or output, rendered like a markdown file in its project. A task has no
@@ -36,7 +38,7 @@ export function TaskMarkdown(props: {
   /** The task's project folder; null while the project is unknown on this device. */
   readonly cwd: string | null;
   /** Adds Cite to the menu of selected text. */
-  readonly onCiteText?: ((text: string) => void) | undefined;
+  readonly onCiteText?: SelectableMarkdownTextProps["onCiteText"] | undefined;
 }) {
   const gt = useGT();
   const navigation = useNavigation();
@@ -83,6 +85,7 @@ export function TaskMarkdown(props: {
     );
   };
   const openArtifactLink = useOpenArtifactLink(props.environmentId, null);
+  const openTaskLink = useOpenTaskLink();
   const openFile = (href: string) => {
     const preview = resolveMarkdownMediaPreview(href, context);
     if (preview && preview.kind !== "file" && preview.kind !== "video") {
@@ -108,7 +111,7 @@ export function TaskMarkdown(props: {
         onCiteText={props.onCiteText}
         fileEmbedLabel={(href) => markdownFileEmbedLabel(href, context, false)}
         onLinkPress={(href) => {
-          if (!openArtifactLink(href) && !openFile(href))
+          if (!openArtifactLink(href) && !openTaskLink(href) && !openFile(href))
             void tryOpenExternalUrl(href, "markdown-link");
         }}
         renderImage={renderImage}

@@ -31,6 +31,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as DesktopBackendRecoveryProcess from "./DesktopBackendRecoveryProcess.ts";
 import * as DesktopHomeOwner from "./DesktopHomeOwner.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
+import * as DesktopLifecycle from "../app/DesktopLifecycle.ts";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopState from "../app/DesktopState.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
@@ -41,6 +42,7 @@ import * as DesktopWindow from "../window/DesktopWindow.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronApp from "../electron/ElectronApp.ts";
+import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import * as ElectronShell from "../electron/ElectronShell.ts";
 import { m } from "../i18n/messages.ts";
 
@@ -156,6 +158,8 @@ export const layer = Layer.effect(
     const desktopWindow = yield* DesktopWindow.DesktopWindow;
     const electronDialog = yield* ElectronDialog.ElectronDialog;
     const electronApp = yield* ElectronApp.ElectronApp;
+    const electronWindow = yield* ElectronWindow.ElectronWindow;
+    const lifecycle = yield* DesktopLifecycle.DesktopLifecycle;
     const appSettings = yield* DesktopAppSettings.DesktopAppSettings;
     const { primaryBackendStartup, databaseMigrationProgress } = yield* DesktopState.DesktopState;
     const recovery = yield* makeRecovery;
@@ -166,6 +170,8 @@ export const layer = Layer.effect(
     const homeOwnerContext = yield* Effect.context<
       FileSystem.FileSystem | Path.Path | DesktopEnvironment.DesktopEnvironment
     >();
+    const lifecycleContext =
+      yield* Effect.context<DesktopLifecycle.DesktopLifecycleRuntimeServices>();
 
     const updateMarkerPath = environment.path.join(
       environment.baseDir,
@@ -258,6 +264,25 @@ export const layer = Layer.effect(
       },
     );
 
+    const offerTurnOffLocalEnvironment = Effect.fn("desktop.backendPool.offerTurnOff")(
+      function* () {
+        const mainWindow = Option.getOrUndefined(yield* electronWindow.main);
+        if (mainWindow !== undefined) yield* electronWindow.reveal(mainWindow);
+        const { response } = yield* electronDialog.showMessageBox(
+          DesktopHomeOwner.serviceOwnedHomePrompt(),
+          mainWindow,
+        );
+        if (response !== DesktopHomeOwner.TURN_OFF_LOCAL_ENVIRONMENT_RESPONSE) {
+          yield* electronApp.quit;
+          return;
+        }
+        yield* appSettings.setLocalEnvironmentEnabled(false);
+        yield* lifecycle
+          .relaunch("localEnvironmentEnabled=false")
+          .pipe(Effect.provideContext(lifecycleContext));
+      },
+    );
+
     // A forced quit can leave this app's own server running, holding the data
     // folder. Offer to stop exactly that process; anything else (the background
     // service, another copy) only gets an explanation.
@@ -275,15 +300,32 @@ export const layer = Layer.effect(
                 process.execPath,
               );
         if (orphanPid === null) {
-          const message =
-            run.runningDistro === undefined
-              ? DesktopHomeOwner.homeOwnedMessage(
-                  yield* DesktopHomeOwner.readLiveHomeOwner().pipe(
-                    Effect.provideContext(homeOwnerContext),
-                  ),
-                  environment.baseDir,
-                )
-              : DesktopHomeOwner.wslHomeOwnedMessage(run.wslT3Home ?? null);
+          let message: string;
+          if (run.runningDistro === undefined) {
+            const owner = yield* DesktopHomeOwner.awaitLiveHomeOwner();
+            // Services older than 0.0.35 do not hold the lock, and only uninstalling them helps.
+            if (
+              Option.isSome(owner) &&
+              owner.value.serviceManaged === true &&
+              (yield* DesktopHomeOwner.isHomeOwnershipLocked())
+            ) {
+              const answered = yield* offerTurnOffLocalEnvironment().pipe(
+                Effect.as(true),
+                Effect.catch((error) =>
+                  logBackendPoolWarning(
+                    "failed to turn off local environment for running service",
+                    {
+                      error: error.message,
+                    },
+                  ).pipe(Effect.as(false)),
+                ),
+              );
+              if (answered) return;
+            }
+            message = DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir);
+          } else {
+            message = DesktopHomeOwner.wslHomeOwnedMessage(run.wslT3Home ?? null);
+          }
           yield* electronDialog.showErrorBox(
             m(msg("This Up.computer home is unavailable")),
             message,
@@ -315,6 +357,7 @@ export const layer = Layer.effect(
         yield* electronApp.relaunch({});
         yield* electronApp.exit(0);
       },
+      Effect.provideContext(homeOwnerContext),
     );
 
     // While the server is down the window can't show anything, so a crash loop
@@ -349,7 +392,6 @@ export const layer = Layer.effect(
         }
       },
     );
-
     const primary = yield* DesktopBackendManager.makeBackendInstance({
       id: DesktopBackendManager.PRIMARY_INSTANCE_ID,
       // Resolve lazily: startup loads persisted settings after pool initialization.

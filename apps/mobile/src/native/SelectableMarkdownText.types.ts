@@ -1,3 +1,6 @@
+import type { AppLinkContext } from "@t3tools/client-runtime/app-links";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 export interface NativeMarkdownTextStyle {
   readonly selectionColor?: string;
   readonly selectionHandleColor?: string;
@@ -36,6 +39,14 @@ export interface SelectableMarkdownModel {
   readonly iconUrl?: string | undefined;
 }
 
+/** A bot named with `@`; `source` is the exact text that names it. */
+export interface SelectableMarkdownBot {
+  readonly source: string;
+  readonly label: string;
+  readonly threadId: ThreadId;
+  readonly iconUri: string;
+}
+
 export interface MarkdownImageRequest {
   readonly href: string;
   readonly alt: string | null;
@@ -68,18 +79,31 @@ export interface MarkdownLinkCustomization {
   readonly color?: string;
   readonly label?: string;
   readonly icon?: import("react-native").ImageSourcePropType;
-  readonly chip?: { readonly accent?: string; readonly tintsIcon: boolean };
+  readonly chip?: {
+    readonly accent?: string;
+    readonly tintsIcon: boolean;
+    /** Draws the chip on a soft capsule. */
+    readonly capsule?: boolean;
+  };
 }
 
 export interface SelectableMarkdownTextProps {
   readonly markdown: string;
+  /** The thread the text shows in, where its quotes look for their reply first. */
+  readonly threadRef?: ScopedThreadRef | null;
   readonly userMessage?: boolean;
   readonly textStyle: NativeMarkdownTextStyle;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly models?: ReadonlyArray<SelectableMarkdownModel>;
+  readonly bots?: ReadonlyArray<SelectableMarkdownBot>;
+  readonly onBotPress?: (bot: SelectableMarkdownBot) => void;
   readonly preserveSoftBreaks?: boolean;
   readonly onLinkPress?: (href: string) => void;
-  readonly onCiteText?: (text: string) => void;
+  /** `selection` is missing until the view has reported the text it shows. */
+  readonly onCiteText?: (
+    text: string,
+    selection?: import("../lib/assistantCitationSelection").ShownTextSelection,
+  ) => void;
   readonly onCopyThought?: () => void;
   /** Adds Read from here to the selection menu; `start` is where it starts in its block. */
   readonly onReadFromSelection?: (selection: {
@@ -93,6 +117,7 @@ export interface SelectableMarkdownTextProps {
   readonly renderImage?: MarkdownImageRenderer;
   readonly fileEmbedLabel?: (href: string, standalone: boolean) => string | null;
   readonly localFileLinks?: boolean;
+  readonly appLinkContext?: AppLinkContext;
   /** The host's `windowsDrivePaths` capability; `false` leaves inline `C:\x` as code. */
   readonly windowsDrivePaths?: boolean;
   readonly resolveImageSource?: MarkdownImageSourceResolver;
@@ -119,5 +144,5 @@ export interface SelectableMarkdownTextProps {
   readonly marginTop?: number;
   readonly marginBottom?: number;
   readonly writingDirection?: "ltr" | "rtl";
-  readonly textAlign?: "left" | "right";
+  readonly textAlign?: "left" | "center" | "right";
 }

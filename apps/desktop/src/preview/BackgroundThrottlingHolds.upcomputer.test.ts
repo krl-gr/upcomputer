@@ -1,4 +1,5 @@
 import * as NodeEvents from "node:events";
+import type * as Electron from "electron";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { holdBackgroundThrottlingOff } from "../window/backgroundThrottling.ts";
@@ -17,6 +18,8 @@ function makeContents(input: { throttled?: boolean; host?: unknown } = {}) {
     isDestroyed: () => false,
     getBackgroundThrottling: () => throttled,
     setBackgroundThrottling,
+    mainFrame: { isDestroyed: () => false, visibilityState: "visible" } as Electron.WebFrameMain,
+    send: () => {},
   });
   return { contents, calls: setBackgroundThrottling.mock.calls, guest: contents as never };
 }

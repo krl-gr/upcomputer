@@ -65,6 +65,7 @@ import {
 } from "./TaskAgentService.ts";
 import { BotService } from "../bots/BotService.ts";
 import { InstructionUpdatesService } from "../instructionUpdates/InstructionUpdatesService.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const directories: string[] = [];
 const project = ProjectId.make("project-1");
@@ -1342,6 +1343,7 @@ test("task_create with a tasks list starts one run per task created in a start s
               Layer.succeed(TaskRepository, repository),
               Layer.succeed(TaskAgentService, service),
               Layer.succeed(TaskPromptSettingsStore, {} as never),
+              TestServerEnvironment,
               Layer.succeed(TaskToolContextResolver, {
                 resolve: () =>
                   Effect.succeed({
@@ -1413,6 +1415,7 @@ test("an agent made broader just before an agent's unarchive commits keeps the t
               Layer.succeed(TaskRepository, racing),
               Layer.succeed(TaskAgentService, service),
               Layer.succeed(TaskPromptSettingsStore, {} as never),
+              TestServerEnvironment,
               Layer.succeed(TaskToolContextResolver, {} as never),
               Layer.succeed(RemoteTaskAgentRuns, {} as never),
               Layer.succeed(ThreadManagementService, {} as never),

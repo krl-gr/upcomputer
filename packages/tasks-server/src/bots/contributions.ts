@@ -10,6 +10,7 @@ import * as Layer from "effect/Layer";
 import {
   defineNamespacedRpcContribution,
   forkParked,
+  registerMessageNote,
   registerThreadProjectMoveGate,
   registerTurnContextResolver,
 } from "../../../../apps/server/src/extensionApi.ts";
@@ -24,6 +25,7 @@ export const BotContextLive = Layer.effectDiscard(
     yield* registerTurnContextResolver((input) =>
       Effect.zipWith(bots.context(input), mentions.note(input), withMentionNote),
     );
+    yield* registerMessageNote(mentions.references);
     yield* registerThreadProjectMoveGate(bots.projectMoveRefusal);
     yield* forkParked(
       bots.recover.pipe(

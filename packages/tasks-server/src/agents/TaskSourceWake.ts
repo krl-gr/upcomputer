@@ -1,6 +1,7 @@
 import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2Notification } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
+import { taskMarkdownLink } from "@t3tools/shared/taskLinks";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -15,6 +16,7 @@ import * as SqlSchema from "effect/sql/SqlSchema";
 import {
   BackgroundNotices,
   forkParked,
+  ServerEnvironment,
   ServerSettingsService,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
@@ -143,13 +145,17 @@ function runTasks(runs: ReadonlyArray<WakeRun>) {
 }
 
 /** One agent-facing line per run. */
-function runLines(runs: ReadonlyArray<WakeRun>): string[] {
+function runLines(runs: ReadonlyArray<WakeRun>, environmentId: string): string[] {
   return runs.map((run) => {
-    const title = run.taskTitle ?? run.taskId;
+    const link = taskMarkdownLink({
+      environmentId,
+      taskId: run.taskId,
+      title: run.taskTitle ?? run.taskId,
+    });
     const agent = run.agentName === null ? "" : ` by agent "${run.agentName}"`;
     const taskStatus = run.taskStatus === null ? "" : `, task now ${run.taskStatus}`;
     const detail = run.summary === null ? "" : ` Summary: ${clip(run.summary, SUMMARY_MAX_LENGTH)}`;
-    return `- Task "${title}" (${run.taskId}), run ${run.runId}${agent}: ${run.status}${taskStatus}.${detail}`;
+    return `- Task ${link} (id ${run.taskId}), run ${run.runId}${agent}: ${run.status}${taskStatus}.${detail}`;
   });
 }
 
@@ -170,6 +176,7 @@ export function reportsWithoutWake(
  */
 export function sourceRunsCard(
   runs: readonly [WakeRun, ...WakeRun[]],
+  environmentId: string,
 ): OrchestrationV2Notification {
   const tasks = runTasks(runs);
   return {
@@ -181,7 +188,7 @@ export function sourceRunsCard(
         : `${tasks.length} tasks done: ${clip(tasks.map((task) => task.title).join(", "), 120)}`,
     detail: [
       "Task-agent runs finished for tasks created in this chat:",
-      ...runLines(runs),
+      ...runLines(runs, environmentId),
       "Read a task with task_get when you need its full output.",
     ].join("\n"),
   };
@@ -194,6 +201,7 @@ export function sourceRunsCard(
 export function sourceWakeMessage(
   runs: readonly [WakeRun, ...WakeRun[]],
   idle: boolean,
+  environmentId: string,
 ): {
   readonly text: string;
   readonly notification: OrchestrationV2Notification;
@@ -210,7 +218,7 @@ export function sourceWakeMessage(
     runs.length === 1
       ? `Task "${clip(tasks[0]!.title, 80)}" ${OUTCOME[first.status]!.verb}`
       : `${runs.length} task runs finished: ${clip(tasks.map((task) => task.title).join(", "), 120)}`;
-  const lines = runLines(runs);
+  const lines = runLines(runs, environmentId);
   return {
     text: [
       runs.length === 1
@@ -276,6 +284,7 @@ export const makeTaskSourceWake = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const threads = yield* ThreadManagementService;
   const settings = yield* ServerSettingsService;
+  const environmentId = yield* Effect.flatMap(ServerEnvironment, (here) => here.getEnvironmentId);
 
   const runColumns = sql`
     run.id AS "runId",
@@ -527,12 +536,16 @@ export const makeTaskSourceWake = Effect.gen(function* () {
           type: "thread.notification.record",
           commandId,
           threadId,
-          notification: sourceRunsCard([first, ...rest]),
+          notification: sourceRunsCard([first, ...rest], environmentId),
         })
       : Effect.gen(function* () {
           // Decided now, not from the batch: a batch may go out while other work runs.
           const [state] = yield* sourceBusy(batch.sourceThreadId);
-          const { text, notification } = sourceWakeMessage([first, ...rest], state?.busy === 0);
+          const { text, notification } = sourceWakeMessage(
+            [first, ...rest],
+            state?.busy === 0,
+            environmentId,
+          );
           return yield* threads.dispatch({
             type: "message.dispatch",
             createdBy: "agent",

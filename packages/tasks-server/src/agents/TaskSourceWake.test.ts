@@ -36,6 +36,7 @@ import {
   wakesSourceChat,
   type PendingWakeRow,
 } from "./TaskSourceWake.ts";
+import { TestServerEnvironment } from "../serverEnvironment.testing.ts";
 
 const row = (overrides: Partial<PendingWakeRow>): PendingWakeRow => ({
   runId: "run-1",
@@ -72,7 +73,7 @@ describe("TaskSourceWake", () => {
   it("reports one run with its thread and summary", () => {
     const run = row({});
     if (!wakesSourceChat(run)) throw new Error("expected a wake");
-    const message = sourceWakeMessage([run], true);
+    const message = sourceWakeMessage([run], true, "environment-here");
     expect(message.notification).toEqual({
       source: {
         kind: "task_agent_run",
@@ -83,7 +84,7 @@ describe("TaskSourceWake", () => {
       summary: 'Task "Fix the build" completed',
     });
     expect(message.text).toContain(
-      '- Task "Fix the build" (task-1), run run-1 by agent "Developer": completed, task now Needs Review. Summary: Fixed it.',
+      '- Task [Fix the build](t3-citation://v1/environment-here/task/task-1) (id task-1), run run-1 by agent "Developer": completed, task now Needs Review. Summary: Fixed it.',
     );
     expect(message.text).toContain("No run for this chat's tasks is in progress now.");
   });
@@ -102,7 +103,7 @@ describe("TaskSourceWake", () => {
     ].filter(wakesSourceChat);
     const [first, ...rest] = runs;
     if (first === undefined) throw new Error("expected wakes");
-    const message = sourceWakeMessage([first, ...rest], false);
+    const message = sourceWakeMessage([first, ...rest], false, "environment-here");
     expect(message.notification.outcome).toBe("failed");
     expect(message.notification.summary).toBe("2 task runs finished: Fix the build, Docs");
     expect(message.notification.source).toEqual({
@@ -143,7 +144,7 @@ describe("TaskSourceWake", () => {
         false,
       );
     }
-    const card = sourceRunsCard([first, ...rest]);
+    const card = sourceRunsCard([first, ...rest], "environment-here");
     expect(card.source).toEqual({
       kind: "task_agent_run",
       tasks: [
@@ -155,12 +156,12 @@ describe("TaskSourceWake", () => {
     expect(card.summary).toBe("2 tasks done: Fix the build, Docs");
     expect(card.detail?.split("\n")).toEqual([
       "Task-agent runs finished for tasks created in this chat:",
-      '- Task "Fix the build" (task-1), run run-1 by agent "Developer": completed, task now Needs Review. Summary: Fixed it.',
-      '- Task "Fix the build" (task-1), run run-2 by agent "Reviewer": completed, task now Needs Review. Summary: Fixed it.',
-      '- Task "Docs" (task-2), run run-3 by agent "Developer": completed, task now Done.',
+      '- Task [Fix the build](t3-citation://v1/environment-here/task/task-1) (id task-1), run run-1 by agent "Developer": completed, task now Needs Review. Summary: Fixed it.',
+      '- Task [Fix the build](t3-citation://v1/environment-here/task/task-1) (id task-1), run run-2 by agent "Reviewer": completed, task now Needs Review. Summary: Fixed it.',
+      '- Task [Docs](t3-citation://v1/environment-here/task/task-2) (id task-2), run run-3 by agent "Developer": completed, task now Done.',
       "Read a task with task_get when you need its full output.",
     ]);
-    expect(sourceRunsCard([first]).summary).toBe('Task "Fix the build" done');
+    expect(sourceRunsCard([first], "environment-here").summary).toBe('Task "Fix the build" done');
   });
 });
 
@@ -231,6 +232,7 @@ const withWake = <A, E>(
           Layer.effectDiscard(runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION])),
         ),
         Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })),
+        Layer.provide(TestServerEnvironment),
         Layer.provide(Layer.succeed(ThreadManagementService, dispatch.service as never)),
         Layer.provide(ServerSettings.layerTest(settings).pipe(Layer.orDie)),
         // The background sweep stays parked; the tests sweep by hand.

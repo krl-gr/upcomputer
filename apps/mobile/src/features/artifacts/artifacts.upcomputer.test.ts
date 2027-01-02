@@ -163,7 +163,8 @@ it("says a page didn't load once it stays silent, and takes that back for one th
 
 it("a note about an artifact is a context record the server accepts, pinned to its version", () => {
   const note = artifactNote({
-    artifact: { id: ArtifactId.make("a1"), title: "Metrics" },
+    artifact: { environmentId, id: ArtifactId.make("a1"), title: "Metrics" },
+    chatEnvironmentId: "another-computer",
     version: 3,
     pick: {
       label: "Total",
@@ -177,7 +178,7 @@ it("a note about an artifact is a context record the server accepts, pinned to i
   });
   const context = decodeContext(note.context);
   expect(context.records[0]).toMatchObject({
-    pageUrl: "artifact://a1@v3",
+    pageUrl: "artifact://env/a1@v3",
     comment: "Round this",
     elements: [{ selector: "td:nth-child(2)" }],
   });
@@ -278,6 +279,8 @@ it("names an older version until Back to latest, and an update only while it loa
       current,
       onScreen,
       failed: false,
+      reviewing: false,
+      guest: undefined,
       ...over,
     });
   expect(state(3, 3)).toBeNull();
@@ -291,4 +294,7 @@ it("names an older version until Back to latest, and an update only while it loa
   // Back to latest, which also follows what comes after.
   versions.show(ref, null);
   expect(state(5, 5)).toBeNull();
+  // A guest's link gives way to what the versions are doing.
+  expect(state(5, 5, { guest: "open" })).toBe("guest-open");
+  expect(state(6, 5, { guest: "changed" })).toBe("updating");
 });

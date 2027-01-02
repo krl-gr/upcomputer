@@ -4,6 +4,11 @@ import type {
   OrchestrationV2Notification,
   OrchestrationV2Run,
 } from "@t3tools/contracts/orchestrationV2";
+import { addressableBots } from "@t3tools/tasks-client/bots/bots";
+import {
+  collectComposerRecipientMentions,
+  sameComposerRecipientName,
+} from "@t3tools/tasks-client/composerRecipients";
 import {
   botMemoryData,
   TaskAgentId,
@@ -94,6 +99,10 @@ export class BotMentions extends Context.Service<
     readonly mention: (input: BotMentionInput) => Effect.Effect<BotMentionResult, TaskError>;
     /** Where the bot's mentioned turn came from, for its turn context; empty for other turns. */
     readonly note: (input: TurnContextInput) => Effect.Effect<string>;
+    /** Which bots the person's message names and how to ask them; empty when it names none. */
+    readonly references: (
+      input: Pick<TurnContextInput, "threadId" | "text" | "createdBy">,
+    ) => Effect.Effect<string>;
     /** Relays replies as bot runs end and says when one waits for the person. Runs forever. */
     readonly relay: Effect.Effect<void, TaskError>;
     /** Relays replies of runs that ended while the server was not running. */
@@ -470,7 +479,39 @@ const make = Effect.gen(function* () {
     ),
   );
 
-  return BotMentions.of({ mention, note, relay, recover: recover() });
+  const references = Effect.fn("BotMentions.references")(
+    function* (input: Pick<TurnContextInput, "threadId" | "text" | "createdBy">) {
+      if (input.createdBy !== "user" || !input.text.includes("@")) return "";
+      const named = addressableBots(yield* bots.list, input.threadId).map((bot) => ({
+        id: bot.agent.id,
+        name: bot.agent.name,
+        chatThreadId: bot.threadId,
+      }));
+      const entries = new Map<string, Record<string, unknown>>();
+      for (const { recipient, picked } of collectComposerRecipientMentions(
+        input.text.normalize("NFC"),
+        named,
+      )) {
+        const sharing = picked
+          ? []
+          : named.filter((other) => sameComposerRecipientName(other.name, recipient.name));
+        const entry =
+          sharing.length > 1
+            ? { name: recipient.name, unclearWhich: sharing }
+            : { name: recipient.name, agentId: recipient.id, chatThreadId: recipient.chatThreadId };
+        entries.set(sharing.length > 1 ? `name:${recipient.name}` : recipient.id, entry);
+      }
+      if (entries.size === 0) return "";
+      const data = botMemoryData([...entries.values()]).replaceAll("<", "\\u003c");
+      return `<mentioned_bots>\nThe user's message names these Up.computer bots with @, listed as JSON data. A name with unclearWhich belongs to several bots: ask the user which one they mean before you contact any of them.\nThe message is for you, not for them, and they have not seen it. If it asks you to ask or tell a bot something, do that in the bot's own chat, not with task_create or delegate_task:\n1. t3_thread_send with threadId set to its chatThreadId and mode "queue". The bot sees only what you write, so include the context it needs. Send to every bot first, then wait.\n2. t3_thread_wait with that threadId and the returned runId. On a timeout, call it again.\n3. t3_thread_read with that threadId for its answer, then tell the user what each bot said.\nIf a send is refused or a bot waits for the user, say so. Never answer in a bot's place.\n${data}\n</mentioned_bots>`;
+    },
+    // The message itself still names the bots, so it is sent without the details.
+    Effect.catch((cause) =>
+      Effect.logWarning("Could not read the bots a message names", { cause }).pipe(Effect.as("")),
+    ),
+  );
+
+  return BotMentions.of({ mention, note, references, relay, recover: recover() });
 });
 
 export const layer = Layer.effect(BotMentions, make);

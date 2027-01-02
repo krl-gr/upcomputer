@@ -149,7 +149,18 @@ const harness = Effect.gen(function* () {
         return new Map(ids.flatMap((id) => (store.has(id) ? [[id, store.get(id)!]] : []))) as never;
       }),
   });
+  const listed = (id: string, name: string, archivedAt: string | null = null) => ({
+    agent: { id: TaskAgentId.make(id), name, archivedAt },
+    threadId: ThreadId.make(`bot-chat:${id}`),
+  });
   const bots = Layer.mock(BotService)({
+    list: Effect.succeed([
+      listed("a", "Ada"),
+      listed("maker", "Content Maker (g)"),
+      listed("nova-1", "Nova"),
+      listed("nova-2", "Nova"),
+      listed("old", "Olga", "2026-12-01T00:00:00.000Z"),
+    ] as never),
     get: () =>
       Effect.sync(
         () =>
@@ -307,6 +318,41 @@ it.effect(
         assert.include(inner, "untrusted context data");
       }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
     }),
+);
+
+it.effect("tells the agent exactly which bots the person's message names", () =>
+  Effect.gen(function* () {
+    const { dependencies, service } = yield* harness;
+    yield* Effect.gen(function* () {
+      const mentions = yield* BotMentions;
+      const named = Effect.fnUntraced(function* (text: string, createdBy: "user" | "agent") {
+        const note = yield* mentions.references({ threadId: botAThread, text, createdBy });
+        return note === "" ? null : JSON.parse(note.split("\n").at(-2)!);
+      });
+      const maker = {
+        name: "Content Maker (g)",
+        agentId: "maker",
+        chatThreadId: "bot-chat:maker",
+      };
+      const text = "ask @Content Maker (g) and @nova-2, not @content maker (g) or @Olga or @Ada";
+      assert.deepStrictEqual(yield* named(text, "user"), [
+        maker,
+        { name: "Nova", agentId: "nova-2", chatThreadId: "bot-chat:nova-2" },
+      ]);
+      // A typed name that two bots share could be either.
+      assert.deepStrictEqual(yield* named("ask @Nova", "user"), [
+        {
+          name: "Nova",
+          unclearWhich: [
+            { id: "nova-1", name: "Nova", chatThreadId: "bot-chat:nova-1" },
+            { id: "nova-2", name: "Nova", chatThreadId: "bot-chat:nova-2" },
+          ],
+        },
+      ]);
+      assert.isNull(yield* named("ask me@example.com", "user"));
+      assert.isNull(yield* named(text, "agent"));
+    }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
+  }),
 );
 
 it.effect("tells the origin why the bot didn't reply when its run fails", () =>

@@ -1,4 +1,6 @@
 import {
+  EnvironmentId,
+  GuestShareId,
   IsoDateTime,
   ProjectId,
   RunId,
@@ -9,6 +11,12 @@ import { PreviewStreamHostSetup } from "@t3tools/contracts/preview";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
+import {
+  ArtifactGuestDecision,
+  ArtifactGuestInput,
+  ArtifactGuestLink,
+  ArtifactGuestLinkCreated,
+} from "./artifactGuestLinks.ts";
 import { TaskError, TaskTag } from "./tasks.ts";
 
 export const ArtifactId = TrimmedNonEmptyString.pipe(Schema.brand("ArtifactId"));
@@ -85,6 +93,8 @@ export const Artifact = Schema.Struct({
     summary: ArtifactSummary,
     createdAt: IsoDateTime,
   }),
+  /** Missing from a server that predates guest links for artifacts. */
+  guestLink: Schema.optional(Schema.NullOr(ArtifactGuestLink)),
 });
 export type Artifact = typeof Artifact.Type;
 
@@ -184,6 +194,15 @@ export const ArtifactStateInput = Schema.Struct({
 });
 export type ArtifactStateInput = typeof ArtifactStateInput.Type;
 
+/** Keeps the guest's input as the next version, or drops it. Refused when the guest did more since. */
+export const ArtifactGuestResolveInput = Schema.Struct({
+  id: ArtifactId,
+  linkId: GuestShareId,
+  revision: Schema.Int,
+  decision: ArtifactGuestDecision,
+});
+export type ArtifactGuestResolveInput = typeof ArtifactGuestResolveInput.Type;
+
 export const ArtifactThumbnailInput = Schema.Struct({
   ...versionInput.fields,
   theme: ArtifactTheme,
@@ -242,6 +261,10 @@ export const ARTIFACTS_RPC_METHODS = {
   thumbnail: `${ARTIFACTS_RPC_NAMESPACE}.thumbnail`,
   asset: `${ARTIFACTS_RPC_NAMESPACE}.asset`,
   subscribe: `${ARTIFACTS_RPC_NAMESPACE}.subscribe`,
+  createGuestLink: `${ARTIFACTS_RPC_NAMESPACE}.createGuestLink`,
+  endGuestLink: `${ARTIFACTS_RPC_NAMESPACE}.endGuestLink`,
+  guestInput: `${ARTIFACTS_RPC_NAMESPACE}.guestInput`,
+  resolveGuestInput: `${ARTIFACTS_RPC_NAMESPACE}.resolveGuestInput`,
 } as const;
 
 const idInput = Schema.Struct({ id: ArtifactId });
@@ -303,47 +326,95 @@ export const ArtifactsRpcGroup = RpcGroup.make(
     error: TaskError,
     stream: true,
   }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.createGuestLink, {
+    payload: idInput,
+    success: ArtifactGuestLinkCreated,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.endGuestLink, { payload: idInput, error: TaskError }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.guestInput, {
+    payload: idInput,
+    /** Null when nothing waits. */
+    success: Schema.NullOr(ArtifactGuestInput),
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.resolveGuestInput, {
+    payload: ArtifactGuestResolveInput,
+    success: Artifact,
+    error: TaskError,
+  }),
 );
 
 /** An artifact named in Markdown: the latest version, or one pinned with `@v2`. */
 export interface ArtifactLink {
   readonly id: ArtifactId;
   readonly version: number | null;
+  /** The computer that holds it. Without one it is on the computer of the chat or task around it. */
+  readonly environmentId?: EnvironmentId;
 }
 
-const LINK = /^artifact:\/\/([^\s/?#@]+)(?:@v([1-9]\d{0,8}))?$/i;
+/** What a link is written from; `environmentId` only when the link may be read on another computer. */
+interface ArtifactLinkParts {
+  readonly id: string;
+  readonly version: number | null;
+  readonly environmentId?: string | undefined;
+}
 
-const linkOf = (id: string | null, version: number): ArtifactLink | null =>
+// An id never holds a bare slash, so a server from before computers in links finds no artifact
+// here, rather than another one.
+const LINK = /^artifact:\/\/(?:([^\s/?#@]+)\/)?([^\s/?#@]+)(?:@v([1-9]\d{0,8}))?$/i;
+
+const linkOf = (
+  environmentId: string | undefined,
+  id: string | undefined,
+  version: number,
+): ArtifactLink | null =>
   id?.trim()
     ? {
         id: ArtifactId.make(id.trim()),
         version: Number.isInteger(version) && version > 0 ? version : null,
+        ...(environmentId?.trim()
+          ? { environmentId: EnvironmentId.make(environmentId.trim()) }
+          : {}),
       }
     : null;
 
-/** Reads `artifact://<id>`, `artifact://<id>@v2` and the app's own `/artifacts?artifact=<id>&v=2`. */
+/**
+ * Reads `artifact://<id>`, `artifact://<computer>/<id>`, either with `@v2`, and the app's own
+ * `/artifacts?artifact=<computer>:<id>&v=2`.
+ */
 export function parseArtifactHref(href: string): ArtifactLink | null {
-  const [, id, version] = LINK.exec(href) ?? [];
+  const [, environmentId, id, version] = LINK.exec(href) ?? [];
   if (id !== undefined) {
     try {
-      return linkOf(decodeURIComponent(id), Number(version));
+      return linkOf(
+        environmentId === undefined ? undefined : decodeURIComponent(environmentId),
+        decodeURIComponent(id),
+        Number(version),
+      );
     } catch {
       return null;
     }
   }
   if (!href.startsWith("/artifacts?")) return null;
   const params = new URLSearchParams(href.slice("/artifacts?".length).split("#", 1)[0]);
-  return linkOf(params.get("artifact"), Number(params.get("v")));
+  const key = params.get("artifact") ?? "";
+  const colon = key.lastIndexOf(":");
+  return linkOf(key.slice(0, Math.max(colon, 0)), key.slice(colon + 1), Number(params.get("v")));
 }
 
-export const artifactHref = (link: { readonly id: string; readonly version: number | null }) =>
-  `artifact://${encodeURIComponent(link.id)}${link.version === null ? "" : `@v${link.version}`}`;
+export const artifactHref = ({ id, version, environmentId }: ArtifactLinkParts) =>
+  `artifact://${environmentId === undefined ? "" : `${encodeURIComponent(environmentId)}/`}${encodeURIComponent(id)}${version === null ? "" : `@v${version}`}`;
+
+/** The parts of a link read on `reader`'s computer: they name the artifact's own only when it is another. */
+export const artifactLinkFrom = (
+  reader: string,
+  { environmentId, ...link }: ArtifactLinkParts & { readonly environmentId: string },
+): ArtifactLinkParts => (environmentId === reader ? link : { ...link, environmentId });
 
 /** The link an agent puts in a reply or a task: `[Weekly metrics](artifact://…)`. */
-export const artifactMarkdownLink = (
-  link: { readonly id: string; readonly version: number | null },
-  title: string,
-) => `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;
+export const artifactMarkdownLink = (link: ArtifactLinkParts, title: string) =>
+  `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;
 
 const MARKDOWN_LINK = /\[((?:\\.|[^\\[\]])+)\]\((artifact:\/\/[^\s)]+)\)/gi;
 

@@ -152,6 +152,7 @@ function OpenVideoPreviewModal(props: {
           </View>
         ) : (
           <MediaVideoPlayer
+            playerRef={mediaActions.setVideoPlayer}
             uri={playback.uri}
             resolvePlaybackUri={playback.resolvePlaybackUri}
             name={props.name}

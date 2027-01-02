@@ -2,6 +2,7 @@ import {
   PREVIEW_AUTOMATION_SNAPSHOT_NO_SCREENSHOT_WARNING,
   type PreviewAutomationSnapshot,
   type PreviewAutomationSnapshotMetadata,
+  type PreviewAutomationSnapshotPixels,
 } from "@t3tools/contracts/previewAutomation";
 
 export const PREVIEW_AUTOMATION_SNAPSHOT_HIDDEN_TAB_WARNING =
@@ -9,10 +10,14 @@ export const PREVIEW_AUTOMATION_SNAPSHOT_HIDDEN_TAB_WARNING =
 
 /** Says why a desktop tab that no window shows came back without pixels, and what fixes it. */
 export function withHiddenTabWarning<
-  S extends PreviewAutomationSnapshot | PreviewAutomationSnapshotMetadata,
+  S extends
+    | PreviewAutomationSnapshot
+    | PreviewAutomationSnapshotMetadata
+    | PreviewAutomationSnapshotPixels,
 >(snapshot: S, tab: { readonly desktop: boolean; readonly shown: boolean }): S {
   return tab.desktop &&
     !tab.shown &&
+    "warning" in snapshot &&
     snapshot.warning === PREVIEW_AUTOMATION_SNAPSHOT_NO_SCREENSHOT_WARNING
     ? { ...snapshot, warning: PREVIEW_AUTOMATION_SNAPSHOT_HIDDEN_TAB_WARNING }
     : snapshot;

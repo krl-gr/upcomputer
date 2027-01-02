@@ -1,3 +1,4 @@
+import "./browserPolyfills";
 import "./i18n/initializeI18n";
 import "./product/installWebProduct";
 import React from "react";
@@ -12,6 +13,7 @@ import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./cloud/publicCo
 import { isElectron } from "./env";
 import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
+import { preloadConnectOnboardingDialog } from "./components/cloud/ConnectOnboardingDialogHost";
 import { whenLocaleReady } from "./i18n/runtime";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 
@@ -48,6 +50,9 @@ if (isElectron) {
 
 export const startup = Promise.all([
   managedAuthShellModule?.then((module) => module.default) ?? null,
+  hasCloudPublicConfig(cloudConfig)
+    ? preloadConnectOnboardingDialog().catch(() => undefined)
+    : null,
   // Chained so settings have usually hydrated; English resolves without a chunk load.
   initialRouteLoad.then(whenLocaleReady),
 ])

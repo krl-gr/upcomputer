@@ -32,6 +32,7 @@ const SETTINGS_NAV_PAGES: Readonly<Record<SettingsPageTarget, string>> = {
   SettingsDiagnostics: "diagnostics",
   SettingsOpenSourceLicenses: "open-source-licenses",
   SettingsUsage: "usage",
+  SettingsDiffs: "diffs",
 };
 
 export function settingsNavTrack(target: SettingsPageTarget): string {

@@ -72,6 +72,7 @@ export function workspacePreparationRetryRunIds(
 const SETTINGS_FAILURE_CODES = new Set([
   "session_open_failed",
   "authentication_failed",
+  "not_signed_in",
   "provider_instance_missing",
   "workspace_missing",
   "model_unavailable",

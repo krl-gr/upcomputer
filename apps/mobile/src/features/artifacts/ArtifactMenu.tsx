@@ -1,3 +1,4 @@
+import type { ArtifactGuestStatus } from "@t3tools/tasks-client/artifacts/guestLinks";
 import type { ScopedArtifact } from "@t3tools/tasks-client/artifacts/artifactLists";
 import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
@@ -14,6 +15,7 @@ import { useAppearancePreferences } from "../settings/appearance/AppearancePrefe
 import { TaskProjectBadge } from "../tasks/TaskProjectBadge";
 import { TaskTagChip } from "../tasks/TaskTagChip";
 import { ArtifactAuthor } from "./ArtifactAuthor";
+import { ArtifactGuestMark } from "./ArtifactGuestMark";
 
 export type ArtifactViewMode = "preview" | "data";
 
@@ -40,6 +42,11 @@ export function ArtifactMenu(props: {
   /** Missing where notes have nowhere to go: a text document, or a page without a chat. */
   readonly onAnnotate: (() => void) | null;
   readonly onCopyLink: () => void;
+  readonly guest: ArtifactGuestStatus | null;
+  /** Missing where guest links are off or this person may not make them. */
+  readonly onShare: (() => void) | null;
+  /** Missing while no link is open. */
+  readonly onStopSharing: (() => void) | null;
   /** Missing for an artifact without a chat, and beside that chat. */
   readonly onOpenChat: (() => void) | null;
   readonly onArchive: () => void;
@@ -111,6 +118,7 @@ export function ArtifactMenu(props: {
                     environmentId={artifact.environmentId}
                   />
                 </View>
+                <ArtifactGuestMark status={props.guest} />
               </View>
             </View>
             <View className="mb-1.5 h-px bg-border-subtle" />
@@ -162,6 +170,16 @@ export function ArtifactMenu(props: {
               label={old ? gt`Copy link to v${{ version: shown }}` : gt`Copy link`}
               onPress={then(props.onCopyLink)}
             />
+            {props.onShare ? (
+              <MenuRow
+                icon="user-plus"
+                label={gt`Share with guest`}
+                onPress={then(props.onShare)}
+              />
+            ) : null}
+            {props.onStopSharing ? (
+              <MenuRow icon="user-x" label={gt`Stop sharing`} onPress={then(props.onStopSharing)} />
+            ) : null}
             {props.onOpenChat ? (
               <MenuRow
                 icon="message"

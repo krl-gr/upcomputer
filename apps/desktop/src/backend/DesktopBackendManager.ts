@@ -42,7 +42,7 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as NetService from "@t3tools/shared/Net";
 import { waitForHttpReady as waitForHttpReadyShared } from "@t3tools/shared/httpReadiness";
-import { manageTailscaleServe } from "@t3tools/tailscale";
+import { manageTailscaleServe, type TailscaleServeTailnetStore } from "@t3tools/tailscale";
 
 import { m } from "../i18n/messages.ts";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
@@ -55,7 +55,7 @@ const INITIAL_RESTART_DELAY = Duration.millis(500);
 const MAX_RESTART_DELAY = Duration.seconds(10);
 const MAX_PREFLIGHT_FAILURE_ATTEMPTS = 5;
 // Large state databases can take over a minute to become ready.
-const DEFAULT_BACKEND_READINESS_TIMEOUT = Duration.minutes(3);
+export const DEFAULT_BACKEND_READINESS_TIMEOUT = Duration.minutes(3);
 const DEFAULT_BACKEND_READINESS_INTERVAL = Duration.millis(100);
 const DEFAULT_BACKEND_READINESS_REQUEST_TIMEOUT = Duration.seconds(1);
 // Match the service launcher's grace period so backends can stop provider sessions.
@@ -67,9 +67,6 @@ export const BACKEND_QUIT_STOP_TIMEOUT = Duration.sum(
   Duration.seconds(2),
 );
 const DEFAULT_BACKEND_OUTPUT_DRAIN_TIMEOUT = Duration.seconds(5);
-// The same grace SIGTERM gives elsewhere; the kill after it is immediate on Windows, so a
-// backend that does not answer still ends within BACKEND_QUIT_STOP_TIMEOUT.
-const BACKEND_SHUTDOWN_REQUEST_TIMEOUT = DEFAULT_BACKEND_TERMINATE_GRACE;
 const SHUTDOWN_REQUEST_LINE = new TextEncoder().encode(
   `${Schema.encodeSync(Schema.fromJsonString(DesktopShutdownRequest))({
     version: 1,
@@ -122,6 +119,7 @@ export interface DesktopBackendStartConfig extends BackendProcessContext {
   readonly hostTailscaleServe?: {
     readonly tailscaleServeEnabled: boolean;
     readonly tailscaleServePort: number;
+    readonly tailnetStore?: TailscaleServeTailnetStore;
   };
   readonly runningDistro?: string;
   readonly wslRuntimeId?: string;
@@ -249,6 +247,8 @@ interface RunBackendProcessOptions extends DesktopBackendStartConfig {
   readonly readinessTimeout?: Duration.Duration;
   readonly outputDrainTimeout?: Duration.Duration;
   readonly trackProcess?: TrackBackendProcess;
+  readonly managesWindowsShutdown?: boolean;
+  readonly onSpawned?: (handle: ChildProcessSpawner.ChildProcessHandle) => Effect.Effect<void>;
   readonly onStarted?: (pid: number) => Effect.Effect<void>;
   readonly onExitObserved?: () => Effect.Effect<void>;
   readonly onReady?: (pid: number) => Effect.Effect<void>;
@@ -590,11 +590,16 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
       additionalFds[`fd${options.bootstrap.desktopBrowserControlFd}`] = { type: "output" };
     }
   }
+  // On Windows kill("SIGTERM") terminates the process immediately. Native desktop
+  // backends have a private stdin pipe available (WSL already uses it for bootstrap).
+  const shutdownPipe =
+    options.bootstrapDelivery === "fd3" && (yield* HostProcess.Platform) === "win32";
   const command = ChildProcess.make(options.executablePath, options.args, {
     cwd: options.cwd,
     env: options.env,
     extendEnv: options.extendEnv,
-    stdin: options.bootstrapDelivery === "stdin" ? bootstrapStream : "ignore",
+    stdin:
+      options.bootstrapDelivery === "stdin" ? bootstrapStream : shutdownPipe ? "pipe" : "ignore",
     stdout: options.captureOutput ? "pipe" : "inherit",
     stderr: options.captureOutput ? "pipe" : "inherit",
     killSignal: "SIGTERM",
@@ -615,6 +620,23 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
         }),
     ),
   );
+  if (options.onSpawned) {
+    yield* options.onSpawned(handle);
+  }
+  if (shutdownPipe && !options.managesWindowsShutdown) {
+    // Registered after spawn, so the normal kill fallback runs only after this grace period.
+    yield* Effect.addFinalizer(() =>
+      Effect.gen(function* () {
+        if (!(yield* handle.isRunning)) return;
+        yield* Stream.run(Stream.encodeText(Stream.make("shutdown\n")), handle.stdin);
+        yield* handle.exitCode;
+      }).pipe(
+        Effect.interruptible,
+        Effect.timeoutOption(DEFAULT_BACKEND_TERMINATE_GRACE),
+        Effect.ignore,
+      ),
+    );
+  }
   // The child has a deadline for reading fd 3. Keep recovery bookkeeping off its startup path.
   const tracking = options.trackProcess
     ? yield* options.trackProcess(handle.pid).pipe(Effect.forkScoped)
@@ -780,6 +802,7 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
           yield* manageTailscaleServe({
             localPort: options.bootstrap.port,
             servePort: hostServe.tailscaleServePort,
+            ...(hostServe.tailnetStore ? { tailnetStore: hostServe.tailnetStore } : {}),
           }).pipe(Scope.provide(hostServeScope));
         });
 
@@ -1039,16 +1062,25 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
 
           const shutdownRequested = yield* Deferred.make<void>();
           const exited = yield* Deferred.make<void>();
+          const spawnedHandle = yield* Ref.make(
+            Option.none<ChildProcessSpawner.ChildProcessHandle>(),
+          );
           const requestsShutdown =
             stopsByRequest &&
             config.value.bootstrapDelivery === "fd3" &&
             config.value.bootstrap.desktopTelemetryFd !== undefined;
           const requestShutdown = requestsShutdown
-            ? Deferred.succeed(shutdownRequested, undefined).pipe(
-                Effect.andThen(Deferred.await(exited)),
-                Effect.timeoutOption(BACKEND_SHUTDOWN_REQUEST_TIMEOUT),
-                Effect.asVoid,
-              )
+            ? Effect.gen(function* () {
+                yield* Deferred.succeed(shutdownRequested, undefined);
+                const handle = yield* Ref.get(spawnedHandle);
+                if (Option.isSome(handle) && (yield* handle.value.isRunning)) {
+                  yield* Stream.run(
+                    Stream.encodeText(Stream.make("shutdown\n")),
+                    handle.value.stdin,
+                  ).pipe(Effect.ignore);
+                }
+                yield* Deferred.await(exited);
+              }).pipe(Effect.timeoutOption(DEFAULT_BACKEND_TERMINATE_GRACE), Effect.ignore)
             : Effect.void;
 
           const runScope = yield* Scope.make("sequential");
@@ -1077,7 +1109,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
           ) {
             const stateDirOwned = exitCode === SERVER_EXIT_CODE_STATE_DIR_OWNED;
             const incompatibleDatabase = exitCode === SERVER_EXIT_CODE_INCOMPATIBLE_DATABASE;
-            yield* mutex.withPermits(1)(
+            const refusedOwnedHome = yield* mutex.withPermits(1)(
               Effect.gen(function* () {
                 const {
                   isCurrentRun,
@@ -1188,27 +1220,27 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
                       ...latest,
                       desiredRunning: false,
                     }));
-                    if (stateDirOwned) {
-                      yield* (spec.onStateDirOwned?.(config.value) ?? Effect.void).pipe(
-                        Effect.ignore,
-                      );
-                    } else {
-                      yield* logInstanceError("backend refused incompatible database", { reason });
-                      yield* reportStartupFailure(
-                        m(
-                          msg(
-                            "This version of Up.computer does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
-                          ),
+                    if (stateDirOwned) return true;
+                    yield* logInstanceError("backend refused incompatible database", { reason });
+                    yield* reportStartupFailure(
+                      m(
+                        msg(
+                          "This version of Up.computer does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
                         ),
-                        "incompatible-database",
-                      );
-                    }
-                    return;
+                      ),
+                      "incompatible-database",
+                    );
+                    return false;
                   }
                   yield* scheduleRestart(reason, exitCode);
                 }
+                return false;
               }),
             );
+            // Outside the lock: this waits for the user's answer, and quitting needs the lock to stop.
+            if (refusedOwnedHome) {
+              yield* (spec.onStateDirOwned?.(config.value) ?? Effect.void).pipe(Effect.ignore);
+            }
           });
 
           // Only the primary backend records the app's own events: it owns the
@@ -1220,6 +1252,8 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
           const program = runBackendProcess({
             ...config.value,
             ...(spec.trackProcess === undefined ? {} : { trackProcess: spec.trackProcess }),
+            managesWindowsShutdown: requestsShutdown,
+            onSpawned: (handle) => Ref.set(spawnedHandle, Option.some(handle)),
             desktopTelemetryStream: requestsShutdown
               ? Stream.merge(
                   telemetryStream,

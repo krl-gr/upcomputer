@@ -129,12 +129,8 @@ function rowsState(
     name,
     render: () => (
       <ul>
-        {rowsProps(layout, overrides).map((props, index, all) => (
-          <SidebarCompactThreadRow
-            key={props.thread.id}
-            {...props}
-            lastInGroup={overrides.groupTint ? index === all.length - 1 : undefined}
-          />
+        {rowsProps(layout, overrides).map((props) => (
+          <SidebarCompactThreadRow key={props.thread.id} {...props} />
         ))}
       </ul>
     ),
@@ -231,14 +227,8 @@ it("sidebar-row-layouts", async () => {
       ],
     },
     {
-      title: "Group color background",
-      states: [
-        rowsState("Rows in a group, tint off", LAYOUTS.default, { variant: "outline" }),
-        rowsState("Rows in a group, tint on", LAYOUTS.default, {
-          variant: "outline",
-          groupTint: "indigo",
-        }),
-      ],
+      title: "Thread group",
+      states: [rowsState("Rows in a group", LAYOUTS.default, { variant: "outline" })],
     },
     {
       title: "New-chat draft row",

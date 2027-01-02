@@ -50,6 +50,12 @@ describe("nextSignInRequests", () => {
       publishFor: null,
       addingFor: null,
     });
+    // A saved sign-in that loaded late is no fresh one.
+    expect(nextSignInRequests(launched, "user_a", true)).toEqual({
+      observed: "user_a",
+      publishFor: null,
+      addingFor: null,
+    });
   });
 });
 

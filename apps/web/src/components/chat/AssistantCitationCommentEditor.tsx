@@ -171,6 +171,9 @@ export function AssistantCitationCommentEditor({
         if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Escape") {
           event.preventDefault();
+          if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+            return;
+          }
           if (confirmingDiscard) keepEditing();
           else if (speech.state.phase !== "idle") speech.cancel();
           else cancel();
@@ -208,6 +211,7 @@ export function AssistantCitationCommentEditor({
               event.keyCode !== 229
             ) {
               event.preventDefault();
+              if (event.repeat) return;
               if (event.metaKey || event.ctrlKey) {
                 submitAndSend();
               } else {
@@ -265,6 +269,8 @@ export function AssistantCitationCommentEditor({
             <SharedTooltipTrigger
               disabled={commentTooLong}
               label={gt`Save to composer (${{ shortcut: saveShortcut }})`}
+              // Above, it would cover the comment: Save can open under the pointer that clicked Cite.
+              side="bottom"
               render={
                 <Button
                   size="xs"
@@ -294,6 +300,7 @@ export function AssistantCitationCommentEditor({
             {canSend ? (
               <SharedTooltipTrigger
                 label={gt`Save and send (${{ shortcut: sendShortcut }})`}
+                side="bottom"
                 render={
                   <Button
                     variant="outline"

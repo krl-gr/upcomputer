@@ -25,6 +25,7 @@ await vi.hoisted(async () => {
     unobserve() {}
     disconnect() {}
   };
+  window.ResizeObserver ??= globalThis.ResizeObserver;
 });
 
 const fakes = vi.hoisted(() => ({

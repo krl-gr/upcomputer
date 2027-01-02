@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Random from "effect/Random";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
@@ -16,7 +17,13 @@ import * as Stream from "effect/Stream";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
-import { pathSetup, readUserLoginShell } from "@t3tools/shared/shell";
+import {
+  pathSetup,
+  readUserLoginShell,
+  readWindowsRegistryPath,
+  resolveCommandPaths,
+  WindowsPathRegistry,
+} from "@t3tools/shared/shell";
 
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
@@ -279,6 +286,7 @@ export const make = Effect.gen(function* () {
   const settings = yield* DesktopAppSettings.DesktopAppSettings;
   const wslEnvironment = yield* DesktopWslEnvironment.DesktopWslEnvironment;
   const userPathStore = yield* WindowsUserPathStore;
+  const windowsPathRegistry = yield* WindowsPathRegistry;
   const path = environment.path;
   const windows = environment.platform === "win32";
   const launcher = DesktopCliShim.launcherPath(environment);
@@ -317,7 +325,7 @@ export const make = Effect.gen(function* () {
     // Another T3 home's link is marked too, so compare where it leads, not the marker alone.
     function* (candidate: string) {
       const [resolved, ours] = yield* Effect.all([fs.realPath(candidate), fs.realPath(launcher)]);
-      if (resolved !== ours) return false;
+      if (windows ? !sameWindowsPath(resolved, ours) : resolved !== ours) return false;
       const info = yield* fs.stat(candidate);
       if (info.type !== "File" || Number(info.size) > 16_384) return false;
       return (yield* fs.readFileString(candidate)).includes(DesktopCliShim.MARKER);
@@ -383,6 +391,23 @@ export const make = Effect.gen(function* () {
 
   /** The `up` a new shell runs, by PATH order, or none. */
   const firstOnPath = Effect.gen(function* () {
+    if (windows) {
+      // A new terminal gets the machine and user PATH. The desktop's own PATH is no substitute when
+      // they cannot be read: it has folders that only shell discovery added.
+      const registryPath = yield* readWindowsRegistryPath({ ...env, PATH: "" }).pipe(
+        Effect.provideService(WindowsPathRegistry, windowsPathRegistry),
+      );
+      if (registryPath === undefined) return Option.none<string>();
+      const [first] = yield* resolveCommandPaths(DesktopCliShim.COMMAND_NAME, {
+        env: { ...env, PATH: registryPath },
+        until: () => true,
+      }).pipe(
+        Effect.provideService(HostProcess.Platform, "win32"),
+        Effect.provideService(Path.Path, path),
+        Effect.provideService(FileSystem.FileSystem, fs),
+      );
+      return Option.fromUndefinedOr(first);
+    }
     for (const directory of pathEntries(env.PATH, ":")) {
       const candidate = path.join(directory, DesktopCliShim.COMMAND_NAME);
       if (yield* isExecutableFile(candidate)) return Option.some(candidate);
@@ -392,7 +417,6 @@ export const make = Effect.gen(function* () {
 
   /** The `up` a new shell runs when it is not this app's, on Unix. */
   const foreignFirstOnPath = Effect.gen(function* () {
-    if (windows) return Option.none<string>();
     const first = yield* firstOnPath;
     if (Option.isNone(first) || (yield* runsOurLauncher(first.value))) return Option.none<string>();
     return first;
@@ -401,7 +425,10 @@ export const make = Effect.gen(function* () {
   /** A link to this home's launcher; another home's link is marked too. */
   const leadsHere = (link: string) =>
     fs.readLink(link).pipe(
-      Effect.map((target) => target === launcher),
+      // A relative T3CODE_HOME leaves the launcher, and so the link's target, relative.
+      Effect.map(
+        (target) => target === launcher || path.resolve(path.dirname(link), target) === launcher,
+      ),
       Effect.orElseSucceed(() => false),
     );
 
@@ -418,6 +445,20 @@ export const make = Effect.gen(function* () {
       if (yield* isOurLink(link)) return Option.some(link);
     }
     return Option.none<string>();
+  });
+
+  /** Prefers this home's link, and looks past the first link only when another home owns it. */
+  const findLink = Effect.gen(function* () {
+    const found = yield* installedAt;
+    if (windows || Option.isNone(found)) return { found, here: false };
+    if (yield* leadsHere(found.value)) return { found, here: true };
+    for (const directory of knownLocations(environment.homeDirectory, environment.platform)) {
+      const link = path.join(directory, DesktopCliShim.COMMAND_NAME);
+      if (link !== found.value && (yield* leadsHere(link)) && (yield* isOurLink(link))) {
+        return { found: Option.some(link), here: true };
+      }
+    }
+    return { found, here: false };
   });
 
   const startupLine = (installedPath: string) => {
@@ -523,20 +564,16 @@ export const make = Effect.gen(function* () {
         })),
       );
     }
-    const found = yield* installedAt;
+    const { found, here } = yield* findLink;
     // Our link into another T3 home is not this app's command; Install updates it in place.
-    const installed =
-      windows || (Option.isSome(found) && (yield* leadsHere(found.value)))
-        ? found
-        : Option.none<string>();
-    const shadowedBy = (yield* foreignFirstOnPath).pipe(
-      Option.filter((first) => first !== Option.getOrUndefined(found)),
-    );
-    const shadow = Option.isSome(shadowedBy) ? { shadowedBy: shadowedBy.value } : {};
+    const installed = windows || here ? found : Option.none<string>();
     const first = yield* firstOnPath;
-    const onPath = windows
-      ? Option.isSome(installed)
-      : Option.isSome(first) && (yield* runsOurLauncher(first.value));
+    const runsOurs = Option.isSome(first) && (yield* runsOurLauncher(first.value));
+    const shadowedBy = runsOurs
+      ? Option.none<string>()
+      : first.pipe(Option.filter((candidate) => candidate !== Option.getOrUndefined(found)));
+    const shadow = Option.isSome(shadowedBy) ? { shadowedBy: shadowedBy.value } : {};
+    const onPath = windows ? Option.isSome(installed) && Option.isNone(shadowedBy) : runsOurs;
     // Only a folder missing from PATH, with no other t3 first: with one, the added folder (last
     // on PATH) would still not run this t3.
     const setup =
@@ -582,6 +619,12 @@ export const make = Effect.gen(function* () {
     if (Option.isSome(distro)) return yield* runInWsl(distro.value, "install");
     yield* ensureLauncher;
     if (windows) {
+      const shadowedBy = yield* foreignFirstOnPath;
+      if (Option.isSome(shadowedBy)) {
+        return yield* fail(
+          `Another up at ${shadowedBy.value} runs first in a new terminal. Remove it, or run the launcher directly at ${launcher}.`,
+        );
+      }
       // PATH would split the folder at the `;`, leaving two wrong entries behind.
       if (binDirectory.includes(";")) {
         return yield* fail(
@@ -620,15 +663,15 @@ export const make = Effect.gen(function* () {
           .writeFileString(ownedPathMarker, `${binDirectory}\n`)
           .pipe(Effect.mapError(() => fail("Added up to your PATH but could not record it.")));
         yield* fs.remove(pendingPathMarker).pipe(Effect.ignore);
+        // All known by now, so PATH is not searched a second time.
+        return { supported: true, installedPath: launcher, onPath: true, launcherPath: launcher };
       }
       return yield* state;
     }
     const candidates = userCandidates(environment.homeDirectory);
-    const replaced = Option.getOrUndefined(yield* installedAt);
-    if (replaced !== undefined) {
-      const target = yield* fs.readLink(replaced).pipe(Effect.option);
-      if (Option.getOrUndefined(target) === launcher) return yield* state;
-    }
+    const { found, here } = yield* findLink;
+    if (here) return yield* state;
+    const replaced = Option.getOrUndefined(found);
     // A link behind another `up` never runs, so installing one would only hide the problem.
     const shadowedBy = yield* foreignFirstOnPath;
     // Our own link into another T3 home runs first too; it is the one this install updates.
@@ -699,7 +742,7 @@ export const make = Effect.gen(function* () {
     }
     for (const directory of knownLocations(environment.homeDirectory, environment.platform)) {
       const link = path.join(directory, DesktopCliShim.COMMAND_NAME);
-      if (yield* isOurLink(link)) {
+      if ((yield* isOurLink(link)) && (yield* leadsHere(link))) {
         yield* fs.remove(link).pipe(Effect.mapError(() => fail(`Could not remove ${link}.`)));
       }
     }
@@ -709,8 +752,8 @@ export const make = Effect.gen(function* () {
   // One at a time, so Settings and onboarding cannot both append the line.
   const addToPathPermit = yield* Semaphore.make(1);
   const addToPath: DesktopCliCommand["Service"]["addToPath"] = Effect.gen(function* () {
-    const installed = yield* installedAt;
-    if (Option.isNone(installed) || !(yield* leadsHere(installed.value))) {
+    const { found: installed, here } = yield* findLink;
+    if (Option.isNone(installed) || !here) {
       return yield* fail("Install the up command first.");
     }
     const setup = startupLine(installed.value);

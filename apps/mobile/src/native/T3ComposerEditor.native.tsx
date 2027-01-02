@@ -29,6 +29,7 @@ import { useFormattingLocale } from "../i18n/formattingLocale";
 import { contextChipIconUri, modelChipIcon, modelChipIconUri } from "../lib/contextChipIconSource";
 import { MOBILE_TYPOGRAPHY } from "../lib/typography";
 import { useNativePaste } from "../lib/useNativePaste";
+import { botComposerChip } from "../features/bots/botChips";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useUniwindTheme } from "../lib/useUniwindTheme";
 import { createNativeComposerTheme } from "../lib/nativeComposerTheme";
@@ -45,6 +46,7 @@ import type { ComposerEditorProps, ComposerEditorSelection } from "./T3ComposerE
 const NATIVE_MODULE_NAME = "T3ComposerEditor";
 const EMPTY_SKILLS: NonNullable<ComposerEditorProps["skills"]> = [];
 const EMPTY_MODELS: NonNullable<ComposerEditorProps["models"]> = [];
+const EMPTY_BOTS: NonNullable<ComposerEditorProps["bots"]> = [];
 
 type NativeEditorEvent = NativeSyntheticEvent<{
   readonly dictationId?: number;
@@ -123,6 +125,7 @@ export function ComposerEditor({
   ref,
   skills = EMPTY_SKILLS,
   models = EMPTY_MODELS,
+  bots = EMPTY_BOTS,
   selection,
   style,
   textStyle,
@@ -169,6 +172,7 @@ export function ComposerEditor({
     return JSON.stringify(
       composerContextEditorTokens(props.value, tokens, skillLabels, modelTokens).map((token) => {
         const model = token.type === "model" ? modelsBySource.get(token.source) : undefined;
+        const bot = bots.find((candidate) => candidate.source === token.source);
         const record =
           token.type === "context"
             ? props.context?.records.find((record) => record.contextId === token.contextId)
@@ -210,6 +214,7 @@ export function ComposerEditor({
           detail: token.type === "context" ? composerChipSizeSuffix(record, messages, locale) : "",
           iconUri: model ? modelChipIconUri(model) : contextChipIconUri(icon),
           tintsIcon: model ? modelChipIcon(model).tintsIcon : icon.kind === "chip",
+          ...(bot ? botComposerChip(bot, chipTextColor) : {}),
         };
       }),
     );
@@ -220,6 +225,7 @@ export function ComposerEditor({
     skillLabels,
     modelsBySource,
     modelTokens,
+    bots,
     theme,
     chipTextColor,
     messages,

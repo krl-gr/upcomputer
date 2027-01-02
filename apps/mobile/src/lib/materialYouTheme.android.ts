@@ -1,6 +1,10 @@
 import { Hct, argbFromHex, hexFromArgb } from "@material/material-color-utilities";
 
-import type { MobileThemeAppearance, MobileThemeVariables } from "./mobileTheme";
+import {
+  iconTileColor,
+  type MobileThemeAppearance,
+  type MobileThemeVariables,
+} from "./mobileTheme";
 import type { MaterialYouPalette } from "./materialYouPalette";
 
 function withAlpha(color: string, alpha: number): string {
@@ -55,13 +59,16 @@ export function materialYouPaletteToMobileThemeVariables(
     "--color-foreground-tertiary": withAlpha(palette.onSurfaceVariant, 0.58),
     "--color-border": withAlpha(palette.outlineVariant, dark ? 0.5 : 0.65),
     "--color-focus": palette.primary,
+    "--color-focus-mark": palette.primary,
     "--color-border-subtle": withAlpha(palette.outlineVariant, dark ? 0.34 : 0.46),
     "--color-separator": withAlpha(palette.outlineVariant, dark ? 0.24 : 0.34),
     "--color-subtle": withAlpha(palette.onSurface, 0.05),
     "--color-subtle-strong": withAlpha(palette.onSurface, 0.1),
+    "--color-icon-tile": iconTileColor(palette.surfaceContainer, withAlpha(palette.onSurface, 0.1)),
     "--color-inline-skill-background": withAlpha(palette.tertiaryContainer, 0.52),
     "--color-inline-skill-border": withAlpha(palette.tertiary, 0.38),
     "--color-inline-skill-foreground": palette.onTertiaryContainer,
+    "--color-accent-ink": palette.primary,
     "--color-primary": palette.primary,
     "--color-primary-foreground": palette.onPrimary,
     "--color-primary-text": palette.primary,

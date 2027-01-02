@@ -1,5 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { NavigationContext, StackActions } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -46,6 +47,7 @@ import { PlannerView } from "../tasks/planner/PlannerView";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
 import { useTasksAccess } from "../tasks/tasksRpc";
+import { pushThread, useTaskTabSource } from "../tasks/taskSourceThread";
 import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
@@ -196,6 +198,12 @@ function SidePanel(props: ThreadSidePanelProps) {
     if (beside && settleSidePanelBeside(panel) !== panel)
       updateSidePanel(threadKey, settleSidePanelBeside);
   }, [beside, threadKey, panel]);
+
+  const openSource = (source: ScopedThreadRef) => {
+    if (navigation) leave(() => pushThread(navigation, source));
+  };
+  // The sheet's select has the menu of the view on screen; the chat layer's tabs have one each.
+  const currentSource = useTaskTabSource(inChatLayer ? undefined : current?.task, threadKey);
 
   const renderTab = (tab: SidePanelTab) => {
     const taskOpener = tab.id === "tasks" ? tab.id : undefined;
@@ -355,6 +363,9 @@ function SidePanel(props: ThreadSidePanelProps) {
             displayInline: true,
             subactions: [
               { id: "open", title: gt`Open view`, image: "plus", subactions: openActions },
+              ...(currentSource
+                ? [{ id: "source", title: gt`Open source thread`, image: "text.bubble" }]
+                : []),
               ...(current ? [{ id: "close", title: gt`Close view`, image: "xmark" }] : []),
             ],
           },
@@ -362,6 +373,10 @@ function SidePanel(props: ThreadSidePanelProps) {
   const onSelect = (id: string) => {
     if (id === "close") {
       if (current) closeTab(current.id);
+      return;
+    }
+    if (id === "source") {
+      if (currentSource) openSource(currentSource);
       return;
     }
     // A task's or an artifact's tab id has colons of its own.
@@ -430,10 +445,10 @@ function SidePanel(props: ThreadSidePanelProps) {
           title: titleOf(tab),
           icon: "shapes",
           titled: true,
-          // The link names no computer, so only an artifact of the chat's own can be read there.
-          ...(tab.artifact.title && tab.artifact.environmentId === String(thread.environmentId)
+          ...(tab.artifact.title
             ? {
                 item: {
+                  environmentId: tab.artifact.environmentId,
                   artifactId: tab.artifact.artifactId,
                   title: tab.artifact.title,
                   icon: "shapes" as const,
@@ -552,6 +567,17 @@ function SidePanel(props: ThreadSidePanelProps) {
           share={beside ? BESIDE_FADE_SHARE : BOT_CHAT_FADE_SHARE}
           solid={solidEdges}
         />
+        {panel.tabs.map((tab) =>
+          tab.task ? (
+            <TaskTabMenuRows
+              key={tab.id}
+              tabId={tab.id}
+              task={tab.task}
+              threadKey={threadKey}
+              onOpenSource={openSource}
+            />
+          ) : null,
+        )}
         {earlierTabs.map((tab) => (
           <DeletedTabCheck
             key={tab.id}
@@ -620,6 +646,29 @@ function SidePanel(props: ThreadSidePanelProps) {
       <View className="flex-1">{panes}</View>
     </View>
   );
+}
+
+/** A task tab's own row in its menu, whether or not the tab's page was opened yet. */
+function TaskTabMenuRows(props: {
+  readonly tabId: SidePanelTabId;
+  readonly task: SidePanelTask;
+  readonly threadKey: string;
+  readonly onOpenSource: (source: ScopedThreadRef) => void;
+}) {
+  const gt = useGT();
+  const { tabId, threadKey } = props;
+  const source = useTaskTabSource(props.task, threadKey);
+  const openSource = useEffectEvent(props.onOpenSource);
+  const title = gt`Open source thread`;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the row to the tab's menu, which the row under the composer draws
+  useLayoutEffect(() => {
+    if (source === null) return;
+    publishBotChatTabActions(threadKey, tabId, [
+      { id: "source", title, icon: "message", onPress: () => openSource(source) },
+    ]);
+    return () => publishBotChatTabActions(threadKey, tabId, null);
+  }, [source, tabId, threadKey, title]);
+  return null;
 }
 
 /** Asks the tab's computer, once it can be reached, whether it still has the task or artifact. */

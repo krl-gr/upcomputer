@@ -14,6 +14,7 @@ vi.mock("@expo/ui/swift-ui", () => {
   return {
     HStack: view("HStack"),
     Image: view("Image"),
+    Link: view("Link"),
     Spacer: view("Spacer"),
     Text: view("Text"),
     VStack: view("VStack"),
@@ -25,6 +26,7 @@ vi.mock("@expo/ui/swift-ui/modifiers", () => {
     "accessibilityElement",
     "accessibilityLabel",
     "activityBackgroundTint",
+    "buttonStyle",
     "containerBackground",
     "font",
     "foregroundStyle",
@@ -66,12 +68,14 @@ function widgetUrls(node: unknown): string[] {
   if (node === null || typeof node !== "object") return [];
   if (Array.isArray(node)) return node.flatMap(widgetUrls);
   if (Object.values(node).some(isValidElement)) return Object.values(node).flatMap(widgetUrls);
-  if (!isValidElement<{ modifiers?: unknown[]; children?: ReactNode }>(node)) return [];
+  if (!isValidElement<{ destination?: string; modifiers?: unknown[]; children?: ReactNode }>(node))
+    return [];
   const own = (node.props.modifiers ?? []).flatMap((modifier) => {
     const { name, args } = modifier as { name: string; args: unknown[] };
     return name === "widgetURL" ? [String(args[0])] : [];
   });
-  return [...own, ...widgetUrls(node.props.children)];
+  const link = node.props.destination;
+  return [...(link ? [link] : []), ...own, ...widgetUrls(node.props.children)];
 }
 
 function layoutUrls(): string[] {

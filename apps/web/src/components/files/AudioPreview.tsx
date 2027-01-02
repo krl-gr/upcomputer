@@ -81,7 +81,10 @@ function StandardAudioPreview(props: AudioPreviewProps) {
         onLoadedMetadata={() => {
           if (revision !== null && loadedSource === null) setLoadedSource({ src, revision });
         }}
-        onPlay={() => setPlaying(true)}
+        onPlay={(event) => {
+          pauseOtherAudio(event.currentTarget);
+          setPlaying(true);
+        }}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
         onError={() => {
@@ -94,11 +97,20 @@ function StandardAudioPreview(props: AudioPreviewProps) {
   );
 }
 
+let playingAudio: HTMLAudioElement | null = null;
+
+// A module variable, not a document listener: a popped-out thread plays in its own document.
+function pauseOtherAudio(audio: HTMLAudioElement) {
+  if (playingAudio !== audio) playingAudio?.pause();
+  playingAudio = audio;
+}
+
 // Removing an audio element pauses it but leaves its download open.
 // React can reattach the ref in the same commit, so check once the commit has finished.
 function cancelDetachedAudio(audio: HTMLAudioElement) {
   queueMicrotask(() => {
     if (audio.isConnected) return;
+    if (playingAudio === audio) playingAudio = null;
     audio.removeAttribute("src");
     audio.load();
   });
@@ -167,7 +179,10 @@ function AudioChip(props: AudioPreviewProps) {
           setDuration(Number.isFinite(value) ? value : 0);
         }}
         onTimeUpdate={(event) => setElapsed(event.currentTarget.currentTime)}
-        onPlay={() => setPlayingSrc(src)}
+        onPlay={(event) => {
+          pauseOtherAudio(event.currentTarget);
+          setPlayingSrc(src);
+        }}
         onPause={() => setPlayingSrc(null)}
         onEnded={() => setPlayingSrc(null)}
         onError={() => {
@@ -195,7 +210,7 @@ function AudioChip(props: AudioPreviewProps) {
           bubble
             ? "w-60 bg-message-action py-2 pr-4 pl-2 text-message-action-foreground"
             : remove
-              ? "mx-1 w-60 bg-info/10 py-1 pr-1.5 pl-1 text-info-foreground"
+              ? "mx-1 w-60 bg-foreground/8 py-1 pr-1.5 pl-1 text-foreground"
               : "w-full min-w-48 max-w-72",
         )}
       >
@@ -281,7 +296,7 @@ function AudioChip(props: AudioPreviewProps) {
           <button
             type="button"
             aria-label={gt`Discard recording`}
-            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-info/15"
+            className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-foreground/10"
             onClick={remove}
           >
             <XIcon className="size-4" />

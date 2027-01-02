@@ -136,6 +136,18 @@ export const botMessagePreviewsAtom = Atom.make((get): boolean | null => {
   const preferences = get(mobilePreferencesAtom);
   return AsyncResult.isSuccess(preferences) ? preferences.value.botMessagePreviews === true : null;
 });
+/** Whether bot rows name their status; null until the preferences have loaded. */
+export const botStatusWordsAtom = Atom.make((get): boolean | null => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) ? preferences.value.botStatusWords !== false : null;
+});
+
+export const usageLimitsShowOtherModelsAtom = Atom.make((get) => {
+  const preferences = get(mobilePreferencesAtom);
+  return (
+    AsyncResult.isSuccess(preferences) && preferences.value.usageLimitsShowOtherModels === true
+  );
+});
 
 export function resizeImageAttachmentsFromPreferences(
   preferences: MobilePreferences.Preferences | undefined,

@@ -7,7 +7,8 @@ import {
   type ErrorUtilsLike,
 } from "./uiAnalytics";
 
-// Importing expo-observe installs its global JS error handler; reports leave only through the relay.
+// `index.ts` imports expo-observe, which installs its global JS error handler; reports leave only
+// through the relay.
 const relayUrl: unknown = Constants.expoConfig?.extra?.relay?.url;
 const appVariant: unknown = Constants.expoConfig?.extra?.appVariant;
 

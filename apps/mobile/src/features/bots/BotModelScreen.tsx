@@ -51,8 +51,9 @@ export function BotModelScreen({ route }: StaticScreenProps<BotModelParams>) {
       restoreSelection={withRememberedModelOptions}
       onUpdateOptionSelections={(options) => {
         if (!selection) return;
-        rememberModelOptions(selection.instanceId, selection.model, options ?? []);
-        changeBotForm(formKey, { selection: { ...selection, options } });
+        const next = { ...selection, options: options ?? [] };
+        rememberModelOptions(next);
+        changeBotForm(formKey, { selection: next });
       }}
       runtimeMode={changes.runtimeMode ?? route.params.runtimeMode}
       onUpdateRuntimeMode={(runtimeMode) => changeBotForm(formKey, { runtimeMode })}

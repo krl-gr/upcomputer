@@ -40,6 +40,9 @@ const contextChipVariants = cva(
       },
       shape: {
         inline: "",
+        // A person-like mention, such as a bot: its picture and name on a soft capsule.
+        mention:
+          "gap-[0.33em] rounded-full bg-current/9 py-px ps-1.25 pe-2.25 [&_svg]:size-[1.6em]",
         bubble: "w-64 gap-2 rounded-2xl bg-message px-3 py-2 text-sm text-message-foreground",
       },
       state: {
@@ -56,7 +59,7 @@ type ContextChipKind = NonNullable<VariantProps<typeof contextChipVariants>["kin
 interface ContextChipProps extends useRender.ComponentProps<"span"> {
   kind?: ContextChipKind;
   state?: "unresolved" | "invalid";
-  shape?: "inline" | "bubble";
+  shape?: "inline" | "mention" | "bubble";
 }
 
 function ContextChip({ className, kind, state, shape, render, ...props }: ContextChipProps) {

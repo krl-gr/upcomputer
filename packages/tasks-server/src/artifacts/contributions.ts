@@ -1,4 +1,8 @@
-import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import {
+  AuthAccessWriteScope,
+  AuthOrchestrationOperateScope,
+  AuthOrchestrationReadScope,
+} from "@t3tools/contracts/auth";
 import {
   ARTIFACTS_RPC_METHODS as M,
   ARTIFACTS_RPC_NAMESPACE,
@@ -9,6 +13,7 @@ import * as Stream from "effect/Stream";
 
 import { defineNamespacedRpcContribution } from "../../../../apps/server/src/extensionApi.ts";
 import { ARTIFACT_PERSON, ArtifactService } from "./ArtifactService.ts";
+import { ArtifactGuestLinks } from "./ArtifactGuestLinks.ts";
 import { ArtifactThumbnails } from "./ArtifactThumbnails.ts";
 
 export const ARTIFACTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
@@ -30,6 +35,11 @@ export const ARTIFACTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
     [M.restoreVersion]: AuthOrchestrationOperateScope,
     [M.updateState]: AuthOrchestrationOperateScope,
     [M.setArchived]: AuthOrchestrationOperateScope,
+    // A link lets someone in, as a pairing link does.
+    [M.createGuestLink]: AuthAccessWriteScope,
+    [M.endGuestLink]: AuthOrchestrationOperateScope,
+    [M.guestInput]: AuthOrchestrationReadScope,
+    [M.resolveGuestInput]: AuthOrchestrationOperateScope,
   },
   handlers: () =>
     ArtifactsRpcGroup.toLayer(
@@ -50,6 +60,13 @@ export const ARTIFACTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
           Effect.flatMap(ArtifactService, (artifacts) => artifacts.updateState(input)),
         [M.setArchived]: ({ id, archived }) =>
           Effect.flatMap(ArtifactService, (artifacts) => artifacts.setArchived(id, archived)),
+        [M.createGuestLink]: ({ id }) =>
+          Effect.flatMap(ArtifactGuestLinks, (links) => links.create(id)),
+        [M.endGuestLink]: ({ id }) => Effect.flatMap(ArtifactGuestLinks, (links) => links.end(id)),
+        [M.guestInput]: ({ id }) =>
+          Effect.flatMap(ArtifactService, (artifacts) => artifacts.guestInput(id)),
+        [M.resolveGuestInput]: (input) =>
+          Effect.flatMap(ArtifactGuestLinks, (links) => links.resolve(input)),
         [M.thumbnail]: (input) =>
           Effect.flatMap(ArtifactThumbnails, (thumbnails) => thumbnails.get(input)),
         [M.asset]: ({ id, version, name }) =>

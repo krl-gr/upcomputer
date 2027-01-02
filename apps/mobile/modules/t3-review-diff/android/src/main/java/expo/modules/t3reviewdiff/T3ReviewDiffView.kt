@@ -38,6 +38,8 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
   private var collapsedFileIds: Set<String> = emptySet()
   private var viewedFileIds: Set<String> = emptySet()
   private var selectedRowIds: Set<String> = emptySet()
+  private var appearanceScheme = "light"
+  private var themeJson: String? = null
   private var collapsedCommentIds: Set<String> = emptySet()
   private var initialRowIndex = 0
   private var pendingInitialScroll = false
@@ -146,11 +148,19 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
   }
 
   fun setAppearanceScheme(value: String) {
-    canvasView.theme = DiffTheme.fallback(value)
+    appearanceScheme = value
+    applyTheme()
   }
 
   fun setThemeJson(value: String) {
-    canvasView.theme = DiffTheme.fromJson(value, canvasView.theme)
+    themeJson = value
+    applyTheme()
+  }
+
+  // The two props can arrive in either order, so each one applies both.
+  private fun applyTheme() {
+    val fallback = DiffTheme.fallback(appearanceScheme)
+    canvasView.theme = themeJson?.let { DiffTheme.fromJson(it, fallback) } ?: fallback
   }
 
   fun setStyleJson(value: String) {
@@ -851,12 +861,14 @@ private class DiffCanvasView(context: Context) : View(context) {
   private var contentWidthPx = 0
   private val headerPathOffsetsByFileId = mutableMapOf<String, Int>()
   private val headerCounts = FileHeaderCountCache(FILE_HEADER_COUNT_GAP_DP * density)
+  private val commentLayouts = CommentLayoutCache(lineSpacingPx = 2f * density)
   private var lastVisibleRange: Pair<Int, Int>? = null
   private var viewportEventsPaused = true
   var rows: List<DiffRow> = emptyList()
     set(value) {
       field = value
       headerCounts.clear()
+      commentLayouts.clear()
       fileHeaderIndices = indexFileHeaders(value)
       headerPathOffsetsByFileId.keys.retainAll(
         fileHeaderIndices.map { value[it].resolvedFileId }.toSet(),
@@ -909,6 +921,7 @@ private class DiffCanvasView(context: Context) : View(context) {
     set(value) {
       field = value
       headerCounts.clear()
+      commentLayouts.clear()
       drawing.applyFonts(value)
       rebuildOffsets()
     }
@@ -934,6 +947,7 @@ private class DiffCanvasView(context: Context) : View(context) {
 
   override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
     super.onSizeChanged(width, height, oldWidth, oldHeight)
+    if (width != oldWidth) commentLayouts.clear()
     if (style.wordWrap && width != oldWidth) layoutRows()
     onViewportSizeChanged?.invoke()
     setVerticalOffset(verticalOffset)
@@ -1332,18 +1346,13 @@ private class DiffCanvasView(context: Context) : View(context) {
       textPaint,
     )
     if (!collapsed) {
-      textPaint.color = theme.text
       val bodyX = cardRect.left + 18f * density
-      canvas.drawText(
-        ellipsize(
-          row.commentText.ifEmpty { "Comment" },
-          textPaint,
-          cardRect.right - bodyX - 18f * density
-        ),
-        bodyX,
-        cardRect.top + 58f * density,
-        textPaint,
-      )
+      val layout = commentLayouts.get(row, textPaint, cardRect.right - bodyX - 18f * density)
+      layout.paint.color = theme.text
+      canvas.save()
+      canvas.translate(bodyX, cardRect.top + 58f * density - layout.getLineBaseline(0))
+      layout.draw(canvas)
+      canvas.restore()
     }
   }
 
@@ -1514,7 +1523,7 @@ private fun centeredBaseline(top: Int, bottom: Int, paint: Paint): Float {
 }
 
 // A single-line preview never shows this many characters, so longer text is cut before measuring.
-private const val ELLIPSIZE_MAX_CHARS = 500
+internal const val ELLIPSIZE_MAX_CHARS = 500
 private const val FILE_HEADER_COUNT_GAP_DP = 4f
 
 private fun ellipsize(value: String, paint: Paint, width: Float): String {
@@ -1528,7 +1537,7 @@ private fun ellipsize(value: String, paint: Paint, width: Float): String {
   return text.substring(0, end) + suffix
 }
 
-private fun surrogateSafeEnd(value: String, end: Int): Int {
+internal fun surrogateSafeEnd(value: String, end: Int): Int {
   val splitsPair = end in 1 until value.length &&
     Character.isSurrogatePair(value[end - 1], value[end])
   return if (splitsPair) end - 1 else end

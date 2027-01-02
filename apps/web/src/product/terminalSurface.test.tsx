@@ -46,6 +46,7 @@ await vi.hoisted(async () => {
     unobserve() {}
     disconnect() {}
   };
+  window.ResizeObserver ??= globalThis.ResizeObserver;
   window.Element.prototype.getAnimations ??= () => [];
   window.Element.prototype.scrollIntoView ??= () => {};
 });

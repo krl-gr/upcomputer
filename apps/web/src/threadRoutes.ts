@@ -1,9 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentShellStatus } from "@t3tools/client-runtime/state/shell";
-import type {
-  EnvironmentThreadState,
-  ThreadFamilyRead,
-} from "@t3tools/client-runtime/state/threads";
+import type { EnvironmentThreadState } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as Option from "effect/Option";
@@ -38,6 +35,8 @@ export function resolveThreadRouteRenderState(input: {
   serverThreadExists: boolean;
   serverThreadDeleted: boolean;
   unlistedThreadDetail: EnvironmentThreadState;
+  previouslyOpen?: boolean;
+  removedAt?: number | undefined;
   draftThreadExists: boolean;
   /** The app has no enabled connection to the thread's environment, so its shell never goes live. */
   environmentUnreachable?: boolean;
@@ -45,11 +44,14 @@ export function resolveThreadRouteRenderState(input: {
   if (input.draftThreadExists || (input.serverThreadExists && !input.serverThreadDeleted)) {
     return "ready";
   }
+  const removed =
+    input.removedAt !== undefined && input.unlistedThreadDetail.sequence <= input.removedAt;
   // Lists leave some threads out, and only a live list proves one is gone. Until then a saved
   // conversation opens as a listed thread does.
   const saved = Option.getOrUndefined(input.unlistedThreadDetail.data)?.thread;
   if (
     !input.bootstrapComplete &&
+    !removed &&
     !input.serverThreadExists &&
     input.unlistedThreadDetail.status !== "deleted" &&
     saved?.deletedAt === null &&
@@ -60,10 +62,13 @@ export function resolveThreadRouteRenderState(input: {
   if (input.environmentUnreachable) {
     return "unreachable";
   }
-  if (!input.bootstrapComplete) {
+  if (!input.bootstrapComplete && !input.previouslyOpen) {
     return "loading";
   }
   if (input.serverThreadExists || input.unlistedThreadDetail.status === "deleted") {
+    return "missing";
+  }
+  if (removed) {
     return "missing";
   }
   // Shell membership can lag a new thread; its detail decides.
@@ -74,18 +79,6 @@ export function resolveThreadRouteRenderState(input: {
   return projection.thread.deletedAt !== null || projection.thread.archivedAt !== null
     ? "missing"
     : "ready";
-}
-
-/**
- * While threads are hidden, a thread the shell leaves out and no visible parent vouches for closes,
- * but only after its family read answers: that read brings in an older settled or task-agent row.
- */
-export function shouldCloseOffShellThread(input: {
-  bootstrapComplete: boolean;
-  detailLoaded: boolean;
-  familyRead: ThreadFamilyRead;
-}): boolean {
-  return input.bootstrapComplete && input.detailLoaded && input.familyRead !== "pending";
 }
 
 export function buildThreadRouteParams(ref: ScopedThreadRef): {

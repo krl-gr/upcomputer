@@ -12,7 +12,6 @@ import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
-import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { part, plural, useGT, useMessages } from "gt-react-native";
@@ -48,7 +47,6 @@ import {
   joinThreadGroup,
   removeThreadFromGroup,
 } from "../../threads/threadGroupActions";
-import { ThreadGroupTint } from "../../threads/ThreadGroupEditSheet";
 import {
   ThreadGroupRail,
   useThreadRowMetrics,
@@ -70,7 +68,6 @@ import {
   turnThreadIntoProject,
 } from "../../threads/turnThreadIntoProject";
 import { useCanShareWithGuest } from "../../threads/useCanShareWithGuest";
-import { useSwipeRowDormant } from "../swipe-row-activation";
 import { ThreadSwipeable } from "../thread-swipe-actions";
 import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
@@ -113,7 +110,6 @@ export interface SidebarThreadRowSurfaceProps {
   readonly selected: boolean;
   /** Listed under a thread group's heading, so the group's line runs beside it. */
   readonly grouped?: boolean | undefined;
-  readonly groupColor?: ProjectIconColor | undefined;
   /** The last row its group's heading lists. */
   readonly groupEnd?: boolean | undefined;
   /** Its group holds the open thread. */
@@ -319,9 +315,6 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
           className="absolute inset-y-0"
           style={{ left: groupInset, right: groupInset }}
         >
-          {props.groupColor ? (
-            <ThreadGroupTint color={props.groupColor} end={props.groupEnd === true} />
-          ) : null}
           <ThreadGroupRail
             end={props.groupEnd === true}
             active={props.groupActive === true}
@@ -428,7 +421,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   /** The thread groups to offer, or null when this thread can't be grouped. */
   readonly threadGroups: ReadonlyArray<ThreadGroup> | null;
   readonly grouped: boolean;
-  readonly groupColor: ProjectIconColor | undefined;
   readonly groupEnd: boolean;
   readonly groupActive: boolean;
   readonly turnIntoBotOffered: boolean;
@@ -456,7 +448,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   const runCounts = useThreadRunCounts(thread.environmentId, thread.id);
   const showsPr = sidebarRowLayoutHasItem(props.rowLayout, "pullRequest");
   const pr = useThreadPr(showsPr ? thread : null);
-  const dormant = useSwipeRowDormant(props.activationKey);
   const canOperate = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const canShareWithGuest = useCanShareWithGuest(thread.environmentId);
   const markUnread = useAtomCommand(threadEnvironment.markUnread, { reportFailure: false });
@@ -616,7 +607,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       projectFiltered={props.projectFiltered}
       selected={props.selected}
       grouped={props.grouped}
-      groupColor={props.groupColor}
       groupEnd={props.groupEnd}
       groupActive={props.groupActive}
       providers={props.providers}
@@ -647,7 +637,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         />
       ) : null}
       <ThreadSwipeable
-        dormant={dormant}
+        activationKey={props.activationKey}
         threadKey={`${thread.environmentId}:${thread.id}`}
         backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
         compactActions

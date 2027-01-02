@@ -110,8 +110,7 @@ export class WebPushDeliveries extends Context.Service<
       | Devices.WebPushTargetLookupPersistenceError
       | Devices.WebPushSubscriptionRemovalPersistenceError
       | AgentActivityRows.AgentActivityRowListPersistenceError
-      | EnvironmentLinks.EnvironmentLinkLookupPersistenceError
-      | EnvironmentLinks.EnvironmentLinkUserListPersistenceError
+      | EnvironmentLinks.EnvironmentLinkListPersistenceError
     >;
   }
 >()("t3code-relay/agentActivity/WebPushDeliveries") {}
@@ -188,18 +187,11 @@ export const make = Effect.gen(function* () {
       ) {
         return;
       }
-      const link = yield* links.getForUser({
+      const delivery = yield* links.listDeliveryPreferences({
         userId: job.userId,
-        environmentId: state.environmentId,
+        environmentIds: [state.environmentId],
       });
-      if (!link) return;
-      const deliveryUsers = yield* links.listDeliveryUsersForEnvironment({
-        environmentId: state.environmentId,
-        environmentPublicKey: link.environmentPublicKey,
-      });
-      if (!deliveryUsers.some((user) => user.userId === job.userId && user.notificationsEnabled)) {
-        return;
-      }
+      if (delivery.get(state.environmentId)?.notificationsEnabled !== true) return;
       if (
         !shouldAlertForActivity({
           ...state,

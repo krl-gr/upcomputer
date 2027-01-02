@@ -1,34 +1,101 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import {
+  clearComposerRecipientMentions,
+  clearComposerRecipientOfToken,
+} from "@t3tools/tasks-client/composerRecipients";
+import { useNavigate } from "@tanstack/react-router";
 import { NodeViewWrapper } from "@tiptap/react";
-import { useMessages } from "gt-react";
-import { use } from "react";
+import { useGT } from "gt-react";
+import { createContext, type ReactNode, use } from "react";
 
 import { ComposerContextActionsContext } from "../components/composerContextActions";
-import { ContextChipShell } from "../components/contextChipParts";
+import { ContextChip, ContextChipLabel } from "../components/ContextChip";
+import type { ExperimentalWebComposerRecipient } from "../product/WebFeature";
 import { useProductComposerRecipients } from "./composerRecipients";
-import { findComposerRecipientChip } from "@t3tools/tasks-client/composerRecipients";
 
-/**
- * Reactive recipient chip node for the Tiptap mention view: subscribes to the active thread's
- * addressable recipients so restored drafts update once bots load and a bot's own chat leaves
- * its name as a normal token.
- */
-export function useComposerRecipientChipNode(path: string, className: string) {
-  const actions = use(ComposerContextActionsContext);
-  const m = useMessages();
-  const recipients = useProductComposerRecipients(actions.environmentId, actions.threadId ?? null);
-  const recipient = findComposerRecipientChip(recipients, path);
-  if (recipient === undefined) return null;
+type Recipient = Pick<ExperimentalWebComposerRecipient, "name" | "description" | "icon">;
+
+function RecipientChipContent({ recipient }: { readonly recipient: Recipient }) {
   const Icon = recipient.icon;
   return (
+    <>
+      {Icon ? <Icon className="size-[1.2em]" /> : null}
+      <ContextChipLabel>{recipient.name}</ContextChipLabel>
+    </>
+  );
+}
+
+/**
+ * Reactive recipient chip node for the Tiptap mention view: subscribes to the environment's
+ * recipients so restored drafts update once bots load.
+ */
+export function useComposerRecipientChipNode(path: string, source: string, className: string) {
+  const { environmentId } = use(ComposerContextActionsContext);
+  // A file from the `@` menu is a link, not `@name`.
+  const recipients = useProductComposerRecipients(
+    source.startsWith("[") ? null : environmentId,
+    null,
+  );
+  const recipient = clearComposerRecipientOfToken(path, recipients);
+  if (recipient === null) return null;
+  return (
     <NodeViewWrapper as="span" className={className}>
-      <ContextChipShell
-        kind="neutral"
-        icon={Icon ? <Icon className="size-[1em] shrink-0" /> : null}
-        label={recipient.name}
-        tooltip={m(recipient.description)}
+      <ContextChip
+        shape="mention"
+        title={recipient.description}
         contentEditable={false}
         spellCheck={false}
-      />
+      >
+        <RecipientChipContent recipient={recipient} />
+      </ContextChip>
     </NodeViewWrapper>
   );
+}
+
+/** The environment whose recipients a sent message can name; null where `@` names nobody. */
+export const RecipientMentionsContext = createContext<EnvironmentId | null>(null);
+
+/** Whether text could name a recipient, before anyone knows which recipients there are. */
+export const mayMentionRecipient = (text: string) =>
+  /(?:^|[^\p{L}\p{N}_])@["\p{L}\p{N}]/u.test(text);
+
+function SentRecipientChip(props: {
+  readonly recipient: ExperimentalWebComposerRecipient;
+  readonly source: string;
+}) {
+  const gt = useGT();
+  const navigate = useNavigate();
+  return (
+    <ContextChip
+      shape="mention"
+      render={<button type="button" />}
+      aria-label={gt`Open ${{ name: props.recipient.name }}'s chat`}
+      data-markdown-copy={props.source}
+      onClick={() => props.recipient.open({ navigate })}
+    >
+      <RecipientChipContent recipient={props.recipient} />
+    </ContextChip>
+  );
+}
+
+/** The chips for the recipients a sent or queued message names. */
+export function useRecipientMentionChips(
+  text: string,
+  environmentId: EnvironmentId | null,
+): ReadonlyArray<{ readonly start: number; readonly end: number; readonly node: ReactNode }> {
+  const recipients = useProductComposerRecipients(
+    environmentId !== null && mayMentionRecipient(text) ? environmentId : null,
+    null,
+  );
+  return clearComposerRecipientMentions(text, recipients).map(({ recipient, start, end }) => ({
+    start,
+    end,
+    node: (
+      <SentRecipientChip
+        key={`${start}:recipient`}
+        recipient={recipient}
+        source={text.slice(start, end)}
+      />
+    ),
+  }));
 }

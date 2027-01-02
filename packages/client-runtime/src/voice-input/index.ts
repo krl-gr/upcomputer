@@ -4,6 +4,7 @@ export {
   /** @public */
   VoiceInputController,
   resolveVoiceInputState,
+  retriesKeptDictation,
   MICROPHONE_PERMISSION_ERROR,
   /** @public */
   voiceInputBlocksSubmission,
@@ -52,11 +53,14 @@ export {
   pendingAudioGrant,
   VOICE_AUDIO_GRANT_STORAGE_KEY,
   voiceAudioGrantSavedKey,
+  voiceDestinationDisconnected,
 } from "./destination.ts";
 export { openSpeechStream } from "./stream.ts";
 export {
   /** @public */
   VoiceTranscriptionError,
+  keepUnlessRefused,
+  voiceConnectionLost,
   /** @public */
   throwIfVoiceTranscriptionAborted,
   type PreparedVoiceTranscription,
@@ -78,4 +82,5 @@ export {
   prepareSpeechSynthesis,
   removeSpeechSynthesisModel,
   startSpeechSynthesis,
+  stopSpeechSynthesis,
 } from "./environment.ts";

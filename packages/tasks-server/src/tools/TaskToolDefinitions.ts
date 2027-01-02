@@ -8,6 +8,7 @@ import {
   TASK_STATUS_RENAME_IDS_LIMIT,
 } from "@t3tools/tasks-contracts/v1";
 
+import { NAME_BY_LINK } from "./TaskToolReplies.ts";
 import type { TaskToolSpec } from "./TaskToolTypes.ts";
 
 const object = (
@@ -148,7 +149,7 @@ const machineNote = {
 } as const;
 /** What the short reply of task_update and task_create holds, for their descriptions. */
 const SHORT_TASK_REPLY =
-  "the task's id, title, status, audience, kind, tags, notBefore and updatedAt, and for description and output only their length (and output's first line)";
+  "the task's id, title, link, status, audience, kind, tags, notBefore and updatedAt, and for description and output only their length (and output's first line)";
 
 /** One task of task_create; required unless the call passes a tasks list. */
 const taskCreateFields = {
@@ -231,7 +232,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "task_context",
     description:
-      'Resolve the task project and model, and return what creating tasks needs: the user\'s taskCreation guidance, triggerRules, and agents: the project\'s enabled agents with their start statuses and tags and their queues (tasks with all of an agent\'s startTags, counted per start status and In Progress, with the In Progress ids; active names the tasks the agent\'s runs hold now, in any status). include adds more that creating tasks does not need: "agentCreation" (with taskExecution, which every run gets) and "providers" (the providers ready to use now, with their models, where OpenCode\'s Big Pickle is listed but not recommended, and providersNotSetUp: configured providers that cannot be used yet, with the reason) before agent_create or agent_update, or before naming models to the user; "automationCreation" before automation_create; "projects" (every project) to pick another project. Projects are also listed when the project cannot be resolved.',
+      'Resolve the task project and model, and return what creating tasks needs: the user\'s taskCreation guidance, triggerRules, and agents: the project\'s enabled agents with their start statuses and tags and their queues (tasks with all of an agent\'s startTags, counted per start status and In Progress, with the In Progress ids and links; active names the tasks the agent\'s runs hold now, in any status). include adds more that creating tasks does not need: "agentCreation" (with taskExecution, which every run gets) and "providers" (the providers ready to use now, with their models, where OpenCode\'s Big Pickle is listed but not recommended, and providersNotSetUp: configured providers that cannot be used yet, with the reason) before agent_create or agent_update, or before naming models to the user; "automationCreation" before automation_create; "projects" (every project) to pick another project. Projects are also listed when the project cannot be resolved.',
     inputSchema: object({
       projectId: id,
       workspaceRoot: id,
@@ -250,15 +251,14 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "read",
     name: "task_get",
-    description: "Load one task by id.",
+    description: `Load one task by id. ${NAME_BY_LINK}`,
     inputSchema: object({ id }, ["id"]),
   },
   {
     type: "function",
     mutation: "read",
     name: "task_search",
-    description:
-      "Search tasks in this environment's global order, from the top by default. New tasks go to the top; an agent's queue runs from the bottom, so from bottom with the agent's tag, a status and limit 1 returns its next task in that status. Project, status, and tag filters preserve relative global order. Archived tasks are left out unless archive says otherwise. By default only regular agent tasks: ask for routines with kind routine, or tasks and routines with kind all.",
+    description: `Search tasks in this environment's global order, from the top by default. New tasks go to the top; an agent's queue runs from the bottom, so from bottom with the agent's tag, a status and limit 1 returns its next task in that status. Project, status, and tag filters preserve relative global order. Archived tasks are left out unless archive says otherwise. By default only regular agent tasks: ask for routines with kind routine, or tasks and routines with kind all. ${NAME_BY_LINK}`,
     inputSchema: object({
       projectId: id,
       status: id,
@@ -294,7 +294,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "write",
     name: "task_create",
-    description: `Create one task, or several in one call, in the resolved project. Call task_context first and follow its taskCreation guidance and triggerRules: a status or tag an agent starts on runs it immediately; set notBefore to delay. Every task needs an audience: person when the user asks for a task for themselves (it goes to their planner; without a resolved project, to the Inbox project), agent when an agent should do it (the agents' table). To create more than one task, pass them all as tasks (up to ${TASK_CREATE_BATCH_LIMIT}) in one call, in the order they should run, each with its own fields; projectId and workspaceRoot stay at the top level. A list is created all or nothing, and an invalid item is named by its index. New tasks go to the top of the global order and agents' queues run from the bottom, so a list runs in the order given: its first task ends up lowest. One task returns ${SHORT_TASK_REPLY}, or the whole task with verbose: true; a list returns each task's id, rank, title, status, audience, tags and notBefore. Both say where the tasks show (shownIn): check it matches what the user asked for.`,
+    description: `Create one task, or several in one call, in the resolved project. Call task_context first and follow its taskCreation guidance and triggerRules: a status or tag an agent starts on runs it immediately; set notBefore to delay. Every task needs an audience: person when the user asks for a task for themselves (it goes to their planner; without a resolved project, to the Inbox project), agent when an agent should do it (the agents' table). To create more than one task, pass them all as tasks (up to ${TASK_CREATE_BATCH_LIMIT}) in one call, in the order they should run, each with its own fields; projectId and workspaceRoot stay at the top level. A list is created all or nothing, and an invalid item is named by its index. New tasks go to the top of the global order and agents' queues run from the bottom, so a list runs in the order given: its first task ends up lowest. One task returns ${SHORT_TASK_REPLY}, or the whole task with verbose: true; a list returns each task's id, title, link, rank, status, audience, tags and notBefore. Both say where the tasks show (shownIn): check it matches what the user asked for. ${NAME_BY_LINK}`,
     inputSchema: object({
       projectId: id,
       workspaceRoot: id,
@@ -312,7 +312,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "write",
     name: "task_update",
-    description: `Update task fields, status, output, and tags without changing its global rank. Status, tag, notBefore and audience changes can start agents (see task_context triggerRules); setting audience to agent hands a person task to agents. Status changes are recorded in the task's history. This tool does not archive: no status archives a task, and archiving goes through task_archive and task_unarchive. Replies with a short confirmation, not the task: ${SHORT_TASK_REPLY}, changed (the fields this call changed, including ones the server set) and the new values of the short ones among them. For the whole task, pass verbose: true or call task_get.`,
+    description: `Update task fields, status, output, and tags without changing its global rank. Status, tag, notBefore and audience changes can start agents (see task_context triggerRules); setting audience to agent hands a person task to agents. Status changes are recorded in the task's history. This tool does not archive: no status archives a task, and archiving goes through task_archive and task_unarchive. Replies with a short confirmation, not the task: ${SHORT_TASK_REPLY}, changed (the fields this call changed, including ones the server set) and the new values of the short ones among them. For the whole task, pass verbose: true or call task_get. ${NAME_BY_LINK}`,
     inputSchema: object(
       {
         id,
@@ -590,14 +590,15 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "agent_run_get",
     description:
-      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went.",
+      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went. In your reply, name its task by `taskLink`, verbatim, not its id.",
     inputSchema: object({ id }, ["id"]),
   },
   {
     type: "function",
     mutation: "read",
     name: "agent_run_search",
-    description: "Search task-agent runs.",
+    description:
+      "Search task-agent runs. In your reply, name a run's task by its `taskLink`, verbatim, not its id.",
     inputSchema: object({ taskId: id, agentId: id, status: id, limit: { type: "number" } }),
   },
   {

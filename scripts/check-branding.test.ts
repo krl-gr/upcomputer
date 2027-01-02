@@ -168,6 +168,8 @@ describe("check-branding strict scan", () => {
           'const download = "https://t3.codes/download";',
           'const issues = "https://github.com/pingdotgg/t3code/issues";',
           'const home = "~/.codex-t3/personal";',
+          'const logs = path.join(library, "T3Code", LOG_FILE);',
+          "const job = new T3CodeImport();",
         ].join("\n"),
         "tools/sync-helper/index.test.ts": 'expect(title).toBe("T3 Code");\n',
         "tools/sync-helper/README.md": "Ask T3's MCP gateway.\n",
@@ -176,6 +178,7 @@ describe("check-branding strict scan", () => {
       'tools/sync-helper/index.ts:2: T3 text "t3.codes"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
       'tools/sync-helper/index.ts:3: T3 text "pingdotgg/t3code"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
       'tools/sync-helper/index.ts:4: T3 text "~/.codex-t3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'tools/sync-helper/index.ts:5: T3 text "T3Code"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
       'tools/sync-helper/README.md:1: T3 text "T3\'s"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
     ]);
   });

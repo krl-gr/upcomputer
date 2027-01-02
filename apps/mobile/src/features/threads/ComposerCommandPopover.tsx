@@ -8,6 +8,7 @@ import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts
 import type { ServerProviderSkill, ServerProviderSlashCommand } from "@t3tools/contracts/server";
 import type { ComposerTriggerKind } from "@t3tools/shared/composerTrigger";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
+import { LegendList } from "@legendapp/list/react-native";
 import { type M, msg, useMessages } from "gt-react-native";
 import { memo } from "react";
 import { Pressable, ScrollView, StyleSheet, View, type ViewStyle } from "react-native";
@@ -24,6 +25,13 @@ import { cn } from "../../lib/cn";
 import type { ModelOption } from "../../lib/modelOptions";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
 import type { BotComposerItem } from "../bots/botComposer";
+import { BotCharacter } from "../bots/character/BotCharacter";
+
+const MAX_LIST_HEIGHT = 180;
+// Mounting every row only gets slow well past this; below it, plain rows cost less than a list.
+const MAX_PLAIN_ROWS = 50;
+const ESTIMATED_ROW_HEIGHT = 42;
+
 export type ComposerCommandItem =
   | {
       readonly id: string;
@@ -82,6 +90,7 @@ export type ComposerCommandItem =
       readonly option: ModelOption;
       readonly label: string;
       readonly description: string;
+      readonly modelSearchText: string;
     }
   | BotComposerItem;
 
@@ -132,9 +141,8 @@ function itemIcon(item: ComposerCommandItem, m: M): AppSymbolName | null {
       return SKILL_SOURCE_SYMBOL_BY_KIND[resolveProviderSkillSourceKind(item.skill)];
     case "path":
     case "model":
-      return null;
     case "bot":
-      return "person.crop.circle";
+      return null;
     case "thread":
       return "text.bubble";
     case "environment":
@@ -209,6 +217,15 @@ const CommandRow = memo(function CommandRow(props: {
           provider={props.item.option.providerDriver}
           size={16}
         />
+      ) : props.item.type === "bot" ? (
+        // The face is larger than the other rows' icons but keeps their column, so names line up.
+        <View className="size-4 items-center justify-center">
+          <BotCharacter
+            id={props.item.bot.agent.id}
+            appearance={props.item.bot.appearance}
+            size={22}
+          />
+        </View>
       ) : iconName ? (
         <SymbolView
           name={iconName}
@@ -223,7 +240,8 @@ const CommandRow = memo(function CommandRow(props: {
       ) : null}
       <Text
         className={cn(
-          "shrink-0 text-base font-t3-medium text-foreground",
+          "text-base font-t3-medium text-foreground",
+          props.item.type === "bot" ? "shrink" : "shrink-0",
           props.item.type === "thread" && "max-w-[45%]",
         )}
         numberOfLines={1}
@@ -253,6 +271,15 @@ export const ComposerCommandPopover = memo(function ComposerCommandPopover(
   // UIKit can treat the results as the screen's main scroll view and resize the menu mid-swipe.
   usePreventHeaderMinimization();
   const label = groupLabel(props.triggerKind, props.items, m);
+  const renderRow = ({ item, index }: { item: ComposerCommandItem; index: number }) => (
+    <CommandRow
+      key={item.id}
+      item={item}
+      onPress={() => props.onSelect(item)}
+      isLast={index === props.items.length - 1}
+      isSlashSkill={props.triggerKind === "slash-command" && item.type === "skill"}
+    />
+  );
 
   return (
     <PopoverSurface>
@@ -263,21 +290,28 @@ export const ComposerCommandPopover = memo(function ComposerCommandPopover(
           </Text>
         </View>
       ) : null}
-      {props.items.length > 0 ? (
+      {props.items.length > MAX_PLAIN_ROWS ? (
+        // oxlint-disable-next-line t3code/require-registered-list-scroll -- Floats above the composer, outside the screen's own scroll view.
+        <LegendList
+          data={props.items}
+          keyExtractor={(item) => item.id}
+          renderItem={renderRow}
+          extraData={renderRow}
+          estimatedItemSize={ESTIMATED_ROW_HEIGHT}
+          estimatedListSize={{ height: MAX_LIST_HEIGHT, width: 0 }}
+          showImmediately
+          recycleItems={false}
+          keyboardShouldPersistTaps="always"
+          showsVerticalScrollIndicator={false}
+          style={{ height: MAX_LIST_HEIGHT, flexGrow: 0, flexShrink: 1 }}
+        />
+      ) : props.items.length > 0 ? (
         <ScrollView
-          className="max-h-[180px]"
+          style={{ maxHeight: MAX_LIST_HEIGHT }}
           keyboardShouldPersistTaps="always"
           showsVerticalScrollIndicator={false}
         >
-          {props.items.map((item, index) => (
-            <CommandRow
-              key={item.id}
-              item={item}
-              onPress={() => props.onSelect(item)}
-              isLast={index === props.items.length - 1}
-              isSlashSkill={props.triggerKind === "slash-command" && item.type === "skill"}
-            />
-          ))}
+          {props.items.map((item, index) => renderRow({ item, index }))}
         </ScrollView>
       ) : (
         <View className="px-3.5 py-2.5">
