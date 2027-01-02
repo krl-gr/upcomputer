@@ -17,6 +17,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as Schema from "effect/Schema";
 
 import { CLI_RELEASE_BASE_URL_ENV } from "@t3tools/shared/cliRelease";
+import { UPCOMPUTER_PRODUCT_NAME } from "@t3tools/shared/upcomputerIdentity";
 
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
@@ -92,19 +93,24 @@ const resolveBootServiceLogPath = Effect.fn("cloud.boot_service.resolve_log_path
   const homeDir = yield* launchdHomeDir;
   if (homeDir === "") return path.join(logsDir, BOOT_SERVICE_LOG_FILE);
   // launchd opens these before t3 runs and may lack access to an external T3 home.
-  return path.join(homeDir, "Library", "Logs", "T3Code", BOOT_SERVICE_LOG_FILE);
+  return path.join(homeDir, "Library", "Logs", UPCOMPUTER_PRODUCT_NAME, BOOT_SERVICE_LOG_FILE);
 });
 
-// Callers read the result, so only this known path is taken from the unit, never another it names.
+// Callers read the result, so only these known paths are taken from the unit, never another it names.
 const legacyBootServiceLogPathOf = (
   fs: FileSystem.FileSystem,
   path: Path.Path,
   logsDir: string,
+  logPath: string,
   unit: string,
 ) => {
   const unitPath = serviceUnitLogPathOf(unit);
   if (unitPath === undefined || path.basename(unitPath) !== BOOT_SERVICE_LOG_FILE) {
     return Effect.undefined;
+  }
+  // Nightly 0.0.46 builds logged to upstream's folder, next to ours.
+  if (unitPath === path.join(logPath, "../../T3Code", BOOT_SERVICE_LOG_FILE)) {
+    return Effect.succeed(unitPath);
   }
   // The unit may name a linked T3 home by its other path.
   const canonicalPath = (dir: string) =>
@@ -406,7 +412,7 @@ export const installedBootServiceLogPath = Effect.fn("cloud.boot_service.install
     if (homeDir === "") return logPath;
     const unit = yield* fs.readFileString(launchdPlistPath(path, homeDir)).pipe(Effect.option);
     return Option.isSome(unit)
-      ? ((yield* legacyBootServiceLogPathOf(fs, path, logsDir, unit.value)) ?? logPath)
+      ? ((yield* legacyBootServiceLogPathOf(fs, path, logsDir, logPath, unit.value)) ?? logPath)
       : logPath;
   },
 );
@@ -2082,7 +2088,8 @@ export const make = Effect.fn("cloud.boot_service.make")(function* (input: {
         state?.update?.status !== "pending",
       unitPath,
       logPath:
-        (yield* legacyBootServiceLogPathOf(fs, path, input.logsDir, thisHomeUnit)) ?? logPath,
+        (yield* legacyBootServiceLogPathOf(fs, path, input.logsDir, logPath, thisHomeUnit)) ??
+        logPath,
     };
   }).pipe(
     Effect.mapError((cause) => new BootServiceInstallError({ cause })),

@@ -1051,7 +1051,7 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
       const service = yield* makeService(undefined, "1.2.3", baseDir);
 
       const plan = yield* service.install();
-      const logDir = path.join(home, "Library", "Logs", "T3Code");
+      const logDir = path.join(home, "Library", "Logs", "Up.computer");
       const logPath = path.join(logDir, "boot-service.log");
       expect(plan.logPath).toBe(logPath);
       expect(yield* fs.exists(logDir)).toBe(true);
@@ -1065,16 +1065,23 @@ it.layer(NodeServices.layer)("boot service install", (it) => {
     Effect.gen(function* () {
       const { service, fs, home, baseDir } = yield* makeHarness("darwin");
       const path = yield* Path.Path;
-      const logPath = path.join(home, "Library", "Logs", "T3Code", "boot-service.log");
+      const logPath = path.join(home, "Library", "Logs", "Up.computer", "boot-service.log");
       const plan = yield* service.install();
       const plist = yield* fs.readFileString(plan.unitPath);
-      const legacyLogPath = path.join(baseDir, "userdata", "logs", "boot-service.log");
-      yield* fs.writeFileString(plan.unitPath, plist.replaceAll(logPath, legacyLogPath));
+      for (const legacyLogPath of [
+        path.join(baseDir, "userdata", "logs", "boot-service.log"),
+        path.join(home, "Library", "Logs", "T3Code", "boot-service.log"),
+      ]) {
+        yield* fs.makeDirectory(path.dirname(legacyLogPath), { recursive: true });
+        yield* fs.writeFileString(legacyLogPath, "old log\n");
+        yield* fs.writeFileString(plan.unitPath, plist.replaceAll(logPath, legacyLogPath));
 
-      expect(yield* service.status).toMatchObject({ current: false, logPath: legacyLogPath });
-      yield* service.install();
-      expect(yield* fs.readFileString(plan.unitPath)).toBe(plist);
-      expect(yield* service.status).toMatchObject({ current: true, logPath });
+        expect(yield* service.status).toMatchObject({ current: false, logPath: legacyLogPath });
+        yield* service.install();
+        expect(yield* fs.readFileString(plan.unitPath)).toBe(plist);
+        expect(yield* service.status).toMatchObject({ current: true, logPath });
+        expect(yield* fs.readFileString(legacyLogPath)).toBe("old log\n");
+      }
     }),
   );
 
