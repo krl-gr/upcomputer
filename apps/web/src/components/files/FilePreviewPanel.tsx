@@ -175,7 +175,6 @@ import {
   resolveFilePreviewPath,
   shouldShowFileExplorer,
   hostFileDownloadResource,
-  workspaceAssetResource,
 } from "./filePreviewMode";
 import { setMarkdownTaskChecked } from "@t3tools/shared/markdownTaskEdits";
 import {
@@ -264,7 +263,7 @@ function WorkspaceImagePreview(props: {
   const reference = mediaFileReference(props.absolutePath, props.workspaceRoot);
   const media = workspaceAssetResource({
     kind: "media-file",
-    threadId: props.draft ? null : props.threadRef.threadId,
+    threadId: props.draft ? null : (props.threadRef?.threadId ?? null),
     workspaceRoot: props.workspaceRoot,
     path: props.absolutePath,
   });
@@ -394,7 +393,7 @@ export function WorkspaceBrowserPreview(props: {
   const pdf = isPdfPreviewFile(props.absolutePath);
   const resource = workspaceAssetResource({
     kind: pdf ? "media-file" : "workspace-file",
-    threadId: props.draft ? null : props.threadRef.threadId,
+    threadId: props.draft ? null : (props.threadRef?.threadId ?? null),
     workspaceRoot: props.workspaceRoot,
     path: props.absolutePath,
   });
@@ -548,7 +547,7 @@ function WorkspaceVideoPreview(props: {
 }) {
   const resource = workspaceAssetResource({
     kind: "media-file",
-    threadId: props.draft ? null : props.threadRef.threadId,
+    threadId: props.draft ? null : (props.threadRef?.threadId ?? null),
     workspaceRoot: props.workspaceRoot,
     path: props.absolutePath,
   });
@@ -610,7 +609,7 @@ function WorkspaceAudioPreview(props: {
   const gt = useGT();
   const resource = workspaceAssetResource({
     kind: "media-file",
-    threadId: props.draft ? null : props.threadRef.threadId,
+    threadId: props.draft ? null : (props.threadRef?.threadId ?? null),
     workspaceRoot: props.workspaceRoot,
     path: props.absolutePath,
   });
@@ -2565,7 +2564,7 @@ function FilePreviewPanelContent({
             />
           ) : relativePath && isImage && absolutePath ? (
             <WorkspaceImagePreview
-              key={`${environmentId}:${threadRef.threadId}:${absolutePath}`}
+              key={`${environmentId}:${threadRef?.threadId}:${absolutePath}`}
               environmentId={environmentId}
               threadRef={threadRef}
               draft={draft}
@@ -2577,7 +2576,7 @@ function FilePreviewPanelContent({
             />
           ) : relativePath && renderBrowserFile && absolutePath ? (
             <WorkspaceBrowserPreview
-              key={`${environmentId}:${threadRef.threadId}:${absolutePath}`}
+              key={`${environmentId}:${threadRef?.threadId}:${absolutePath}`}
               environmentId={environmentId}
               threadRef={threadRef}
               draft={draft}

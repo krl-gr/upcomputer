@@ -1,4 +1,4 @@
-import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { AssistantMessageCitation } from "@t3tools/contracts/assistantCitations";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
 
@@ -9,10 +9,10 @@ import type { ThreadStructureVisibleTurnItem } from "./state/models.ts";
  * a fork's does, else the thread the quote was taken in. `rows` are the viewed thread's loaded ones.
  */
 export function citationFromViewedThread(
-  citation: AssistantCitation,
+  citation: AssistantMessageCitation,
   viewed: ScopedThreadRef | null,
   rows: ReadonlyArray<ThreadStructureVisibleTurnItem>,
-): AssistantCitation {
+): AssistantMessageCitation {
   if (
     viewed === null ||
     viewed.environmentId !== citation.environmentId ||
@@ -36,12 +36,13 @@ export function citationFromViewedThread(
     }
     return (
       collectAssistantCitations(item.text).some(
-        (quote) => quote.citation.messageId === messageId,
+        (quote) => "messageId" in quote.citation && quote.citation.messageId === messageId,
       ) ||
       item.context?.records.some(
         (record) =>
           record.kind === "response" &&
           "citation" in record &&
+          "messageId" in record.citation &&
           record.citation.messageId === messageId,
       ) === true
     );

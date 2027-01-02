@@ -16,7 +16,6 @@ import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import { keepDrivenGuestPainting } from "./BackgroundThrottlingHolds.ts";
 import { createCdpRelayConnection, type CdpRelayConnection } from "./CdpRelay.ts";

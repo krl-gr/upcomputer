@@ -544,7 +544,7 @@ type QueuedRunMessage = NonNullable<ThreadQueueProjection["messages"][number]>;
 function QueuedMessageText(props: { readonly text: string; readonly threadRef: ScopedThreadRef }) {
   const { text } = props;
   const chips: Array<{ start: number; end: number; node: ReactNode }> = [
-    ...useRecipientMentionChips(text, props.environmentId),
+    ...useRecipientMentionChips(text, props.threadRef.environmentId),
   ];
   for (const { citation, start, end } of collectAssistantCitations(text)) {
     chips.push({
@@ -560,7 +560,7 @@ function QueuedMessageText(props: { readonly text: string; readonly threadRef: S
       node: (
         <ArtifactMarkdownLink
           key={start}
-          environmentId={props.environmentId}
+          environmentId={props.threadRef.environmentId}
           link={link}
           label={title}
         />

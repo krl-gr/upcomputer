@@ -548,7 +548,7 @@ describe("DesktopApplicationMenu", () => {
         showMessageBox: (options) => Queue.offer(shown, options).pipe(Effect.as(1)),
         updates: {
           getState: Effect.succeed(state),
-          check: () => Effect.succeed({ checked: true, state }),
+          check: () => Effect.succeed({ checked: true, state, feedFailed: false }),
         },
       });
       click();

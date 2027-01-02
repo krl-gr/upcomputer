@@ -543,7 +543,7 @@ export function ThreadAgentsSheet(props: ThreadAgentsSheetProps) {
     return (
       <SheetPane surface="screen">
         <AppBar title={title} subtitle={subtitle} />
-        <ScreenContent insetHorizontal>{content}</ScreenContent>
+        <ScreenContent>{content}</ScreenContent>
       </SheetPane>
     );
   }

@@ -561,7 +561,10 @@ export function literalFileLinkLabel(
       label += child.value;
       continue;
     }
-    if (child.type !== "inlineMath" && !(child.type === "element" && child.tagName === "svg")) {
+    if (
+      (child.type as string) !== "inlineMath" &&
+      !(child.type === "element" && child.tagName === "svg")
+    ) {
       return null;
     }
     const start = child.position?.start.offset;

@@ -80,7 +80,7 @@ export async function resolveMarkdownMediaPreview(input: {
 }): Promise<ExpandedImagePreview | null> {
   const m = await getMessages();
   const media = resolveMediaSource(input.source, {
-    threadId: input.threadId,
+    threadId: input.threadRef?.threadId,
     workspaceRoot: input.cwd,
     resolvedFilePath: input.resolvedFilePath,
   });

@@ -345,11 +345,14 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
             };
           }
           // Only a compaction lets this request fail; elsewhere its failure is logged.
-          if ((cause as Record<string, unknown>).method === "thread/settings/update") {
+          if (record.method === "thread/settings/update") {
             return {
-              known:
+              message:
                 "Codex could not switch this thread to the selected model, so nothing was compacted. Try again or choose another model.",
-              category: categoryMessage(),
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
             };
           }
           const access =

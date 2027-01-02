@@ -831,7 +831,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     }
     if (
       await routeBotMention({
-        blocked: props.isDraft === true || queuedEdit !== null || props.redirectsApproval,
+        blocked: props.isDraft === true || queuedEdit !== null || redirectsApproval,
         environmentId: props.environmentId,
         threadId: props.selectedThread.id,
         draftKey: composerDraftKey,
@@ -1168,7 +1168,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           }}
         >
           {showsCommandMenu ? dictationError : null}
-          {props.isDraft === true || queuedEdit !== null || props.redirectsApproval ? null : (
+          {props.isDraft === true || queuedEdit !== null || redirectsApproval ? null : (
             <BotRecipientLine
               environmentId={props.environmentId}
               threadId={props.selectedThread.id}
