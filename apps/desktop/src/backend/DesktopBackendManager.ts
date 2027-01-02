@@ -67,9 +67,6 @@ export const BACKEND_QUIT_STOP_TIMEOUT = Duration.sum(
   Duration.seconds(2),
 );
 const DEFAULT_BACKEND_OUTPUT_DRAIN_TIMEOUT = Duration.seconds(5);
-// The same grace SIGTERM gives elsewhere; the kill after it is immediate on Windows, so a
-// backend that does not answer still ends within BACKEND_QUIT_STOP_TIMEOUT.
-const BACKEND_SHUTDOWN_REQUEST_TIMEOUT = DEFAULT_BACKEND_TERMINATE_GRACE;
 const SHUTDOWN_REQUEST_LINE = new TextEncoder().encode(
   `${Schema.encodeSync(Schema.fromJsonString(DesktopShutdownRequest))({
     version: 1,
@@ -250,6 +247,8 @@ interface RunBackendProcessOptions extends DesktopBackendStartConfig {
   readonly readinessTimeout?: Duration.Duration;
   readonly outputDrainTimeout?: Duration.Duration;
   readonly trackProcess?: TrackBackendProcess;
+  readonly managesWindowsShutdown?: boolean;
+  readonly onSpawned?: (handle: ChildProcessSpawner.ChildProcessHandle) => Effect.Effect<void>;
   readonly onStarted?: (pid: number) => Effect.Effect<void>;
   readonly onExitObserved?: () => Effect.Effect<void>;
   readonly onReady?: (pid: number) => Effect.Effect<void>;
@@ -621,7 +620,10 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
         }),
     ),
   );
-  if (shutdownPipe) {
+  if (options.onSpawned) {
+    yield* options.onSpawned(handle);
+  }
+  if (shutdownPipe && !options.managesWindowsShutdown) {
     // Registered after spawn, so the normal kill fallback runs only after this grace period.
     yield* Effect.addFinalizer(() =>
       Effect.gen(function* () {
@@ -1060,16 +1062,25 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
 
           const shutdownRequested = yield* Deferred.make<void>();
           const exited = yield* Deferred.make<void>();
+          const spawnedHandle = yield* Ref.make(
+            Option.none<ChildProcessSpawner.ChildProcessHandle>(),
+          );
           const requestsShutdown =
             stopsByRequest &&
             config.value.bootstrapDelivery === "fd3" &&
             config.value.bootstrap.desktopTelemetryFd !== undefined;
           const requestShutdown = requestsShutdown
-            ? Deferred.succeed(shutdownRequested, undefined).pipe(
-                Effect.andThen(Deferred.await(exited)),
-                Effect.timeoutOption(BACKEND_SHUTDOWN_REQUEST_TIMEOUT),
-                Effect.asVoid,
-              )
+            ? Effect.gen(function* () {
+                yield* Deferred.succeed(shutdownRequested, undefined);
+                const handle = yield* Ref.get(spawnedHandle);
+                if (Option.isSome(handle) && (yield* handle.value.isRunning)) {
+                  yield* Stream.run(
+                    Stream.encodeText(Stream.make("shutdown\n")),
+                    handle.value.stdin,
+                  ).pipe(Effect.ignore);
+                }
+                yield* Deferred.await(exited);
+              }).pipe(Effect.timeoutOption(DEFAULT_BACKEND_TERMINATE_GRACE), Effect.ignore)
             : Effect.void;
 
           const runScope = yield* Scope.make("sequential");
@@ -1241,6 +1252,8 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
           const program = runBackendProcess({
             ...config.value,
             ...(spec.trackProcess === undefined ? {} : { trackProcess: spec.trackProcess }),
+            managesWindowsShutdown: requestsShutdown,
+            onSpawned: (handle) => Ref.set(spawnedHandle, Option.some(handle)),
             desktopTelemetryStream: requestsShutdown
               ? Stream.merge(
                   telemetryStream,

@@ -453,7 +453,7 @@ export const make = Effect.gen(function* () {
     if (windows || Option.isNone(found)) return { found, here: false };
     if (yield* leadsHere(found.value)) return { found, here: true };
     for (const directory of knownLocations(environment.homeDirectory, environment.platform)) {
-      const link = path.join(directory, "t3");
+      const link = path.join(directory, DesktopCliShim.COMMAND_NAME);
       if (link !== found.value && (yield* leadsHere(link)) && (yield* isOurLink(link))) {
         return { found: Option.some(link), here: true };
       }
